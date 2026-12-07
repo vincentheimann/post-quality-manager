@@ -178,6 +178,58 @@ The owner approved the plan with every open question at its recommendation. The 
 - Found while building, outside this fix: `POST /save-review` with the token and no `result` parameter passes `null` to `PostQuality_DB::save_review( array $result )` and fails with a PHP TypeError (500). Every template sends `result`, so no site meets it; worth a backlog ticket.
 - `node --check`: no plain JS file was touched (the five `src/` files are JSX, covered by `npm run lint:js`, `npm run test:unit` and `npm run build`).
 - The Local walk did not run: the showcase answered `core version` (7.1.4) but every command that loads WordPress answered "Error establishing a database connection", so the site is stopped in Local. Nothing on the site was changed (no backup was needed: only read-only file reads of core for the line numbers). The coordinator runs the walk once the owner starts the site.
+- Local walk, 2026-12-07 (AC3), by a subagent on Opus 5.5 on the showcase, following `docs/local-verification.md` steps 1 to 11:
+  - Build: the Pro build `npm run zip` made at `3a50b25` (header 4.0.8). It was unlicensed (`is_pro()` false). Its first load ran the story 91 upgrades over the showcase's own 3.9.0 Free build.
+  - Versions: WordPress 7.1.5, PHP 8.5.12, MySQL 8.4.0, WP-CLI 2.12.0. The preflight read 7.1.4. The showcase's own WP-Cron then auto-updated core to 7.1.5 (the minor release), and `version.php` was written 35 s before the backup began. So the backup, every call and the restore were on 7.1.5. After the restore, core's checksums verify and `db_version` matches the files.
+  - The world: `pq-smoke-author` (A, owns A1 and A2), `pq-smoke-author-b` (B, owns P1, P2 and P3), `pq-smoke-editor` (E), `pq-smoke-administrator` (Adm) and `pq-smoke-contributor` (C, owns C1, published). PG is a page by Adm. The users were made by WP-CLI with generated passwords that were never printed.
+  - How the calls ran: each call went through `rest_do_request()` in `lwp --user=<login> eval-file`. The token rows ran with no user, and the token was read inside PHP and never printed. Each call counted the capture's lines, the reviews table's rows and the caller's quota meta before and after. `n8n_webhook_url` pointed at `bin/webhook-capture.py` on 127.0.0.1, and `author_quota` was 20.
+  - Walk craft: WP-CLI without `--user` creates a pending post with no slug, because core clears the slug when the user cannot publish. So the walk set A2's and P2's slugs as Adm for `/post-score`. For `/ping/{id}`, the pending ping was written with `update_option()` and claimed within its 60 s.
+
+  | # | Caller | Route and posts | Matrix | Got |
+  |---|---|---|---|---|
+  | 1 | A | `POST /trigger-review` A1, A2 | 200 | 200, `success` true, quota 20 → 19 → 18 left |
+  | 2 | A | `/trigger-review` P1 and P2 (review, takeaways), P3, PG | 403 `rest_forbidden` | 403 `rest_forbidden` |
+  | 3 | A, E, Adm | `/trigger-review` on an id that does not exist | 403 (was 404) | 403 `rest_forbidden` |
+  | 4 | E, Adm | `/trigger-review` P1, P2, A1 | 200 | 200, quota null (exempt) |
+  | 5 | E, Adm | `/trigger-review` PG | 404 `pqm_invalid_post` | 404 `pqm_invalid_post` |
+  | 6 | B | `/trigger-review` P1, P3 (own); A1 | 200; 403 | 200; 403 `rest_forbidden` |
+  | 7 | C | `/trigger-review` P1, P2, A1, PG, C1 (own, Decision 7) | 403 | 403 `rest_forbidden` |
+  | 8 | A, after `lwp cap add author postquality_run_paid_agents` | `/trigger-review` `rewrite` on P1 and P2; `sources`, `seo`, `audit` on P1 | 403 `rest_forbidden` | 403 `rest_forbidden` |
+  | 9 | Same A; E (controls) | `rewrite` on A1 (A's own); `rewrite` on P1 (E) | refused by the gate | 403 `pqm_feature_gated` |
+  | 10 | A | `GET /reviews` P2, P3 | 403 | 403 `rest_forbidden` |
+  | 11 | A | `/reviews` P1, A1, A2 | 200 | 200 (3, 3 and 1 rows) |
+  | 12 | E, Adm, B | `/reviews` P3 | 200 | 200 (1 row) |
+  | 13 | E, Adm | `/reviews` P2 | 200 | 200 (2 rows) |
+  | 14 | E | `/reviews` on an id that does not exist | not in the matrix | 403 `rest_forbidden` |
+  | 15 | C | `/reviews` P1, P2, P3 | 403 | 403 `rest_forbidden` |
+  | 16 | A | `GET /post-score` with P3's slug | 403 `pqm_forbidden`, no content | 403 `pqm_forbidden`, no content or excerpt in the body |
+  | 17 | E, Adm, B | `/post-score` P3 | 200 with the content | 200 with content, content_html and excerpt |
+  | 18 | A | `/post-score` P1; P2 | 200; 403 | 200; 403 `pqm_forbidden` |
+  | 19 | A; E | `/post-score` A1, A2; P1, P2 | 200 | 200 |
+  | 20 | C | `/post-score` P1, P3 | 403 | 403 `rest_forbidden` |
+  | 21 | A | `GET /posts` | P2: null, false. P1: null, true. P3: null, false. A1, A2: link, true. `viewer.can_trigger` true | Exactly that. C1: null, true |
+  | 22 | E | `GET /posts` (control) | not in the matrix | every test post: link, true |
+  | 23 | C | `GET /posts` | 403 | 403 `rest_forbidden` |
+  | 24 | No user, valid token | `POST /save-review` P1, P2 | 201 | 201, one row each |
+  | 25 | No user; wrong, empty or no token | `/save-review` P1 | 403, "as on 4.0.8" | 401 `rest_forbidden` |
+  | 26 | Signed in, no token: A (P1, A1), E, Adm and C (P1) | `/save-review` | 403, nothing stored | 403 `rest_forbidden`, no row |
+  | 27 | Signed in, no token: A, Adm | `POST /ping/{id}` (the pending ping) | 403 | 403 `rest_forbidden`; the ping is marked `refused` |
+  | 28 | No user, wrong token | `/ping/{id}` | 403, "as on 4.0.8" | 401 `rest_forbidden` |
+  | 29 | No user, valid token | `/ping/{id}` | 200 | 200 `ok`; the ping is marked `received` |
+
+  - Every row matches the matrix except rows 25 and 28, which answer 401. That is the slip already noted above: WordPress answers 401 to a refused permission callback when no user is signed in, as on 4.0.8.
+  - No side effect from the refusals:
+    - Every refused `/trigger-review` call (rows 2, 3, 5, 6's A1, 7, 8, 9) left the capture, the reviews table and the caller's quota unchanged (+0, +0, same count).
+    - Over the whole walk, the capture holds 10 lines, one per accepted run: A1 three times, A2 once, P1 three times, P2 twice, P3 once. Each carries the token header, and none is for PG, C1, a missing id or a paid command.
+    - The reviews table went from 30 to 42 rows: 10 `processing` rows and the 2 token saves.
+    - The quota meta reads 2 for A and 2 for B, from their own runs; no other user has any.
+  - `debug.log` (step 9): 212 lines, all of them WP-CLI's own PHP 8.5 deprecation (`Colors.php` L95). Nothing came from the plugin, WordPress or another plugin.
+  - Restore (steps 10 and 11):
+    - The listener was stopped by its recorded PID, and port 8765 is free.
+    - The backed-up plugin was reinstalled, and the import dropped 13 tables and restored 13. `wp-config.php` was copied back (`cmp` identical) and `debug.log` was deleted.
+    - Step 11 printed `plugin list: same`, `tables, reviews, users, log: same` and `plugin files, wp-config.php: same`.
+    - No `pq-smoke-*` user, test post or ping option is left, Authors no longer hold the paid capability, and there is still no mu-plugins folder.
+    - The site keeps WordPress 7.1.5 (see Versions).
 
 ## Plan Change Log
 
