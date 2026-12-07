@@ -9,14 +9,14 @@ The naming decision of 2026-10-08 (story 10, recorded in `docs/brand.md` § Nami
 
 Constraints:
 - The slug is permanent once the listing is approved, and it names the folder, the main file, the text domain, the release asset and the Freemius builds.
-- The domain postquality.com, the WordPress.org account `postquality`, the icon and the lockup already say "postquality".
+- The domain postquality.com and the WordPress.org account `postquality` already say "postquality". The icon is a Q mark without text; its title and the lockup's wordmark read "Post Quality Manager" and change with the name.
 - The owner's sites run 4.0.x. A new folder makes WordPress see a different plugin, and the Freemius SDK keys a site's records by the product's slug.
 
 Alternatives:
 - (a) "PostQuality Content Review Manager", short form "PostQuality", slug `postquality`.
 - (b) The reviewers' suggestion, the same name with the slug `postquality-content-review-manager`.
 - (c) Keep the name and argue for it: the review blocks approval until the name changes.
-- (d) A new brand: the domain, the account and the artwork would all have to change with it.
+- (d) A new brand: the domain, the account and the icon would all have to change with it.
 
 ## Decision
 
