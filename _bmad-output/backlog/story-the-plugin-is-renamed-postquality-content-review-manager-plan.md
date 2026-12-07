@@ -370,6 +370,10 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
   - The same section, step 2: "the main file's dual-activation branch does not tell two copies of the same build apart". On Free the SDK deactivates the old copy itself, silently, and the data stays.
   - The release notes: every Free step is true as written. Optional precision for the warning: "your settings, reviews and role rights included", since the capabilities go too.
 
+**Session 2 review fixes (2026-12-07, the implementer):**
+- The release notes and local-verification's switch section now hold the walked facts (W1, W3, W4) and the Pro case: no Update now or auto-update on the old Pro copy (and what to do if it ran), the Pro folders and display name, where the Pro zip comes from, deleting an inactive old Free copy too, WordPress's "and its data" confirmation, no review in flight during the switch, `--fields=next_run_gmt,schedule`, `<old folder>` for `post-quality-manager-premium`, and the uninstall/delete rule. The lapse-option sentence is gone. The workflow download is `postquality-workflow-<host>.json`. Rows in the Review Triage Log.
+- Plugin Check on the new Free build (W3's install): nothing with `--slug=postquality`; 322 `TextDomainMismatch` findings with `--slug=post-quality-manager`, the slug the directory assigned at submission. The pre-review email announces that warning as expected until the reviewers change the slug, so story 38's reply must ask for `postquality` explicitly.
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -384,6 +388,25 @@ Build session 1's review, 2026-12-07: lens quick, one pass; verdicts by the coor
 | 4 | The Free check did not require a single root | low | patch | fixed in b6b6cf9; Row 10 pins it |
 | 5 | Intentional `post-quality-manager` lines missing from Design Notes' list | low | rejected | its fix would edit this plan's criteria; listed in Implementation Notes instead, 9bb19c9 |
 | 6 | AGENTS.md, memory and the release notes left stale by session 1 | medium | resolved | sessions 1 and 2 ship as one pull request (coordinator decision); this session's Tasks 6–7 |
+
+Build session 2's review, 2026-12-07: lens quick, one pass; verdicts by the coordinator; every patch fixed by the implementer the same day.
+
+| # | Finding | Severity | Verdict | Resolution |
+|---|---------|----------|---------|------------|
+| 1 | "It offers no update" is false for a licensed Pro site: once Released in Freemius the old Pro shows Update now (and can auto-update), and the SDK's updater would unpack into the old folder | medium | patch | release notes and local-verification: no Update now, auto-updates off until switched, what to do if it ran |
+| 2 | The Pro steps read as if Pro looked like Free (folders, display name, where the zip comes from, an inactive old Free copy) | medium | patch | a Pro sub-line per step in the release notes |
+| 3 | WordPress's delete confirmation says "and its data", against "removes the files and nothing else" | low | patch | the release notes warn of it; safe with the new copy active (walked for Free); "role rights" added to the closing warning |
+| 4 | A review in flight during the switch has its callback refused and stays processing | low | patch | switch when no review runs (Pro: no scheduled batch), in both places |
+| 5 | Step 0 reads `recurrence`, step 5 needs the schedule's name; the commands name only `post-quality-manager`, not `post-quality-manager-premium` | medium | patch | `--fields=next_run_gmt,schedule`; `<old folder>` and the opening line name both folders |
+| 6 | "Never `plugin uninstall`" is wrong; step 4 was walked for Free | low | patch | one rule: uninstall and Delete run the same `uninstall_plugin()`, safe only with the new build active; `plugin delete` is the fallback; W3 cited |
+| 7 | Three record errors: the old main file calls `set_basename()` before returning, the lapse option is not written by license deactivation, step 2's reason is inaccurate on Free | low | patch | local-verification steps 1, 2, 4 and the freemium memory bullet |
+| 8 | CONTRIBUTING and the Local test zip paragraph forbid Delete outright, against the switch | low | patch | "never while no other copy of the plugin is active" |
+| 9 | ADR 0019's Context says the icon and the lockup already said "postquality" | low | patch | corrected (the ADR is new in this PR) |
+| 10 | brand.md § Imagery direction still gives the banners lockup B | low | patch | lockup C since story 154 |
+| 11 | Stale lines: delivery-pipeline L55's zip names, MEMORY.md's meta box name; distribution.md and delivery-pipeline state as fact that Freemius names both roots after the slugs | low | patch | new names; only the Pro root is known to follow the Paid version slug, the Free root's source is first shown by the 4.0.9 run |
+| 12 | The workflow download is still `post-quality-workflow-<host>.json` | low | patch | `postquality-workflow-<host>.json` |
+| 13 | The privacy registration lost its space after the comma | low | patch | restored |
+| 14 | The lockup SVGs were committed before the owner's look (e4c4a55) | — | rejected | false as a defect: the owner said on 2026-12-07 to keep the commit; the banner images still wait for the owner's look in PR C |
 
 ## Design Notes
 
