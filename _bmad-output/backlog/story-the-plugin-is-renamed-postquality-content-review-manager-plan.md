@@ -3,7 +3,7 @@ title: 'The plugin is renamed PostQuality Content Review Manager, with the slug 
 type: 'chore'
 ticket: '154'
 created: '2026-12-07'
-status: 'in-progress'
+status: 'built'
 route: 'full'
 route_source: 'pinned'
 review: 'quick'
@@ -196,7 +196,7 @@ The tasks are written for the recommended answers. A task marked (OQn) changes w
   - Change `RUNS` and `<title>` in `outline-wordmark.py`, and `<title>` in `icon.svg`. Re-run the script for both lockup SVGs.
   - Re-lay `banner.html` and draft both PNGs (brand.md re-render recipe and font check).
   - The owner looks at the band and the banner draft before the PNGs are committed (hitl). The screenshots do not change (Open Question 8).
-- [ ] Task 9, walks W1–W4 (Verification), recorded in the Implementation Notes. Rationale: AC 5 and the ticket's check outside the criteria (the owner looks at the result of W2).
+- [x] Task 9, walks W1–W4 (Verification), recorded in the Implementation Notes (W1, W3 and W4 in 82a6ae7, W2 in 5c369e3; all four passed). Rationale: AC 5 and the ticket's check outside the criteria (the owner looks at the result of W2).
 
 **Execution — build session 3, the site (Open Question 9):** a pull request in `postquality.com`, after PR B, with the policy pages copied from `docs/policies/`.
 - `_config.yml` title, `_includes/lockup.html` and `header.html`, the `<title>` in `assets/icon.svg`.
@@ -433,6 +433,10 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
   - `docs/local-verification.md`, "Switching from a 4.0.x build": the same in steps 1–3; step 2's "but Pro is not walked yet (W2)"; step 4's "Pro waits for W2"; step 5's note that the form's re-arm moves the daily time to the save's.
   - `memory/freemium-and-roles.md`, the slug bullet: "Pro waits for W2".
 
+**After walk W2 (2026-12-07):** the release notes' steps 2–6, local-verification's switch section and the freemium memory follow W2's record (the license deactivation's dialogs, Skip & Deactivate, Pro's license screen after Activate, the delete walked for Free and Pro, the schedule's time after the re-arm).
+- Not shown locally: Freemius's activation limit (localhost activations are unlimited); the real Freemius Pro zip of the renamed build (root `postquality-premium/`, the " Pro" suffix, `Update URI`); the old Pro copy's "Update now" path once a version is Released; the WP-CLI re-arm of the schedule (`cron event schedule … <next_run_gmt> <schedule>`).
+- Open after this PR: the banner images, PR C, with the owner's look at a draft; the website's own story; the release-day order, where release PR #55 is merged only in the same sitting as the Freemius slug change; story 38's upload of the Free build and the reply asking for the slug `postquality`.
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -466,6 +470,12 @@ Build session 2's review, 2026-12-07: lens quick, one pass; verdicts by the coor
 | 12 | The workflow download is still `post-quality-workflow-<host>.json` | low | patch | `postquality-workflow-<host>.json` |
 | 13 | The privacy registration lost its space after the comma | low | patch | restored |
 | 14 | The lockup SVGs were committed before the owner's look (e4c4a55) | — | rejected | false as a defect: the owner said on 2026-12-07 to keep the commit; the banner images still wait for the owner's look in PR C |
+
+Walk W2's findings, 2026-12-07; verdict by the coordinator.
+
+| # | Finding | Severity | Verdict | Resolution |
+|---|---------|----------|---------|------------|
+| W2 | W2 findings (walk, 2026-12-07): release-notes steps 2–6 and the switch section's wording (step 2: a wrong choice at "Cancel Subscription?" cancels a renewal) | medium | patch | this commit, with the docs commit 319e9d4 |
 
 ## Design Notes
 
