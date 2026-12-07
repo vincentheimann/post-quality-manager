@@ -1,0 +1,332 @@
+---
+title: 'The plugin is renamed PostQuality Content Review Manager, with the slug postquality'
+type: 'chore'
+ticket: '154'
+created: '2026-12-07'
+status: 'draft'
+route: 'full'
+route_source: 'pinned'
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context: ['{project-root}/docs/brand.md', '{project-root}/docs/local-verification.md']
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** WordPress.org's pre-review of 4.0.8 (2026-11-25) judged "Post Quality Manager" too generic and will not approve the plugin under that name and slug. The slug `post-quality-manager` names the plugin folder, the main file, the text domain, the release asset and the Freemius builds, and the name appears in WP Admin, the readme, the records and the artwork.
+
+**Approach:** Build on bug 153's tree, after it merges. Move the folder and the main file with `git mv` in a commit that changes no content. Replace the text domain and the slug with a script, and prove the result with greps. Then change the names the canon sets, the build and release pipeline, the records and the artwork. Existing 4.0.x sites switch with a documented procedure and keep their data. 153 and 154 ship in one patch release, 4.0.9 (Open Question 1).
+
+**Decisions (owner, 2026-12-07):**
+- The display name is "PostQuality Content Review Manager". The short form is "PostQuality", one word.
+- The slug, plugin folder, main file and text domain are `postquality`. If the reviewers refuse it, the fallback slug is `postquality-content-review-manager`.
+- Story 96 (the SVN deploy) waits on 154.
+- Story 153 comes first, and both ship in the reply build.
+
+## Boundaries & Constraints
+
+**Always:**
+- Keep the code prefixes `PostQuality_`, `postquality_`, `POSTQUALITY_` and `postquality-`.
+- Keep every stored name, the `pqm` names AGENTS.md keeps, the `class-pqm-*` file names and the REST namespace `post-quality/v1`.
+- Keep the Freemius product id 41144 and the public key.
+- Keep the GitHub repository's name and its addresses.
+- Use `git mv` for every move.
+- Script the replacements, and prove them with greps.
+- Release-please sets the version. The commit types decide it: no `feat`, no `!` and no "BREAKING CHANGE" text in any commit message (Open Question 1).
+
+**Never:**
+- Rewrite history: ADR texts, `_bmad-output/`, `CHANGELOG.md`, past release notes, `PORTFOLIO.md` and its PDF.
+- Rename the GitHub repository, BMad's `project_name`, the initiative folder `initiative-post-quality-manager`, or the repository folder on disk.
+- Change the tagline.
+- Bump a version by hand.
+- Hold or type a license key, the Freemius password or the WordPress.org password. Those steps are the owner's.
+- Change the Freemius dashboard apart from the upload of the renamed build (Design Notes, release order).
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Fresh install | Clean WP 6.6 site, `WP_DEBUG` on. The Free build `postquality-<v>.zip` is installed and activated. | One root folder `postquality/` holding `postquality.php`. Plugins lists "PostQuality Content Review Manager". The menu reads "PostQuality". `debug.log` holds nothing from the plugin. | No error expected |
+| Switch, Free | A 4.0.8 Free install with settings and reviews. The switch-over procedure runs. | The options, the reviews table, the capabilities and the Roles grants are identical to before. The old folder is gone. | Deleting the old build before the new one is active runs its uninstall. The notes forbid that order. |
+| Switch, Pro | A 4.0.8 Pro install with a sandbox license and Automated Reviews on. The procedure runs, the owner enters the license, and the schedule is set again. | The license is active and the lapse option is absent. One `postquality_cron_review_posts` event exists. The data is identical to before. | Activation does not restore the schedule. Step 5 does. |
+| Delete the old build while the new one is active | The administrator deletes the old plugin from Plugins (WP-CLI: `plugin uninstall --user=<admin>`). | The old files are gone and every option, table row and capability stays. SDK 2.13.5 finds no instance for the old slug: `_uninstall_plugin_hook` L9837–9876, `get_module_id()`. | The walk proves it. If it fails, use the fallback in Open Question 10. |
+| Both active | The new build is activated while the old one is active. | Not supported. Freemius's dual-activation branch cannot tell two copies of the same build apart. The notes say to deactivate the old one first. | Not tested |
+| Release run | The release PR is merged after the dashboard's slugs change. | The Free root is `postquality/postquality.php` and the Pro root is `postquality-premium/postquality.php`. The release is published with `postquality-<v>.zip`. | A wrong root fails the job, so the release stays a draft and Freemius keeps the version pending. |
+| German fixtures | Fixtures `postquality-de_DE.l10n.php` and `postquality-de_DE-<md5('admin/build/index.js')>.json` in `wp-content/languages/plugins/`, with the de_DE locale. | `__('Settings','postquality')` returns "Einstellungen", and `load_script_textdomain('postquality-app','postquality')` returns the JSON. Without the fixtures, the strings are English. | No error expected |
+
+</frozen-after-approval>
+
+## Code Map
+
+Counts were taken on bug 153's tree (`fix/153-per-post-rights`); re-count them at build time.
+
+**The plugin, `post-quality-manager/` → `postquality/`:**
+- `post-quality-manager.php` → `postquality.php`:
+  - Header: Plugin Name L3, Text Domain L15.
+  - Freemius init `'slug'` L40. `premium_slug` defaults to `{slug}-premium`, so it is not passed.
+  - Comment L73 `post-quality-manager-premium/`.
+  - The `plugin_icon` path L119.
+  - Comment L187.
+  - The dual-activation branch L71–81 does not change.
+- `admin/img/post-quality-manager.png` → `admin/img/postquality.png`, following Freemius's `<slug>.png` convention.
+- `'post-quality-manager'` literals: 421 in 9 PHP files, which are 418 translation calls, two `wp_set_script_translations` calls (`class-pqm-admin.php` L286, `class-pqm-meta-box.php` L102) and the init slug. There are 291 more in 23 `src/` files.
+- Places that name the plugin (Task 5):
+  - `class-pqm-admin.php`: L3–5 (comment), menu L73–74, welcome notices L159/168/178, privacy text L664 and its name L675.
+  - `class-pqm-meta-box.php`: L3 and the box's title L41.
+  - `class-pqm-cron.php`: the schedule label L20.
+  - `class-pqm-n8n.php`: User-Agent L235, comment L723, Application Password name L1170.
+  - `class-pqm-rest-api.php`: L3, the not-connected message L676, the feedback environment line L1148.
+  - `admin/css/pqm-admin.css` L2 and `admin/js/pqm-admin.js` L2.
+  - `readme.txt`: name L1, first sentence L17, menu paths L30, L31, L39 and L63.
+  - `src/dashboard/feedback.js`: the subjects L38–39.
+- Kept on purpose:
+  - `class-pqm-n8n.php` `credential_names()` L1066–1068, the provisioning message L1410, and the templates' `name` fields ("Post Quality — …", "Post Quality webhook - …").
+  - The two translators comments in `class-pqm-admin.php` L1999/2008, which quote those names.
+  - Checked: a set-up site is matched by its stored ids (`update()` L1563–1574 maps `$setup['credentials'][role]`), the workflow keeps its current name in n8n (L1574), and the Application Password is revoked by uuid (L1193).
+- No code hard-codes the plugin folder (grep), so Freemius's "I have hard-coded the plugin's folder name" box stays unticked.
+
+**Pipeline and tooling:**
+- `.gitattributes` L13 and `.gitignore` L16. Without the move of L13, `* text=auto eol=lf` normalizes the SDK's CRLF files.
+- `package.json` `build` and `start` `--output-path` lines, and its description. The `name` stays (Open Question 11).
+- `release-please-config.json` L12 and L16.
+- `bin/zip.js`, `bin/build-free.php` (L9–10, L159–188), `bin/derive-free-template.php` L7 and L102, `bin/count-cost-example.py` L16 and L50.
+- `bin/directory-preview.php` L3–4, L29–30 and L129. Its matching loop needs `$n >= 1`: today it counts only the name's first two or more words, so the one-word name `postquality` would not match.
+- `.github/workflows/ci.yml`: L1, L18, L26, L81–92, L112, L132, L154–159 and L180–194. Plugin Check's slug is the basename of `build-dir` (plugin-check-action at the pinned SHA, `action.yml` L97), so no `slug` input is needed.
+- `.github/workflows/release.yml`:
+  - L8 and L85–96 (the zip), L167 (the readme path), L211–232 (the Free check).
+  - The Pro root is only logged (L181). Add an assertion for it.
+- `.github/PULL_REQUEST_TEMPLATE.md` L14 and `.github/ISSUE_TEMPLATE/bug_report.yml` L21.
+- `_bmad/custom/bmad-build.toml` L10 and `bmad-code-review.toml` L38 (paths).
+- `.claude/skills/release/SKILL.md`: the zip names and the root folder. `.claude/skills/lcm/SKILL.md` L13: the vendor path.
+
+**Tests:**
+- Every `tests/harness/*.php` and `tests/harness/lib/*.php` that names the folder, the main file or the hook names: `activate_post-quality-manager.php` in `free-build-harness.php` L685–686, `plugin_dir_url` L200, L717–725.
+- `prefix-harness.php` L75 and L329.
+- `directory-preview-harness.php` L38–80.
+- `release-header-harness.php`: L33, L47, L94–95 and L100–107.
+- `tests/js/settings-tabs`, `workflow-file-copy` and `workflow-status` tests (`SCRIPT`).
+- `tests/i18n/`: two fixtures and `README.md`. The md5 of `admin/build/index.js` does not change.
+- Name expectations:
+  - The welcome notices: `render-matrix-harness.php` L1293–1295.
+  - The box's title: `meta-box-harness.php` L92–93.
+  - The not-connected message: `quota-harness.php` L306.
+  - The environment line: `free-build-harness.php` L353 and `rest-posts-harness.php` L716.
+  - The User-Agent: `lib/n8n-world.php` L224.
+  - The Application Password name: `n8n-provisioning-harness.php` L71 and `n8n-managed-harness.php` L289.
+  - The SDK's opt-in text: `setup-harness.php` L814.
+  - The subjects and the environment line: `tests/js/dashboard-feedback.test.js` L113–165.
+
+**Records:**
+- `docs/brand.md`: L1, L9–10, L71, L80–83, L98, L107–110 and § Naming L116–143.
+- `docs/distribution.md`: L5, L9, L18, L27–29, L32, L36, L83, L86, L108 and L125.
+- `docs/local-verification.md`: 18 lines.
+- `README.md`: 13 lines. `AGENTS.md`: 10 lines, inside the `bmad:context` block, which needs a hand-edit note.
+- `CLAUDE.md`, `CONTRIBUTING.md` and `SECURITY.md`.
+- `docs/policies/` (5 files), `docs/cost-example.md`, `n8n/workflow-diagram.md` and `.claude/skills/prioritize/SKILL.md` L3.
+- `memory/`: `naming.md`, `MEMORY.md`, `delivery-pipeline.md`, `freemium-and-roles.md`, `admin-ui-rebuild.md`, `local-verification.md` and `workspace-layout.md`.
+- `docs/release-notes/unreleased.md` (153 creates it).
+
+**Artwork:**
+- `bin/outline-wordmark.py`: `RUNS` L40–44 and `<title>` L183.
+- `assets/icon.svg` `<title>`, `assets/lockup-b.svg` and `assets/lockup-b-dark.svg`.
+- `assets/src/banner.html` L48–54 and the two banner PNGs.
+
+**The SDK (2.13.5, read 2026-12-07), behind the switch-over procedure:**
+- `_deactivate_plugin_hook()` L8186–8209 registers the uninstall callback for the old file.
+- Core's `uninstall_plugin()` (7.1.5) includes the old main file, which returns early when the new build has loaded the SDK, and fires `uninstall_<old file>`.
+- `_uninstall_plugin_hook()` L9837 calls `get_instance_by_file()` L2934, which calls `get_module_id()`. That only matches loaded instances by slug, so it returns false for `post-quality-manager` and nothing runs.
+- `_activate_plugin_event_hook()` L7406–7413 unregisters only the new build's own basenames.
+
+## Tasks & Acceptance
+
+The tasks are written for the recommended answers. A task marked (OQn) changes with that answer.
+
+**Execution — build session 1, PR A: the move, the slug and the pipeline.** Rebase this branch onto `main` after 153 merges.
+- [ ] Commit 1, `refactor(plugin): move the plugin folder and main file to postquality`. Rationale: the commit changes no content, so history follows the files.
+  - `git mv` the folder to `postquality/`, then the main file to `postquality.php`, then `admin/img/post-quality-manager.png` to `postquality.png`.
+  - `git mv` the two `tests/i18n/` fixtures to `postquality-de_DE.l10n.php` and `postquality-de_DE-pqm-app.json`.
+  - Change `.gitattributes` L13 and `.gitignore` L16 in the same commit.
+  - Check that `git show -M --stat` shows only renames plus those two lines.
+- [ ] Commit 2, `fix(plugin): the plugin is PostQuality Content Review Manager, with the slug and text domain postquality`. Rationale: this is the one changelog line; it makes the build what the directory asked for.
+  - In `postquality/postquality.php`: the header's Plugin Name and Text Domain, the Freemius `slug`, the L73 comment (`postquality-premium/`) and the icon path.
+  - Script `'post-quality-manager'` to `'postquality'` in `postquality/**/*.php` (vendor excluded) and `src/**/*.js`.
+  - `readme.txt` L1 and L17.
+- [ ] Commit 3, `build:` and `ci:` commits. Rationale: the tooling must find the new folder; the Pro assertion catches a dashboard slug left unchanged before anything is published.
+  - Every path, zip name and message in the pipeline files listed in the Code Map.
+  - `directory-preview.php`: its slug and name, the Plugin Name "PostQuality directory preview", and the matching loop changed to `$n >= 1`.
+  - New in `release.yml`'s Freemius step, after both fetches: fail unless the Pro zip's single root is `postquality-premium/` holding `postquality.php` (Open Question 16).
+  - The `release` and `lcm` skills, and the two `_bmad/custom` paths.
+- [ ] Commit 4, `test:` commits. Rationale: this is AC 2 and AC 4 as a lasting check.
+  - Every harness, JS test and i18n README path.
+  - `release-header-harness.php` Rows 1, 4 and 5 follow the new names.
+  - New Row 8: the header's Text Domain equals the plugin folder's name, `postquality`. No file in `postquality/` (vendor excluded) or `src/` contains `post-quality-manager` except a `github.com/vincentheimann/post-quality-manager` address.
+  - `directory-preview-harness.php`: `postquality`, "PostQuality" and the full name match. "post quality" and "content review manager" pass through.
+
+**Execution — build session 2, PR B: names, release notes, records and walks.**
+- [ ] Task 5, copy: `fix(admin): the plugin names itself PostQuality in WP Admin`. Rationale: AC 3.
+  - Change every place in the Code Map's list of places that name the plugin.
+  - The menu, the box's title, the schedule label and the menu paths read "PostQuality". The welcome notices, the privacy text and its name, the feedback subjects and the environment line give the full name.
+  - The User-Agent becomes `PostQuality/<version> (+https://postquality.com)` (Open Question 3).
+  - The Application Password name becomes `PostQuality (n8n) <date>` (Open Question 2).
+  - Comments in `src/` and `tests/` that name the box read "PostQuality meta box".
+  - `bug_report.yml` L21.
+  - Update the harness and JS expectations in the Code Map.
+  - New `release-header-harness.php` Row 9: in `postquality/` (vendor excluded), "Post Quality" with a space occurs only in the kept n8n names: "Post Quality — ", "Post Quality webhook - " and L1410's "the Post Quality workflow".
+- [ ] Task 6, `docs/release-notes/unreleased.md`. Rationale: AC 5. The notes are public, and outside Free installs from GitHub may exist.
+  - Add a first paragraph under "Upgrading from an earlier version": the rename and the steps from Design Notes in public form (deactivate the old build, upload and activate the new zip, then delete the old build only once the new one is active). For Pro: the license again, and the schedule toggle.
+  - 153's "Post Quality Manager now asks" becomes "PostQuality now asks".
+- [ ] Task 7, records, as `docs:` commits. Rationale: AC 7.
+  - ADR 0019 through `/adr`, "The plugin is renamed after the directory's review": it supersedes story 10's naming canon, with alternatives (a)–(d) in Design Notes. Add it to `docs/adr/README.md`.
+  - `docs/brand.md`:
+    - Rewrite § Naming: the 2026-12-07 decision; the table rows for the full name, the short form, and the slug / folder / text domain / zip root / release asset (`postquality`, `postquality-<v>.zip`, Pro root `postquality-premium`).
+    - Replace the rule "submit with the full name so the directory derives the slug" with "the slug is requested from the review team; the full name would derive the fallback".
+    - "Post Quality" stays only in the n8n names.
+    - § Lockup and the banner composition per Open Question 7, and the icon and asset paths.
+  - `memory/naming.md`: rewrite it. Keep the story 88 and 91 facts; the fixture names change. Update its `MEMORY.md` line.
+  - `docs/distribution.md` rows (Code Map), including a new row "Freemius Slug / Paid version slug", read 2026-12-07.
+  - `docs/local-verification.md`: the paths, `plugin check postquality`, the preview's search and slug, and a new section "Switching from a 4.0.x build", with the procedure and the walk.
+  - In `memory/`: `delivery-pipeline.md` (zip names and roots, the Pro assertion), `freemium-and-roles.md` (the SDK keys a site's records by slug, so a slug change starts it over; the delete fact once walked, dated with 2.13.5 line numbers), `admin-ui-rebuild.md`, `local-verification.md` and `workspace-layout.md`. The plugin folder inside the repository is `postquality/`; the repository folder keeps its name.
+  - README, AGENTS.md (hand-edit note in the context header), CLAUDE.md, CONTRIBUTING, SECURITY, `docs/policies/` (GitHub addresses stay), `docs/cost-example.md`, `n8n/workflow-diagram.md` (its credential name stays) and `prioritize` L3.
+- [ ] Task 8, artwork (Open Question 7). Rationale: AC 7's second line.
+  - Change `RUNS` and `<title>` in `outline-wordmark.py`, and `<title>` in `icon.svg`. Re-run the script for both lockup SVGs.
+  - Re-lay `banner.html` and draft both PNGs (brand.md re-render recipe and font check).
+  - The owner looks at the band and the banner draft before the PNGs are committed (hitl). The screenshots do not change (Open Question 8).
+- [ ] Task 9, walks W1–W4 (Verification), recorded in the Implementation Notes. Rationale: AC 5 and the ticket's check outside the criteria (the owner looks at the result of W2).
+
+**Execution — build session 3, the site (Open Question 9):** a pull request in `postquality.com`, after PR B, with the policy pages copied from `docs/policies/`.
+- `_config.yml` title, `_includes/lockup.html` and `header.html`, the `<title>` in `assets/icon.svg`.
+- `_tools/og-card.html`, then `assets/og-card.png` re-rendered.
+- The copy in 12 files.
+- `_tools/check_cost_copy.py` L24 becomes `PLUGIN / "postquality" / "readme.txt"`. `PLUGIN`, the repository folder, stays.
+- The capture note in the README.
+
+**Coordinator, outside the repository (not this build's):**
+- The workspace `CLAUDE.md` table: the template path becomes `post-quality-manager/postquality/templates/…`.
+- The agent-local memory mirror's naming and text-domain lines.
+- The Freemius browser-agent prompt (Design Notes, step 1) and the WordPress.org display name (Open Question 6).
+
+**Acceptance Criteria:**
+- Given the branch, when the greps in Verification run, then the only lines that name `post-quality-manager` are the addresses and records in Design Notes. The counts of `'postquality'` literals equal the counts of `'post-quality-manager'` before the change, and the kept names are untouched.
+- Given the reply build's release run, when its log and artifacts are read, then the Free root is `postquality/postquality.php`, the Pro root is `postquality-premium/postquality.php`, and both headers read the new name and text domain (Pro with the "Pro" suffix Freemius adds).
+
+## Implementation Notes
+
+Session runs from the workspace root; bmad-build applied by hand (workspace CLAUDE.md, owner rule 2026-10-16). Planner and implementer subagents on Opus 5.5 (owner delegation rule 2026-12-07); the session model (Fable 5.2) frames, decides, checks security and does the final check. Planned in a scratchpad worktree because the shared tree held bug 153's build.
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+**Facts settled since the ticket (2026-12-07):**
+- The owner's decisions are in Intent.
+- Freemius dashboard, read by the owner's browser agent (read only):
+  - Settings → Information has an editable "Slug" ("If your item is listed on the WordPress.org repository, use the exact same slug.") and "Paid version slug", which is `post-quality-manager-premium` today and must differ from the free slug.
+  - SDK Integration repeats "Paid version slug". The box "I have hard-coded the plugin's folder name in the code" is unticked, the title suffix is "Pro", and "WordPress.org Compliant" is ticked.
+  - There is no Save button: the page may save on change. There is no separate WordPress.org slug field. Deployment lists 4.0.8, 4.0.7 and 4.0.6 as Released.
+- Freemius, read in SDK 2.13.5's source and docs:
+  - The release API calls use the product id.
+  - `sites[slug]` and `plugin_data[slug]` are keyed by slug with no migration, so a site that was connected starts over: the opt-in is asked again, and Pro needs its license again.
+  - `premium_slug` defaults to `{slug}-premium`.
+  - The slug names the product folder at deployment and serves updates.
+  - Freemius does not document whether the Free zip's root comes from the dashboard's slug or from the uploaded zip. The release run's assertions settle it before publishing.
+
+**Release order (owner hitl steps marked H):**
+1. 153 merges. PR A and PR B merge. The `docs:` PR renames `unreleased.md` to `4.0.9.md` (`/release` step 3), and the release PR proposes 4.0.9.
+2. H: in one sitting, with a browser-agent prompt the coordinator writes and the values read back after a reload:
+   - Freemius → Settings → Information: Slug `postquality`, Paid version slug `postquality-premium`, product name "PostQuality Content Review Manager". The store title and sender name follow Open Question 5.
+   - Leave the SDK Integration boxes alone.
+   - Then merge the release PR straight away. The slugs and the renamed build's upload never happen apart: in between, a 4.0.8 download would come out under the new root with the old main file.
+3. `release.yml` uploads the build as pending and fetches both builds, then checks the Free root, the Pro root (new), the Free strip and the version. Only then does it publish the GitHub Release with `postquality-4.0.9.zip`. A red check leaves a draft, and Freemius keeps the version pending.
+4. The agent reads the log, downloads both artifacts, and reports `unzip -Z1 | head` and the header's Plugin Name and Text Domain of each.
+5. H: switch the production site, which runs Pro, with the procedure below, using the run's `-pro.zip` artifact. Do it before step 6: once the version is Released, the old 4.0.8 Pro would be offered an in-place Freemius update across the folder change, which leaves the old main file missing and the plugin deactivated (untested).
+6. H: set the version to Released in Freemius.
+7. H: story 38's steps 3 and 4: upload the Free zip and send the reply asking for the slug `postquality`.
+8. If the reviewers refuse, do a second mechanical pass to `postquality-content-review-manager` (the same script and dashboard step) in 4.0.10.
+
+**Switch-over procedure (owner's sites; Local through `lwp`, production through WP Admin or WP-CLI):**
+0. Back up the database. For Pro, also note `wp cron event list --hook=postquality_cron_review_posts --fields=next_run_gmt,recurrence`.
+1. Pro only: Post Quality → Account → Deactivate License. This frees the activation: Freemius's record of the site is keyed by the old slug and does not carry over, and local walks cannot show the activation limit because localhost activations are unlimited. The lapse option it writes is cleared by step 3's activation.
+2. Plugins → Deactivate the old build. If the feedback form opens, choose Skip. Pro's deactivation clears the schedule; the data stays.
+3. Plugins → Add New Plugin → Upload. Free uses `postquality-<v>.zip`. Pro uses the `-pro.zip` artifact, unzipped once, with root `postquality-premium/`. Then Activate. Free: answer the opt-in as before. Pro: the owner types the license key.
+4. Plugins → Delete the old build. Delete it only now: with the new build active, deletion removes its files and nothing else (I/O row 4, walk W2). Fallback if W2 disproves it: `wp plugin delete <old folder>` (files only) or the host's file manager, never Delete.
+5. Pro only: `wp cron event schedule postquality_cron_review_posts "<next_run_gmt>" <recurrence>`. In WP Admin, Settings → Automated Reviews: untick and Save, then tick and Save. A Save with no change reschedules nothing (`update_option` fires no `updated_option`), and the first run then starts at once.
+6. Check:
+   - The menu reads PostQuality, and the Dashboard and Settings are as before.
+   - Pro: Account shows the license, and exactly one cron event exists.
+   - `debug.log` holds nothing from the plugin.
+
+**Where `post-quality-manager` stays:**
+- `github.com/vincentheimann/post-quality-manager` and its subpaths:
+  - `readme.txt` L51 and L80, `feedback.js` L34 and its test L285, `ISSUE_TEMPLATE/config.yml`.
+  - The push and `--repo` lines in AGENTS.md, `bmad-build.toml` L22 and the skills.
+  - README, `docs/policies/support.md`, memory, and the site's `_config.yml` and `support.md`.
+- `post-quality-manager-archive`.
+- `initiative-post-quality-manager`, BMad's `project_name`, and `package.json` / `package-lock.json` `name` (Open Question 11).
+- The repository folder on disk: `memory/workspace-layout.md` and `bmad-setup.md` name it, and the site's `check_cost_copy.py` `PLUGIN`.
+- History: ADRs 0001–0018, `_bmad-output/`, `CHANGELOG.md`, `docs/release-notes/4.*.md`, `PORTFOLIO.md` and its PDF, `memory/lessons.md`.
+- The new release notes and ADR 0019, where they name the old folder on purpose.
+- The record rows that state the old slug as superseded: `brand.md`, `naming.md`, and the `distribution.md` initial-slug row.
+- "Post Quality" also stays in the Local site name "Post Quality Showcase", in "Portfolio - Post Quality", and in the kept n8n names.
+- Script rule for the code set: replace `post-quality-manager` except after `vincentheimann/` or `initiative-`, and except before `-archive` or `.git`. Records are edited by hand.
+
+**ADR 0019 alternatives:**
+- (a) `postquality` with "PostQuality Content Review Manager": chosen.
+- (b) The reviewers' `postquality-content-review-manager`: the fallback.
+- (c) Keep the name and argue: rejected, because the review blocks approval.
+- (d) A new brand: rejected, because the domain, the account and the artwork are all "postquality".
+
+**Commit types (Open Question 1):** the repository merges with rebase, so every commit reaches release-please. Only commits 2 and 5 are `fix`, and they become the two changelog lines beside 153's. Everything else is `refactor`, `build`, `ci`, `test` or `docs`, which are hidden. Result: 4.0.9.
+
+**Size:** the plan is about 9,000 tokens (5,100 words), about 5.6 times the 1,600 guideline. Each session's plan section is about 1,500–2,500 tokens.
+- PR A is the folder, the slug and the pipeline. It is green alone, but it is not releasable alone: the menu still reads "Post Quality". The owner merges no release PR between A and B.
+- PR B makes the reply build complete. Task 8's artwork can go in its own PR C, because the zip does not carry it; that PR is needed before story 96's first deploy.
+- The site follows on its own.
+
+## Verification
+
+**Commands:**
+- Before Commit 2, record the counts: `git grep -o "'post-quality-manager'" -- 'postquality/*.php' ':(exclude)postquality/vendor' | wc -l` (expected 421) and the same over `src` (291). Afterwards the same counts for `'postquality'` must be equal, and both old counts must be 0.
+- `git grep -n post-quality-manager -- postquality src tests bin .github release-please-config.json .gitignore .gitattributes _bmad/custom .claude/skills` -- expected: only lines with `vincentheimann/post-quality-manager`.
+- The counts of `PostQuality_`, `postquality_`, `POSTQUALITY_`, `post-quality/v1`, `X-PQM-Token`, `pqm` and `class-pqm-` are equal before and after the change (`git grep -c` summed). `git diff --stat main -- _bmad-output CHANGELOG.md PORTFOLIO.md docs/adr/000* docs/adr/001* 'docs/release-notes/4.*'` is empty, except the ADR index.
+- `npm run lint:js`, `npm run test:unit` and `npm run build` -- expected: green, with `postquality/admin/build/index.js` and `meta-box.js` present.
+- `php -l` on every touched PHP file, and `for f in tests/harness/*.php; do php "$f" || break; done` -- expected: all green, Rows 8 and 9 included.
+- `php bin/build-free.php <new dir>` and `npm run zip` -- expected: root `postquality/` holding `postquality.php`, and `free-build-harness.php` green.
+- `gh pr checks <n> --repo vincentheimann/post-quality-manager` -- expected: the four checks green on PR A and PR B, both Plugin Checks included.
+
+**Manual checks (agent with `lwp`, on the clean WordPress 6.6 Local site of story 38; never production or its copy):**
+- W1, fresh install: install and activate the branch's Free build. Expected: I/O row 1, then `lwp plugin check postquality` without errors.
+- W2, Pro switch:
+  - Set up the site: 4.0.8 Pro from the 4.0.8 release run's `-pro.zip`. The owner activates a sandbox license. Settings are saved with the capture as webhook, Automated Reviews are on, there is one review, and a Roles grant is set.
+  - Record the option names with md5 hashes of their values (never print a value), the reviews row count, the capabilities per role, the cron event, `is_paying()` and the lapse option.
+  - Run the procedure with the branch's `npm run zip` Pro build. Locally its root is `postquality/`; only the release produces `postquality-premium/`. Step 4 is `lwp plugin uninstall <old folder> --user=<admin>`.
+  - Expected: I/O rows 3 and 4. The owner looks at the result before the release.
+- W3, Free switch: 4.0.8 Free from its GitHub Release, with data. Run steps 2–4. Expected: I/O row 2.
+- W4, i18n: copy the renamed fixtures into the language folder, set de_DE, run the two `lwp eval` checks, remove them. Expected: I/O row 7.
+- Restore the site. List every sandbox license activation and Freemius install that W2 created, for the owner to remove (chore 81).
+
+## Open Questions
+
+Each question's recommended answer is assumed in the tasks, marked (assumed).
+
+1. **Version and commit types.** (a) A patch, 4.0.9: `fix`, `refactor`, `build`, `ci`, `test` and `docs` only (assumed). This follows story 38's Q5 A and the freeze rule, and there is no directory user yet. (b) 4.1.0 with a `feat`. That costs a break with the patch-per-review-fix rule, for no functional reason. (c) 5.0.0, which is honest semver for a folder move. That costs a major version for a rename with no listed users.
+2. **The Application Password's name.** AC 3 gives it the full name; the brief recommends the short form. (a) `PostQuality (n8n) <date>` (assumed), which means amending AC 3. (b) `PostQuality Content Review Manager (n8n) <date>`, which costs nothing but a longer row on the user's profile.
+3. **The User-Agent.** (a) `PostQuality/<version>` (assumed). (b) `PostQualityContentReviewManager/<version>`, which costs a long token that nothing reads.
+4. **The n8n names.** (a) Unchanged, no template bump (assumed); a follow-up ticket if the owner wants n8n to show "PostQuality". That follow-up changes both templates and `credential_names()` together, runs `derive-free-template.php`, and still leaves set-up sites with their old names in n8n. (b) Change them now: a template change inside a freeze build, which the reviewers did not ask for.
+5. **The Freemius store title and sender name.** (a) "PostQuality", in step 2 (assumed). (b) Keep "Post Quality", so buyers' emails name the old spelling.
+6. **The WordPress.org account's display name.** (a) "PostQuality", the owner, before the reply (assumed). (b) Keep "Post Quality", which costs a "By" line the reviewers asked to check.
+7. **The lockup and banner layout.** (a) B: "PostQuality" 600 plus "Content Review Manager" 400 on one line, wrapping on narrow headers. C: stacked, "PostQuality" 0.46 T over "Content Review Manager" 0.31 T. D: the icon plus "PostQuality". The banners use C beside the 64 px tile, so both lines fit within the tile's height and the tagline and y 168 limit stay (assumed). The owner looks at the band and a banner draft before the scripts' output is committed. (b) B on one line in the banner at a smaller size: about 750 px at 40 px does not fit the 604 px beside the tile, so the text would drop below 32 px.
+8. **The screenshots.** (a) No recapture here: the zip and the reply carry none, and story 96 recaptures them before its first deploy (assumed). (b) Recapture now, which costs a showcase sitting in the critical path.
+9. **The website.** (a) A story of its own after 154 (assumed cleaner): story 38 then waits only for the plugin. The cost is one `bmad-ticket` file. (b) This story's last PR, as the ticket says: 154 stays open until the site merges.
+10. **A code guard for the switch-over.** (a) None: the procedure and a release-notes paragraph, with step 4 proven by W2 (assumed). This is safe only because the old build is deleted after the new one is active. (b) About 10 lines in `PostQuality_Activator::activate()` and on `admin_init` that unset the old basenames from `uninstall_plugins`, the SDK's own `unregister_uninstall_hook()` pattern, plus a harness row. Deletion is then safe whatever the SDK does. The cost is code in a freeze build. (b) becomes the answer if W2 fails.
+11. **The `package.json` name.** (a) Keep `post-quality-manager`, the repository's name; release-please's node type reads it as the component (assumed). (b) Rename it, which costs an untested change to release-please's input.
+12. **The Pro license on production.** (a) Deactivate it on the old build first, step 1 (assumed). (b) Activate it on the new build and free a slot in the Freemius dashboard if it is refused, which costs a possible failed activation mid-switch.
+13. **The split into sessions.** (a) Three sessions, A, B (optionally with C for the artwork) and the site (assumed). (b) One session, about 9,000 tokens of plan, which risks context rot in the implementer.
+14. **The timing.** (a) Build now with `postquality` (assumed, as the ticket recommends). (b) Wait for the reviewers' confirmation, which costs days in the queue.
+15. **A meta-box translation fixture.** (a) None: the harness proves the domain of its registration, and the app fixture proves the mechanism (assumed). (b) Add one, which costs one more file and walk line.
+16. **The Pro root assertion in `release.yml`.** (a) Add it (assumed): an unchanged Paid version slug fails before publishing. (b) Log only, as today, which costs a wrong Pro root seen only by reading.
