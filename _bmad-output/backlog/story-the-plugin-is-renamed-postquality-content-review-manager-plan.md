@@ -232,6 +232,21 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
 - Left for PR B, as the plan assigns (Task 7): the records whose paths PR A makes stale (AGENTS.md, README, CONTRIBUTING, `docs/local-verification.md`, `docs/distribution.md`, `docs/brand.md`, `docs/cost-example.md`, `docs/policies/readme-external-services.md`, `n8n/workflow-diagram.md`, `memory/`), and `bug_report.yml` L21 (Task 5).
 - Matrix audit (step 03): rows 1–4 and 7 are walks W1–W4, PR B's Task 9, not run yet; row 5 is not tested by design. Row 6 (release run): Row 10 checks that `release.yml` names both roots, and the Pro root lines ran locally against four made-up zips (the right root passes; the old Paid slug, the old main file and a second root fail with the error line); only the release run proves what Freemius returns. Row 7's domain side runs in Rows 4 and 5 (both script registrations and the fixtures' strings in `postquality`).
 - The two replacement scripts stayed in the session scratchpad, not in the repository.
+- Review fixes, 2026-12-07:
+  - `.gitignore` also ignores `post-quality-manager/admin/build/`, for now. A tree checked out before the move keeps that folder. Without the line, `npm run zip` would refuse to run there, and a `git add -A` would commit the bundles. Drop the line once no tree holds the old folder.
+  - `bin/zip.js`'s comment and closing line say that "Replace current with uploaded" works only on a site already on `postquality/`. A 4.0.x site switches by `docs/local-verification.md`, "Switching from a 4.0.x build" (Task 7).
+  - `release.yml`: the Free check now requires the single root `postquality`, like the Pro check. Row 10 pins that line.
+  - The Pro error line and `/release` step 7 now give the way out:
+    - Correct the Paid version slug and re-run the job once.
+    - If the re-run fails the same way, the pending version keeps the old root. The owner then chooses between deleting that pending version in Freemius before re-running, and shipping the next patch version.
+    - Both places say that whether Freemius sets the root at upload or at download is unverified.
+- `post-quality-manager` lines kept on purpose outside Design Notes' "Where `post-quality-manager` stays":
+  - Row 10 of `release-header-harness.php`: its docblock, its label and its search string.
+  - The old-slug inputs in `directory-preview-harness.php`: Rows 2 and 4, each a label and a value.
+  - The "up to v4.0.8" line in `/release` step 7.
+  - The transitional `.gitignore` line.
+  - The 4.0.x folder that `bin/zip.js`'s comment names.
+- Decision (coordinator, 2026-12-07): sessions 1 and 2 ship as one pull request, #57, and session 2 continues on this branch. Reason: `main` must never hold the moved folder while AGENTS.md, `memory/` and the release notes still describe the old one. The two sessions stay; the split into PR A and PR B is dropped. PR C for the artwork and the website's own story are unchanged. The owner is told.
 
 ## Plan Change Log
 
