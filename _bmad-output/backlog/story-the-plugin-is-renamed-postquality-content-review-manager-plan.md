@@ -3,7 +3,7 @@ title: 'The plugin is renamed PostQuality Content Review Manager, with the slug 
 type: 'chore'
 ticket: '154'
 created: '2026-12-07'
-status: 'built'
+status: done
 route: 'full'
 route_source: 'pinned'
 review: 'quick'
