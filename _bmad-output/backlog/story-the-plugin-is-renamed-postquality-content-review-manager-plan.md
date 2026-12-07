@@ -267,6 +267,109 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
 - Matrix audit (step 03): as session 1 left it. This session adds no row's check; rows 1–4 and 7 stay walks W1–W4 (Task 9), and Row 1's names in the shipped files now have Rows 10 and 11.
 - Verification (2026-12-07, on the session's last commit): `php -l` clean on the 16 touched PHP files; 27 harness files green (26 harnesses plus `fs-stub.php`; release-header 43 passed); `npm run lint:js` clean; `npm run test:unit` 224 passed; `npm run build` writes `index.js` and `meta-box.js`; `bin/build-free.php` writes the single root `postquality/` with Plugin Name "PostQuality Content Review Manager" and Text Domain `postquality`; `npm run zip` gives `dist/postquality-fix-154-move-slug-pipeline.zip`, one root `postquality/`, 259 files, the same header. The built bundles carry no "Post Quality".
 
+**Walks W1, W3 and W4 (2026-12-07, an Opus agent, the clean 6.6 site; W2 waits for the owner):**
+- **Frame:** WordPress 6.6 (`db_version` 57155), PHP 8.1.29, MySQL 8.4.0, WP-CLI 2.12.0 as Local bundles it, Freemius SDK 2.13.5 in both builds (`class-freemius.php` identical). `AUTOMATIC_UPDATER_DISABLED` 1; `core version` 6.6 at the start and the end. Baseline: no plugin, 12 tables, 1 user, 142 options, no `debug.log`, no must-use folder, port 8765 free.
+- **Builds:**
+  - New Free build: `php bin/build-free.php` on 3dbf77d, zipped. One root `postquality/`, Plugin Name "PostQuality Content Review Manager", Text Domain `postquality`, `Version: 4.0.8` (release-please bumps it), no cron class; zip sha256 `4c2fdafe…eedf`.
+  - Old Free build: the v4.0.8 Release asset `post-quality-manager-4.0.8.zip`, sha256 `26374a84…1151`, equal to the release digest; root `post-quality-manager/`.
+- **Method:** `docs/local-verification.md`'s frame (backup verified before any change, the debug log on, restore, the three checks). Deviations:
+  - No listener: no step sent a webhook. The n8n callback ran through `rest_do_request()` with the `X-PQM-Token` header and no user.
+  - The site had no plugin, so the checksum list covers `wp-content/plugins/` and `wp-config.php`, and each restore first deleted the walk's plugin folders with `plugin delete` (files only).
+  - Admin pages were read over HTTP with a login WP-CLI minted for user 1: status, title, PHP messages, the menu and the plugin rows. No JavaScript ran; the look stays the owner's.
+  - A WP-CLI `--require` logger recorded the CLI calls' outgoing requests (method, host, path).
+  - Activation and deactivation ran through WP-CLI as user 1. The opt-in's Skip was `postquality_fs()->skip_connection( false )` as user 1, what the screen's `…_skip_activation` handler calls (SDK L6907–6911).
+- **Which delete runs uninstall code** (read 2026-12-07 on the site's core and WP-CLI 2.12.0):
+  - The Plugins screen's Delete link (`wp_ajax_delete_plugin()`, `ajax-actions.php` L4770) and its bulk action (`plugins.php` L430) both call `delete_plugins()`, which runs `uninstall_plugin()` for an uninstallable plugin (`plugin.php` L969–970).
+  - `wp plugin delete` removes the folder with `rd /s /q` and runs no uninstall code (`Plugin_Command::delete()` → `delete_plugin()`, L1362–1387, L1590–1620). `wp plugin uninstall` calls `uninstall_plugin()` like the screen, then deletes (L1204).
+  - So W3's step 5 ran `delete_plugins( [ 'post-quality-manager/post-quality-manager.php' ] )` through `wp eval-file`, as user 1.
+
+**W1, fresh install of the new Free build: pass.**
+
+| Step | Expected | Got |
+|---|---|---|
+| Install, activate (user 1) | No fatal | "Plugin 'postquality' activated."; the activator ran from `postquality/`; no `debug.log` |
+| Plugin row | "PostQuality Content Review Manager" | Same, links Opt In and Deactivate. Its `data-slug` is `postquality-content-review-manager`: WordPress derives it from the name |
+| Opt-in | Asked once | The plugin's page shows the Freemius opt-in until Skip |
+| Menu | "PostQuality" | "PostQuality" → Dashboard, Post Reviews, n8n Workflow, Settings |
+| Admin pages | 200, no PHP message | 200 and 0 PHP messages on Plugins, the four plugin pages, a post's editor, the privacy guide and the WP Dashboard. No page holds "Post Quality"; the notice reads "Welcome to PostQuality Content Review Manager!" |
+| Text domain | `postquality` | Header Text Domain `postquality`; on the English site nothing loads (`is_textdomain_loaded()` false); W4 proves the loading |
+| REST | 200 | `GET /posts` as user 1: 200; anonymous: 401; `POST /save-review` with a wrong token: 401 |
+| `debug.log` | Nothing from the plugin | None at all through W1 and W4 |
+| Deactivate, uninstall (user 1) | The footprint in `memory/freemium-and-roles.md` (story 38's site gate) | "Uninstalled and deleted". No `postquality`/`pqm` option, user meta, post meta, table, capability, cron event or folder; `wp_user_roles` back to the baseline's md5. The SDK's six entries stay: `fs_accounts` (with `plugin_data[postquality]`), `fs_active_plugins`, `fs_api_cache`, `fs_debug_mode` and the two `fs_garbage_collection` site transients. No outgoing request |
+
+- **Plugin Check 2.2.0**, installed after the `debug.log` read, run from the scratchpad on the installed build:
+  - The docs' `plugin check postquality`: 0 `ERROR`, 22 `WARNING`. 21 are `WordPress.DB.DirectDatabaseQuery` (11 DirectQuery, 10 NoCaching) in `includes/class-pqm-db.php`; 1 is `PluginCheck.CodeAnalysis.AIProvider.DirectIntegration` in `includes/class-pqm-n8n.php` L1118.
+  - The directory form's command (bug 125's ticket) with `--slug=postquality`: nothing.
+  - The same command with `--slug=post-quality-manager`, the initial slug WordPress.org assigned at submission: 322 `ERROR_LOW_SEVERITY` `WordPress.WP.I18n.TextDomainMismatch` and 1 `WARNING` `textdomain_mismatch`. The build passes the form's scan only under the slug `postquality`. Low severity does not block an upload, but the reviewer sees it.
+
+**W4, the German fixtures: pass.**
+
+| Step | Expected (I/O row 7) | Got |
+|---|---|---|
+| Fixtures | `postquality-de_DE.l10n.php` and `postquality-de_DE-aa00a6c9d8ddb82857c6ba4f44b9853b.json` in `wp-content/languages/plugins/` | Copied; the walk created `languages/` and `languages/plugins/` |
+| Locale | de_DE | `get_locale()` and `determine_locale()` de_DE |
+| `__('Settings','postquality')` | "Einstellungen" | "Einstellungen" ("Post Reviews" → "Beitragsprüfungen"); `is_textdomain_loaded()` true |
+| `load_script_textdomain('postquality-app','postquality')` | The JSON | 235 bytes holding "Durchschnittliche Bewertung", with the script registered at `admin/build/index.js` first, as the admin page does |
+| WP Admin, with the fixtures | German labels | Submenu Dashboard, Beitragsprüfungen, n8n Workflow, Einstellungen; the Post Reviews title "Beitragsprüfungen"; "Durchschnittliche Bewertung" in the page's inline translation data; 0 PHP messages |
+| Without the fixtures | English | "Settings", "Post Reviews"; `load_script_textdomain()` false; the admin labels English |
+
+- Deviation: WordPress keeps `WPLANG` empty for a locale whose core pack is not installed (`sanitize_option()`; `wp option update WPLANG de_DE` answered "unchanged"). `tests/i18n/README.md` step 2 installs core's pack for that. The walk wrote `WPLANG` through `$wpdb` instead (no download), set it back to empty after the check, and removed the two copies and both folders by name.
+
+**W3, the switch from 4.0.8 Free by the release notes' steps: pass.**
+- **Setup:** 4.0.8 Free installed, activated as user 1, opt-in skipped. Then:
+  - `postquality_settings` got the webhook URL `http://127.0.0.1:8765/webhook`, a website context, a brand voice and author quota 7 (`option patch insert`).
+  - A second post, and three rows stored through `POST /save-review` with the site's token and no user: 201 three times; a wrong token: 401.
+  - Free has no Roles tab (4.0.8 `class-pqm-admin.php` L600: Pro only) and no cron event of its own, so the capabilities are the activator's defaults and the cron list is core's 12 events.
+- **Before-values** (option names with md5 hashes, never values):
+  - Options `postquality_caps_version`, `postquality_db_version`, `postquality_names_version`, `postquality_settings` (keys `webhook_token`, `n8n_webhook_url`, `website_context`, `brand_voice`, `author_quota`) and `postquality_workflow_version_seen`.
+  - `wp_postquality_reviews`: 3 rows. Capabilities: administrator 5, editor 4, author 2.
+  - Core's 12 cron events; `uninstall_plugins` empty; active `post-quality-manager/post-quality-manager.php`.
+
+| Notes' step | Done by | Got |
+|---|---|---|
+| 1. Back up | `db export` | B1: 13 tables, complete |
+| 2. Pro only | — | Not applicable |
+| 3. Deactivate Post Quality Manager; Skip a feedback form if it opens | CLI: `plugin deactivate post-quality-manager --user=1` | Deactivated. No form: 4.0.8 shows it only on a site that shares usage data. `uninstall_plugins` gains the old file → `Freemius::_uninstall_plugin_hook`; the row reads "inactive is-uninstallable"; data hashes unchanged |
+| 4. Upload the new zip, Activate; Free asks again, answer as before | CLI: `plugin install <zip>`, `plugin activate postquality --user=1`, then Skip | Installed beside the old copy and activated. The plugin's page shows the opt-in again: the SDK starts `plugin_data[postquality]`, keyed by the new slug. Every plugin option hash, the table's hash, the capabilities and the cron list equal the before-values |
+| 5. Delete Post Quality Manager; only the old files go | `delete_plugins()` as user 1, after the backup B2 | Check (b) below |
+| 6. Pro only | — | Not applicable |
+| Check (docs' step 6) | Pages, REST | Menu "PostQuality"; pages 200 without PHP messages; the n8n callback with the existing token stores a row (201), a wrong token gets 401; no `debug.log` |
+
+- **(a) The new build reads the data: pass.** The settings read back (the webhook URL, the context, the voice, quota 7, a 36-character token). `GET /posts` 200 with both posts; `GET /reviews/1` 2 rows and `GET /reviews/8` 1 row, scores and statuses as stored; `GET /dashboard` 200. The n8n Workflow and Settings pages show the saved webhook URL.
+- **(b) Deleting the old copy with the new one active keeps everything: pass.**
+  - `is_uninstallable_plugin()` true. `uninstall_post-quality-manager/post-quality-manager.php` fired, and the SDK's callback ran past its user check (`WP_FS__UNINSTALL_MODE` defined).
+  - `Freemius::get_instance_by_file()` found no instance: `find_slug_by_basename()` (L10319) maps the old file to `post-quality-manager` through `file_slug_map`, and `get_module_id()` (L2895) finds no loaded instance with that slug. `after_uninstall` never fired. The folder is gone; no outgoing request.
+  - Against the before-values, only `active_plugins`, the folder list and the SDK's own entries differ (`fs_accounts` now holds both slugs' records, the old one stays; `fs_api_cache` appears). Every plugin option hash, `wp_postquality_reviews` (3 rows, same md5), the capabilities of all five roles and the cron list are identical. `uninstall_plugins` is empty again: core consumes the entry.
+- **(c) Deleting the old copy while no copy is active loses the data: confirmed, the warning holds.**
+  - On a copy of B2 (the old files reinstalled, B2 imported, the state checked equal), the new build was deactivated as user 1, then `delete_plugins()` ran for the old copy as user 1.
+  - The old main file loads its own SDK instance, `get_instance_by_file()` finds it, and the plugin's uninstall runs.
+  - Lost: all five plugin options, the settings with the webhook token among them (so an imported workflow's callbacks would be refused); `wp_postquality_reviews` with its 3 rows (12 tables left); the five capabilities from administrator, editor and author (`wp_user_roles` back to the baseline's md5).
+  - Kept: the posts, the new build's files (inactive, now with their own uninstall entry), the SDK's `fs_accounts` records. No outgoing request: the skipped site is not registered.
+- **(d) Both active: silent, recovered.**
+  - On a copy of B1 (the old copy active with its data, the new build's files present but inactive), `plugin activate postquality --user=1` answered "Plugin 'postquality' activated.", exit 0: no fatal, no notice, no `debug.log`, no outgoing request.
+  - Hooks in order: `activate_plugin` (new), `deactivate_plugin` and `deactivated_plugin` (old), `activated_plugin` with only the new build active.
+  - Why: the old copy loads first. The new main file takes its `elseif` branch and calls `set_basename( ! is_premium(), __FILE__ )`, that is `set_basename( true, … )`, so the old instance treats the new file as its premium copy, and its `_activate_plugin_event_hook()` deactivates the "free" one (`deactivate_on_activation`, L7406–7450). Core re-reads `active_plugins` after the hooks (`plugin.php` L711).
+  - The new build's own `PostQuality_Activator::activate()` does not run in that request, since the file returned early. Nothing needs it: the table, the capabilities and the token exist. Data: identical to the before-values.
+  - Recovery: the opt-in showed again (Skip), then step 5 with the new build active. Data identical to the before-values; only the SDK transient `fs_plugin_post-quality-manager_activated` stays until it expires.
+  - A first run of (d) was discarded: the walk's own trace hooks printed inside `activate_plugin()`'s output buffer and caused WP-CLI's "unexpected output" error. It was rerun from B1 with the trace written to a file.
+- **What bears on W2 (Pro), read in the code, not walked:**
+  - The SDK keys its records by slug, now seen on Free (the opt-in again), so Pro asks for the license again.
+  - Step 5 on Pro: the old Pro file `post-quality-manager-premium/post-quality-manager.php` maps to `post-quality-manager` in `file_slug_map` too, so `get_instance_by_file()` should find no instance either. W2 proves it.
+  - Both active on Pro: the branch calls `set_basename( false, … )` for two premium copies, so the new file becomes the old instance's free basename, and its activation should take the free branch, which deactivates the premium (old) copy. Not required by the plan.
+- **`debug.log` over the walk: nothing from the plugin.** Seen and set aside per phase:
+  - core's `wp_update_themes()` and `plugins_api()` warnings that WordPress could not reach WordPress.org over HTTPS (the site's update check, and WP-CLI's Plugin Check install, which then used WP-CLI's cached 2.2.0 zip);
+  - 102 "Undefined variable $current" warnings from one of the walk's own `wp eval` reads of core's source.
+- **Restore: done, three "same".**
+  - The walk's plugin folders were deleted (files only), the clean dump imported ("12 tables dropped first, 12 tables now"), `wp-config.php` copied back (`cmp` identical), no `debug.log`.
+  - "plugin list: same", "tables, reviews, users, log: same", "plugin files, wp-config.php: same".
+  - The options (transients aside) are the same except core's `cron`: its hourly `wp_privacy_delete_old_export_files` fell due during the walk, and WP-Cron moved it one hour on; the same 12 events.
+  - WordPress 6.6, `AUTOMATIC_UPDATER_DISABLED` 1, port 8765 free. Five `lwp import` runs: B2, B1 twice, the clean dump twice.
+- **Records that the walk makes stale (not edited here, for the coordinator):**
+  - `docs/local-verification.md`, "Switching from a 4.0.x build", step 4: "Read in SDK 2.13.5's source, not walked yet (story 154, walk W2)" is now walked for Free (this W3).
+  - The same step 4: "Never `plugin uninstall` the old build". `plugin uninstall` runs the screen's `uninstall_plugin()`: it is as safe as the screen's Delete while the new build is active, and destroys the data like it when no copy is active. The plan's W2 uses it as its step 4.
+  - The same section, step 2: "the main file's dual-activation branch does not tell two copies of the same build apart". On Free the SDK deactivates the old copy itself, silently, and the data stays.
+  - The release notes: every Free step is true as written. Optional precision for the warning: "your settings, reviews and role rights included", since the capabilities go too.
+
 ## Plan Change Log
 
 ## Review Triage Log
