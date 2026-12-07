@@ -349,7 +349,7 @@ as_user(11);
 check('[fix] A asks the reviews of P2 (another author\'s pending post) → 403 rest_forbidden, no row read', $status === 403 && $code === 'rest_forbidden' && $GLOBALS['wpdb']->reads === 0);
 
 echo "Reviews the user can read\n";
-foreach ([[11, 'P1'], [11, 'A2'], [13, 'P2'], [14, 'P2'], [13, 'A1'], [14, 'PG']] as [$u, $p]) {
+foreach ([[11, 'P1'], [11, 'A1'], [11, 'A2'], [13, 'P2'], [14, 'P2'], [13, 'A1'], [14, 'PG']] as [$u, $p]) {
     as_user($u);
     [$status, $rows] = reviews($ID[$p]);
     check("[kept] {$who[$u]} asks the reviews of $p → 200 with the rows", $status === 200 && is_array($rows) && count($rows) === 1 && $rows[0]['post_id'] === (string) $ID[$p]);
@@ -386,6 +386,11 @@ as_user(11);
 check('[kept] A asks /post-score for P1 → 200 with the content', $status === 200 && ($data['content'] ?? '') === 'The body of P1.');
 [$status, $code] = score('p2');
 check('[kept] A asks /post-score for P2 → 403 pqm_forbidden', $status === 403 && $code === 'pqm_forbidden');
+foreach ([[11, 'A1'], [11, 'A2'], [13, 'P1'], [13, 'P2']] as [$u, $p]) {
+    as_user($u);
+    [$status, $data] = score(strtolower($p));
+    check("[kept] {$who[$u]} asks /post-score for $p → 200 with the content", $status === 200 && ($data['content'] ?? '') === "The body of $p.");
+}
 
 /* ─── POST /save-review and POST /ping/{id}: n8n's callbacks ────────── */
 

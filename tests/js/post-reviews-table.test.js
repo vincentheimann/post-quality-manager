@@ -20,6 +20,7 @@ import { createRoot } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 
 import PostReviewsTable from '../../src/post-reviews-table';
+import { POLL_INTERVAL } from '../../src/kit/use-polling';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn(), { virtual: true } );
 jest.mock(
@@ -74,23 +75,35 @@ jest.mock(
 			<div className={ 'mock-notice-' + status }>{ children }</div>
 		),
 		SelectControl: () => null,
-		SnackbarList: () => null,
-		Spinner: () => null,
-		// The first tab is the open one, as in the real TabPanel.
-		TabPanel: ( { tabs, children } ) => (
-			<div>
-				<div role="tablist">
-					{ tabs.map( ( tab ) => (
-						<span key={ tab.name } role="tab">
-							{ tab.title }
-						</span>
-					) ) }
-				</div>
-				<div role="tabpanel" data-tab={ tabs[ 0 ].name }>
-					{ children( tabs[ 0 ] ) }
-				</div>
-			</div>
+		// The toasts' text, so a test can read them (bug 153).
+		SnackbarList: ( { notices } ) => (
+			<ul className="mock-toasts">
+				{ notices.map( ( notice ) => (
+					<li key={ notice.id }>{ notice.content }</li>
+				) ) }
+			</ul>
 		),
+		Spinner: () => null,
+		// The first tab is the open one, as in the real TabPanel, unless a
+		// test names another in mockOpenTab.
+		TabPanel: ( { tabs, children } ) => {
+			const shown =
+				tabs.find( ( tab ) => tab.name === mockOpenTab ) || tabs[ 0 ];
+			return (
+				<div>
+					<div role="tablist">
+						{ tabs.map( ( tab ) => (
+							<span key={ tab.name } role="tab">
+								{ tab.title }
+							</span>
+						) ) }
+					</div>
+					<div role="tabpanel" data-tab={ shown.name }>
+						{ children( shown ) }
+					</div>
+				</div>
+			);
+		},
 		VisuallyHidden: ( { children } ) => <span>{ children }</span>,
 	} ),
 	{ virtual: true }
@@ -133,19 +146,22 @@ const VIEWER = {
 };
 
 let root;
+let mockOpenTab = null; // the detail panel's open tab in the TabPanel mock; null = the first
 
 /**
  * Open Post Reviews at `address`. GET /posts lists `items`, only the one
- * `post_id` names when it is sent; GET /reviews/{id} answers one done Review.
+ * `post_id` names when it is sent; GET /reviews/{id} answers one done Review,
+ * or `reviews` when given.
  *
- * @param {string} address     The page's address.
- * @param {Object} list        What GET /posts answers.
- * @param {Array}  list.items  Its items, ITEMS by default.
- * @param {Object} list.viewer Its viewer block, VIEWER by default.
+ * @param {string}              address      The page's address.
+ * @param {Object}              list         What the routes answer.
+ * @param {Array|(() => Array)} list.items   GET /posts items (ITEMS by default), or a function returning them per request.
+ * @param {Object}              list.viewer  Its viewer block, VIEWER by default.
+ * @param {Array}               list.reviews GET /reviews/{id} rows instead of the one done Review.
  */
 async function open(
 	address,
-	{ items: listed = ITEMS, viewer = VIEWER } = {}
+	{ items: listed = ITEMS, viewer = VIEWER, reviews = null } = {}
 ) {
 	window.history.replaceState( null, '', address );
 	document.body.innerHTML = '<div id="root"></div>';
@@ -153,9 +169,10 @@ async function open(
 	apiFetch.mockImplementation( ( { path } ) => {
 		if ( path.startsWith( POSTS ) ) {
 			const postId = Number( listArgs( path ).post_id || 0 );
+			const all = typeof listed === 'function' ? listed() : listed;
 			const items = postId
-				? listed.filter( ( entry ) => entry.post_id === postId )
-				: listed;
+				? all.filter( ( entry ) => entry.post_id === postId )
+				: all;
 			return Promise.resolve( {
 				items,
 				total: items.length,
@@ -172,6 +189,9 @@ async function open(
 			} );
 		}
 		const reviewed = path.match( /\/reviews\/(\d+)$/ );
+		if ( reviewed && reviews ) {
+			return Promise.resolve( reviews );
+		}
 		if ( reviewed ) {
 			return Promise.resolve( [
 				{
@@ -237,6 +257,8 @@ beforeAll( () => {
 
 afterEach( () => {
 	act( () => root.unmount() );
+	mockOpenTab = null;
+	jest.useRealTimers();
 } );
 
 test( 'postquality_post=9: GET /posts asks for post 9 only, its panel opens on Review, "Show all posts" is offered', async () => {
@@ -398,3 +420,92 @@ test( 'a row the viewer cannot read: no Details, and the meta box link to it ope
 		)
 	).toBe( false );
 } );
+
+test.each( [
+	[
+		'a post the viewer can edit keeps its invitations',
+		'/wp-admin/post.php?post=9&action=edit',
+		[
+			/is free on every plan/,
+			/^Available with Pro\.$/,
+			/Trigger a review to get started\.$/,
+		],
+	],
+	[
+		'a post the viewer can read but not edit reads only "Not run yet."',
+		null,
+		[ /^Not run yet\.$/, /^Not run yet\.$/, /^Not run yet\.$/ ],
+	],
+] )(
+	'Details with nothing run yet (Review, a Pro agent, History): %s',
+	async ( _label, editLink, notes ) => {
+		const tabs = [ 'review', 'sources', 'history' ];
+		for ( let i = 0; i < tabs.length; i++ ) {
+			if ( i > 0 ) {
+				act( () => root.unmount() );
+			}
+			mockOpenTab = tabs[ i ];
+			await open( `${ PAGE }&postquality_post=9`, {
+				items: [ item( 9, 'Linked post', { edit_link: editLink } ) ],
+				viewer: { ...VIEWER, gated_commands: [ 'sources' ] },
+				reviews: [],
+			} );
+			const note = document.querySelector(
+				'#pqm-detail-9 .pqm-detail-note'
+			).textContent;
+			expect( note ).toMatch( notes[ i ] );
+		}
+	}
+);
+
+test.each( [
+	[ 'a post the viewer can read: its outcome toast', true ],
+	[ 'a post the viewer cannot read: no GET /reviews, no toast', false ],
+] )(
+	"another user's run settles on a listed post — %s",
+	async ( _label, canRead ) => {
+		// Only the polling interval is faked; requests and toasts keep real timers.
+		jest.useFakeTimers( {
+			doNotFake: [
+				'Date',
+				'hrtime',
+				'nextTick',
+				'performance',
+				'queueMicrotask',
+				'requestAnimationFrame',
+				'cancelAnimationFrame',
+				'requestIdleCallback',
+				'cancelIdleCallback',
+				'setImmediate',
+				'clearImmediate',
+				'setTimeout',
+				'clearTimeout',
+			],
+		} );
+		let flying = [ 'review' ];
+		await open( PAGE, {
+			items: () => [
+				item( 9, 'Other author post', {
+					edit_link: null,
+					can_read: canRead,
+					in_flight: flying,
+				} ),
+			],
+		} );
+		flying = [];
+		await act( async () => {
+			jest.advanceTimersByTime( POLL_INTERVAL );
+		} );
+		await settle();
+
+		expect( listCalls() ).toHaveLength( 2 );
+		expect(
+			apiFetch.mock.calls.some( ( [ { path } ] ) =>
+				path.includes( '/reviews/' )
+			)
+		).toBe( canRead );
+		expect( document.querySelector( '.mock-toasts' ).textContent ).toMatch(
+			canRead ? /complete — score 64/ : /^$/
+		);
+	}
+);

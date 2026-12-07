@@ -17,7 +17,8 @@
  * state, running and failed notes, meta line, meters, the Review result)
  * live in src/kit/review-summary.js (story 109). On a post the viewer
  * cannot edit (no `editLink`), which POST /trigger-review refuses, no run
- * button, locked button or quota note is offered (bug 153).
+ * button, locked button or quota note is offered, and an empty tab reads
+ * "Not run yet." without an invitation or upsell (bug 153).
  */
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -64,11 +65,12 @@ const TAB_COMMANDS = COMMAND_ORDER.filter( ( c ) => c !== 'rewrite' );
 
 /* ─── Small presentational pieces (the shared ones: kit/review-summary.js) ── */
 
-function NotRunNote( { command, viewer } ) {
+function NotRunNote( { command, viewer, editLink } ) {
 	let copy;
-	if ( isGated( viewer, command ) ) {
+	// No invitation or upsell where no run can start (bug 153).
+	if ( editLink && isGated( viewer, command ) ) {
 		copy = __( 'Available with Pro.', 'post-quality-manager' );
-	} else if ( FREE_COMMANDS.includes( command ) ) {
+	} else if ( editLink && FREE_COMMANDS.includes( command ) ) {
 		copy = sprintf(
 			/* translators: %s: agent command label, e.g. "Takeaways" */
 			__(
@@ -180,7 +182,11 @@ function ReviewTab( {
 				<FailedNote row={ row } command="review" />
 			) }
 			{ state === 'none' && (
-				<NotRunNote command="review" viewer={ viewer } />
+				<NotRunNote
+					command="review"
+					viewer={ viewer }
+					editLink={ editLink }
+				/>
 			) }
 			{ state === 'done' && <ReviewSummary row={ row } /> }
 			<div className="pqm-panel-actions">
@@ -242,7 +248,11 @@ function AgentTab( {
 				<FailedNote row={ row } command={ command } />
 			) }
 			{ state === 'none' && (
-				<NotRunNote command={ command } viewer={ viewer } />
+				<NotRunNote
+					command={ command }
+					viewer={ viewer }
+					editLink={ editLink }
+				/>
 			) }
 			{ state === 'done' && (
 				<>
@@ -277,14 +287,17 @@ function AgentTab( {
 	);
 }
 
-function HistoryTab( { rows } ) {
+function HistoryTab( { rows, editLink } ) {
 	if ( rows.length === 0 ) {
 		return (
 			<p className="pqm-muted pqm-detail-note">
-				{ __(
-					'No reviews found. Trigger a review to get started.',
-					'post-quality-manager'
-				) }
+				{ /* No invitation where no run can start (bug 153). */ }
+				{ editLink
+					? __(
+							'No reviews found. Trigger a review to get started.',
+							'post-quality-manager'
+						)
+					: __( 'Not run yet.', 'post-quality-manager' ) }
 			</p>
 		);
 	}
@@ -435,7 +448,9 @@ export default function DetailPanel( {
 			<TabPanel className="pqm-detail-tabs" tabs={ tabs }>
 				{ ( tab ) => {
 					if ( tab.name === 'history' ) {
-						return <HistoryTab rows={ rows } />;
+						return (
+							<HistoryTab rows={ rows } editLink={ editLink } />
+						);
 					}
 					if ( tab.name === 'review' ) {
 						return (
