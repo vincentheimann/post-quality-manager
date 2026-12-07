@@ -43,7 +43,7 @@ const DASHBOARD_PATH = '/post-quality/v1/dashboard';
 function Loading() {
 	return (
 		<p>
-			<Spinner /> { __( 'Loading dashboard…', 'post-quality-manager' ) }
+			<Spinner /> { __( 'Loading dashboard…', 'postquality' ) }
 		</p>
 	);
 }
@@ -59,34 +59,28 @@ function ConnectCard( { canManage } ) {
 		<Card className="pqm-dash-card">
 			<CardBody>
 				<h2 className="pqm-dash-heading">
-					{ __(
-						'Connect n8n to start reviewing',
-						'post-quality-manager'
-					) }
+					{ __( 'Connect n8n to start reviewing', 'postquality' ) }
 				</h2>
 				{ canManage ? (
 					<>
 						<p>
 							{ __(
 								'Import the pre-configured workflow into n8n and connect it to this site — about 10 minutes, one time.',
-								'post-quality-manager'
+								'postquality'
 							) }
 						</p>
 						<Button
 							variant="primary"
 							href="admin.php?page=postquality-workflow"
 						>
-							{ __(
-								'Set up the n8n workflow',
-								'post-quality-manager'
-							) }
+							{ __( 'Set up the n8n workflow', 'postquality' ) }
 						</Button>
 					</>
 				) : (
 					<p>
 						{ __(
 							'Reviews start once an administrator connects the n8n workflow to this site.',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</p>
 				) }
@@ -168,7 +162,7 @@ export default function Dashboard() {
 			<Notice status="error" isDismissible={ false }>
 				{ __(
 					'Could not load the dashboard. Check that the site REST API is reachable, then reload this page.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -208,12 +202,12 @@ export default function Dashboard() {
 	if ( total === 0 ) {
 		empty = __(
 			'No published or pending posts yet. Publish a post to start reviewing.',
-			'post-quality-manager'
+			'postquality'
 		);
 	} else if ( queue.length === 0 ) {
 		empty = __(
 			'Nothing to fix next — every analyzed post is ready to ship.',
-			'post-quality-manager'
+			'postquality'
 		);
 	}
 
@@ -228,12 +222,12 @@ export default function Dashboard() {
 					<strong>
 						{ __(
 							'You are all set — run your first review.',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</strong>{ ' ' }
 					{ __(
 						'Pick a post below and click Review. The score, issues and suggested edits land here in about a minute.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Notice>
 			) }
@@ -243,7 +237,7 @@ export default function Dashboard() {
 			<Card className="pqm-dash-card">
 				<CardHeader>
 					<h2 className="pqm-dash-heading">
-						{ __( 'Fix next', 'post-quality-manager' ) }
+						{ __( 'Fix next', 'postquality' ) }
 					</h2>
 				</CardHeader>
 				<CardBody>
@@ -275,7 +269,7 @@ export default function Dashboard() {
 							/* translators: %d: number of weeks */
 							__(
 								'Average score — last %d weeks',
-								'post-quality-manager'
+								'postquality'
 							),
 							( dash.trend || [] ).length
 						) }
@@ -295,26 +289,23 @@ export default function Dashboard() {
 						{
 							label: __(
 								'Enable scheduled reviews',
-								'post-quality-manager'
+								'postquality'
 							),
 							url: 'admin.php?page=postquality-settings#pqm-cron-settings',
 							variant: 'primary',
 						},
 						{
-							label: __( 'Dismiss', 'post-quality-manager' ),
+							label: __( 'Dismiss', 'postquality' ),
 							url: dash.cron_nudge_dismiss_url,
 						},
 					] }
 				>
 					<strong>
-						{ __(
-							'Let reviews run themselves.',
-							'post-quality-manager'
-						) }
+						{ __( 'Let reviews run themselves.', 'postquality' ) }
 					</strong>{ ' ' }
 					{ __(
 						'Scheduled reviews keep scoring your back catalog automatically — you pick the frequency and batch size.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Notice>
 			) }

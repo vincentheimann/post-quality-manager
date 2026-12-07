@@ -42,7 +42,7 @@ export default function StatTiles( { average, counts } ) {
 				href={ postReviewsUrl( { orderby: 'score', order: 'asc' } ) }
 			>
 				<span className="pqm-tile-label">
-					{ __( 'Average score', 'post-quality-manager' ) }
+					{ __( 'Average score', 'postquality' ) }
 				</span>
 				<span className="pqm-tile-value">
 					{ average === null || average === undefined

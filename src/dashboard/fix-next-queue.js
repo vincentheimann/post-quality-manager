@@ -50,14 +50,11 @@ export default function FixNextQueue( {
 											/* translators: %s: date of the last review */
 											__(
 												'Last reviewed %s',
-												'post-quality-manager'
+												'postquality'
 											),
 											item.latest_reviewed_display
 										)
-									: __(
-											'Never reviewed',
-											'post-quality-manager'
-										) }
+									: __( 'Never reviewed', 'postquality' ) }
 							</span>
 						</span>
 						{ /* A running review shows Processing, as in Post Reviews;
@@ -78,10 +75,7 @@ export default function FixNextQueue( {
 									isBusy={ isStarting( item.post_id ) }
 									aria-label={ sprintf(
 										/* translators: %s: post title */
-										__(
-											'Review: %s',
-											'post-quality-manager'
-										),
+										__( 'Review: %s', 'postquality' ),
 										item.title
 									) }
 									onClick={ () => onReview( item.post_id ) }
@@ -97,7 +91,7 @@ export default function FixNextQueue( {
 										/* translators: %s: post title */
 										__(
 											'Open in Editor: %s',
-											'post-quality-manager'
+											'postquality'
 										),
 										item.title
 									) }

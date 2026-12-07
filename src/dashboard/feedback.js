@@ -164,11 +164,11 @@ export default function FeedbackCard( { feedback } ) {
 					hide
 						? __(
 								'Could not hide the card. Try again in a moment.',
-								'post-quality-manager'
+								'postquality'
 							)
 						: __(
 								'Could not reopen the card. Try again in a moment.',
-								'post-quality-manager'
+								'postquality'
 							)
 				);
 			}
@@ -190,7 +190,7 @@ export default function FeedbackCard( { feedback } ) {
 					disabled={ busy }
 					onClick={ () => toggle( false ) }
 				>
-					{ __( 'Send feedback', 'post-quality-manager' ) }
+					{ __( 'Send feedback', 'postquality' ) }
 				</Button>
 				{ inlineError }
 			</div>
@@ -199,7 +199,7 @@ export default function FeedbackCard( { feedback } ) {
 
 	const title = (
 		<h2 className="pqm-dash-heading pqm-feedback-title" tabIndex={ -1 }>
-			{ __( 'Send feedback or report a bug', 'post-quality-manager' ) }
+			{ __( 'Send feedback or report a bug', 'postquality' ) }
 		</h2>
 	);
 	const hide = (
@@ -209,7 +209,7 @@ export default function FeedbackCard( { feedback } ) {
 			disabled={ busy }
 			onClick={ () => toggle( true ) }
 		>
-			{ __( 'Hide', 'post-quality-manager' ) }
+			{ __( 'Hide', 'postquality' ) }
 		</Button>
 	);
 
@@ -223,7 +223,7 @@ export default function FeedbackCard( { feedback } ) {
 							variant="secondary"
 							onClick={ () => setOpen( true ) }
 						>
-							{ __( 'Write a message', 'post-quality-manager' ) }
+							{ __( 'Write a message', 'postquality' ) }
 						</Button>
 						{ hide }
 					</div>
@@ -239,23 +239,20 @@ export default function FeedbackCard( { feedback } ) {
 			/* translators: %s: the support email address */
 			__(
 				'Your email app should open now. If nothing happens, copy the email and send it to %s.',
-				'post-quality-manager'
+				'postquality'
 			),
 			SUPPORT_EMAIL
 		);
 	} else if ( outcome === 'copied' ) {
 		outcomeLine = sprintf(
 			/* translators: %s: the support email address */
-			__(
-				'Copied. Paste it into an email to %s.',
-				'post-quality-manager'
-			),
+			__( 'Copied. Paste it into an email to %s.', 'postquality' ),
 			SUPPORT_EMAIL
 		);
 	} else if ( outcome === 'refused' ) {
 		outcomeLine = __(
 			'This browser did not allow copying. Select the text below and copy it yourself.',
-			'post-quality-manager'
+			'postquality'
 		);
 	}
 
@@ -270,18 +267,15 @@ export default function FeedbackCard( { feedback } ) {
 				</CardHeader>
 				<CardBody>
 					<RadioControl
-						label={ __(
-							'What is it about?',
-							'post-quality-manager'
-						) }
+						label={ __( 'What is it about?', 'postquality' ) }
 						selected={ kind }
 						options={ [
 							{
-								label: __( 'Feedback', 'post-quality-manager' ),
+								label: __( 'Feedback', 'postquality' ),
 								value: 'feedback',
 							},
 							{
-								label: __( 'Bug', 'post-quality-manager' ),
+								label: __( 'Bug', 'postquality' ),
 								value: 'bug',
 							},
 						] }
@@ -294,12 +288,12 @@ export default function FeedbackCard( { feedback } ) {
 						<p className="pqm-feedback-security">
 							{ __(
 								'A security problem? Email it, never post it in public.',
-								'post-quality-manager'
+								'postquality'
 							) }{ ' ' }
 							{ createInterpolateElement(
 								__(
 									'For anything else, you can also <a>open an issue on GitHub</a>.',
-									'post-quality-manager'
+									'postquality'
 								),
 								{
 									a: (
@@ -316,7 +310,7 @@ export default function FeedbackCard( { feedback } ) {
 					) }
 					<TextareaControl
 						__nextHasNoMarginBottom
-						label={ __( 'Your message', 'post-quality-manager' ) }
+						label={ __( 'Your message', 'postquality' ) }
 						value={ message }
 						rows={ 5 }
 						onChange={ ( value ) => {
@@ -327,7 +321,7 @@ export default function FeedbackCard( { feedback } ) {
 					<p className="pqm-feedback-env-heading pqm-muted">
 						{ __(
 							'Added to your email so we can reproduce a problem:',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</p>
 					<pre className="pqm-feedback-env">
@@ -340,7 +334,7 @@ export default function FeedbackCard( { feedback } ) {
 							disabled={ ! ready }
 							onClick={ () => setOutcome( 'sent' ) }
 						>
-							{ __( 'Send by email', 'post-quality-manager' ) }
+							{ __( 'Send by email', 'postquality' ) }
 						</Button>
 						<Button
 							variant="secondary"
@@ -354,7 +348,7 @@ export default function FeedbackCard( { feedback } ) {
 								)
 							}
 						>
-							{ __( 'Copy the email', 'post-quality-manager' ) }
+							{ __( 'Copy the email', 'postquality' ) }
 						</Button>
 					</div>
 					{ outcomeLine && (
@@ -363,7 +357,7 @@ export default function FeedbackCard( { feedback } ) {
 					{ outcome === 'refused' && (
 						<TextareaControl
 							__nextHasNoMarginBottom
-							label={ __( 'The email', 'post-quality-manager' ) }
+							label={ __( 'The email', 'postquality' ) }
 							value={ copyText( kind, message, environment ) }
 							readOnly
 							rows={ 8 }

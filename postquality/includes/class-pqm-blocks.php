@@ -69,7 +69,7 @@ class PostQuality_Blocks {
                 'pqm_nothing_to_insert',
                 sprintf(
                     /* translators: %s: agent command label, e.g. "Takeaways" */
-                    __( 'Run %s first, then insert.', 'post-quality-manager' ),
+                    __( 'Run %s first, then insert.', 'postquality' ),
                     PostQuality_Features::label( $command )
                 ),
                 [ 'status' => 409 ]

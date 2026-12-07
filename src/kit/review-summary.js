@@ -20,10 +20,10 @@ import './style.css';
 
 /** The four universal pillars (memory/lessons.md 2026-03-27), in display order. */
 export const PILLARS = [
-	{ key: 'structure', label: __( 'Structure', 'post-quality-manager' ) },
-	{ key: 'readability', label: __( 'Readability', 'post-quality-manager' ) },
-	{ key: 'engagement', label: __( 'Engagement', 'post-quality-manager' ) },
-	{ key: 'credibility', label: __( 'Credibility', 'post-quality-manager' ) },
+	{ key: 'structure', label: __( 'Structure', 'postquality' ) },
+	{ key: 'readability', label: __( 'Readability', 'postquality' ) },
+	{ key: 'engagement', label: __( 'Engagement', 'postquality' ) },
+	{ key: 'credibility', label: __( 'Credibility', 'postquality' ) },
 ];
 
 /**
@@ -91,7 +91,7 @@ export function RunningNote( { command } ) {
 				/* translators: %s: agent command label, e.g. "Review" */
 				__(
 					'%s is running in n8n — results appear here when it finishes.',
-					'post-quality-manager'
+					'postquality'
 				),
 				commandLabel( command )
 			) }
@@ -109,11 +109,10 @@ export function FailedNote( { row, command } ) {
 				/* translators: 1: agent command label, e.g. "Review"; 2: stored error text or "No result was returned." */
 				__(
 					'%1$s could not complete: %2$s Check the n8n execution log, then try again.',
-					'post-quality-manager'
+					'postquality'
 				),
 				commandLabel( command ),
-				stored ||
-					__( 'No result was returned.', 'post-quality-manager' )
+				stored || __( 'No result was returned.', 'postquality' )
 			) }
 		</Notice>
 	);
@@ -192,7 +191,7 @@ export default function ReviewSummary( { row } ) {
 			{ topEdits.length > 0 && (
 				<>
 					<h3 className="pqm-detail-heading">
-						{ __( 'Top edits', 'post-quality-manager' ) }
+						{ __( 'Top edits', 'postquality' ) }
 					</h3>
 					<ol className="pqm-top-edits">
 						{ topEdits.map( ( edit, index ) => (

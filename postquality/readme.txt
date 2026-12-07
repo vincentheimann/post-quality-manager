@@ -1,4 +1,4 @@
-=== Post Quality Manager ===
+=== PostQuality Content Review Manager ===
 Contributors: postquality
 Tags: content quality, ai, editorial, review
 Requires at least: 6.6
@@ -14,7 +14,7 @@ Score every post, see what to fix next and keep your back-catalog sharp. AI cont
 
 == Description ==
 
-Post Quality Manager reviews your posts with AI and keeps the results in WP Admin: a score for every post, what to fix first, and the trend across your blog.
+PostQuality Content Review Manager reviews your posts with AI and keeps the results in WP Admin: a score for every post, what to fix first, and the trend across your blog.
 
 * Review: a score on four pillars (Structure, Readability, Engagement, Credibility) and the top edits to make.
 * Key Takeaways: the post's main points as a list, ready to insert into the post.

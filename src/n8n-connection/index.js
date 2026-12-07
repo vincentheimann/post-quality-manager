@@ -103,7 +103,7 @@ function errorMessage( err ) {
 		( err && err.message ) ||
 		__(
 			"Could not reach this site's REST API. Reload the page and try again.",
-			'post-quality-manager'
+			'postquality'
 		)
 	);
 }
@@ -370,23 +370,23 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 
 	// The stored key's last 4 characters, empty for a short key (server rule).
 	const hint = ( state.key_set && state.key_hint ) || '';
-	let keyState = __( 'API key: not set', 'post-quality-manager' );
+	let keyState = __( 'API key: not set', 'postquality' );
 	let keyHelp = __(
 		'Create one in n8n under Settings → n8n API. Use a key for this site alone, with an expiration date.',
-		'post-quality-manager'
+		'postquality'
 	);
 	if ( hint ) {
 		keyState = sprintf(
 			/* translators: %s: the stored key's last four characters */
-			__( 'API key: set, ending in %s', 'post-quality-manager' ),
+			__( 'API key: set, ending in %s', 'postquality' ),
 			hint
 		);
-		keyHelp = __( 'Type a new key to replace it.', 'post-quality-manager' );
+		keyHelp = __( 'Type a new key to replace it.', 'postquality' );
 	} else if ( state.key_set ) {
-		keyState = __( 'API key: set', 'post-quality-manager' );
+		keyState = __( 'API key: set', 'postquality' );
 		keyHelp = __(
 			'A key is stored. Type a new key to replace it.',
-			'post-quality-manager'
+			'postquality'
 		);
 	}
 	// The stored key is re-used for the stored address only (server rule).
@@ -488,7 +488,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 			/* translators: 1: the n8n host the setup was made on; 2: the connected n8n host */
 			__(
 				'The plugin set this workflow up on %1$s; you are connected to %2$s now. Update workflow and Rotate token stay off until you connect %1$s again or start over.',
-				'post-quality-manager'
+				'postquality'
 			),
 			mapHost,
 			state.base_url.replace( /^https?:\/\//, '' )
@@ -499,7 +499,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					/* translators: %s: date */
 					__(
 						'The plugin set this workflow up on %s. It can update the workflow and rotate the webhook token from this page.',
-						'post-quality-manager'
+						'postquality'
 					),
 					dateOf( state.setup.at )
 				)
@@ -507,7 +507,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					/* translators: %s: date */
 					__(
 						'The plugin has managed this workflow since %s: it can update the workflow and rotate the webhook token from this page. Nothing in n8n changed.',
-						'post-quality-manager'
+						'postquality'
 					),
 					dateOf( state.setup.at )
 				);
@@ -535,7 +535,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 			disabled={ busy }
 			onClick={ () => send( { method: 'POST' } ) }
 		>
-			{ __( 'Check again', 'post-quality-manager' ) }
+			{ __( 'Check again', 'postquality' ) }
 		</Button>
 	);
 	const forgetButton = (
@@ -547,7 +547,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 			disabled={ busy }
 			onClick={ () => send( { method: 'DELETE' } ) }
 		>
-			{ __( 'Forget key', 'post-quality-manager' ) }
+			{ __( 'Forget key', 'postquality' ) }
 		</Button>
 	);
 
@@ -558,10 +558,10 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 			ref={ formRef }
 		>
 			<TextControl
-				label={ __( 'n8n address', 'post-quality-manager' ) }
+				label={ __( 'n8n address', 'postquality' ) }
 				help={ __(
 					'The address you open n8n at. Only the domain is kept.',
-					'post-quality-manager'
+					'postquality'
 				) }
 				type="url"
 				value={ url }
@@ -570,7 +570,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 				__nextHasNoMarginBottom
 			/>
 			<TextControl
-				label={ __( 'n8n API key', 'post-quality-manager' ) }
+				label={ __( 'n8n API key', 'postquality' ) }
 				help={ keyHelp }
 				type="password"
 				autoComplete="new-password"
@@ -587,8 +587,8 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					disabled={ busy || ! canSubmit }
 				>
 					{ changing
-						? __( 'Save and check', 'post-quality-manager' )
-						: __( 'Connect', 'post-quality-manager' ) }
+						? __( 'Save and check', 'postquality' )
+						: __( 'Connect', 'postquality' ) }
 				</Button>
 				{ changing && (
 					<Button
@@ -598,7 +598,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						disabled={ busy }
 						onClick={ cancelChange }
 					>
-						{ __( 'Cancel', 'post-quality-manager' ) }
+						{ __( 'Cancel', 'postquality' ) }
 					</Button>
 				) }
 				{ ! changing && state.key_set && (
@@ -622,7 +622,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 				disabled={ busy }
 				onClick={ change }
 			>
-				{ __( 'Change', 'post-quality-manager' ) }
+				{ __( 'Change', 'postquality' ) }
 			</Button>
 			{ forgetButton }
 		</div>
@@ -645,19 +645,19 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						disabled={ busy }
 						onClick={ openStartOver }
 					>
-						{ __( 'Start over', 'post-quality-manager' ) }
+						{ __( 'Start over', 'postquality' ) }
 					</Button>
 				) }
 				{ variant === 'secondary' && startingOver && (
 					<Modal
-						title={ __( 'Start over?', 'post-quality-manager' ) }
+						title={ __( 'Start over?', 'postquality' ) }
 						className="pqm-n8n-start-over-modal"
 						onRequestClose={ cancelStartOver }
 					>
 						<p>
 							{ __(
 								'Start over removes the setup from this site: the plugin forgets the workflow and credentials it manages, the n8n Webhook URL and the last test. Your n8n API key stays. You can set n8n up again right after.',
-								'post-quality-manager'
+								'postquality'
 							) }
 						</p>
 						{ canRemove ? (
@@ -665,7 +665,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 								<CheckboxControl
 									label={ __(
 										'Also remove the workflow and its credentials in n8n',
-										'post-quality-manager'
+										'postquality'
 									) }
 									checked={ removeToo }
 									onChange={ setRemoveToo }
@@ -678,7 +678,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 									>
 										{ __(
 											'This workflow and its credentials were made by hand in n8n. Leave the box unticked to keep them.',
-											'post-quality-manager'
+											'postquality'
 										) }
 									</Notice>
 								) }
@@ -690,7 +690,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 											/* translators: %s: the n8n host the setup was made on */
 											__(
 												'Your workflow and credentials stay on %s: the plugin does not touch an instance it is not connected to.',
-												'post-quality-manager'
+												'postquality'
 											),
 											mapHost
 										)
@@ -698,7 +698,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 											/* translators: %s: the n8n host the setup was made on */
 											__(
 												'Your workflow and credentials stay on %s.',
-												'post-quality-manager'
+												'postquality'
 											),
 											mapHost
 										) }
@@ -714,7 +714,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 								disabled={ busy }
 								onClick={ startOver }
 							>
-								{ __( 'Start over', 'post-quality-manager' ) }
+								{ __( 'Start over', 'postquality' ) }
 							</Button>
 							<Button
 								variant="secondary"
@@ -723,30 +723,27 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 								disabled={ busy }
 								onClick={ cancelStartOver }
 							>
-								{ __( 'Cancel', 'post-quality-manager' ) }
+								{ __( 'Cancel', 'postquality' ) }
 							</Button>
 						</div>
 					</Modal>
 				) }
 				{ variant === 'secondary' && confirmingUpdate && (
 					<Modal
-						title={ __(
-							'Replace the workflow?',
-							'post-quality-manager'
-						) }
+						title={ __( 'Replace the workflow?', 'postquality' ) }
 						className="pqm-n8n-update-modal"
 						onRequestClose={ cancelUpdate }
 					>
 						<p>
 							{ __(
 								"This replaces every node, connection and setting of the workflow with this plugin's template. Its credentials, webhook path and name stay.",
-								'post-quality-manager'
+								'postquality'
 							) }
 						</p>
 						<p>
 							{ __(
 								'n8n keeps its own version history.',
-								'post-quality-manager'
+								'postquality'
 							) }
 						</p>
 						<div className="pqm-n8n-connection-actions">
@@ -758,10 +755,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 								disabled={ busy }
 								onClick={ confirmUpdate }
 							>
-								{ __(
-									'Update workflow',
-									'post-quality-manager'
-								) }
+								{ __( 'Update workflow', 'postquality' ) }
 							</Button>
 							<Button
 								variant="secondary"
@@ -770,7 +764,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 								disabled={ busy }
 								onClick={ cancelUpdate }
 							>
-								{ __( 'Cancel', 'post-quality-manager' ) }
+								{ __( 'Cancel', 'postquality' ) }
 							</Button>
 						</div>
 					</Modal>
@@ -785,7 +779,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						/* translators: 1: the n8n workflow's name; 2: its webhook path */
 						__(
 							'Found at your webhook URL: %1$s, listening on /webhook/%2$s.',
-							'post-quality-manager'
+							'postquality'
 						),
 						proposal.workflow.name,
 						proposal.workflow.path
@@ -795,14 +789,14 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					<li>
 						{ sprintf(
 							/* translators: %s: an n8n credential's name */
-							__( 'Webhook token: %s', 'post-quality-manager' ),
+							__( 'Webhook token: %s', 'postquality' ),
 							credentialName( proposal.credentials.webhook )
 						) }
 					</li>
 					<li>
 						{ sprintf(
 							/* translators: %s: an n8n credential's name */
-							__( 'Anthropic: %s', 'post-quality-manager' ),
+							__( 'Anthropic: %s', 'postquality' ),
 							credentialName( proposal.credentials.anthropic )
 						) }
 					</li>
@@ -812,24 +806,19 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 							{ proposal.credentials.wordpress
 								? sprintf(
 										/* translators: %s: an n8n credential's name */
-										__(
-											'WordPress: %s',
-											'post-quality-manager'
-										),
+										__( 'WordPress: %s', 'postquality' ),
 										credentialName(
 											proposal.credentials.wordpress
 										)
 									)
 								: __(
 										'WordPress: none. Rewrite stays off until a credential is set on Update WP Post (Rewrite).',
-										'post-quality-manager'
+										'postquality'
 									) }
 						</li>
 					) }
 				</ul>
-				<p>
-					{ __( 'Nothing in n8n changes.', 'post-quality-manager' ) }
-				</p>
+				<p>{ __( 'Nothing in n8n changes.', 'postquality' ) }</p>
 				<div className="pqm-n8n-connection-actions">
 					<Button
 						variant={ confirmVariant }
@@ -839,7 +828,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						disabled={ busy }
 						onClick={ adopt }
 					>
-						{ __( 'Manage this workflow', 'post-quality-manager' ) }
+						{ __( 'Manage this workflow', 'postquality' ) }
 					</Button>
 					<Button
 						variant="secondary"
@@ -848,7 +837,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						disabled={ busy }
 						onClick={ cancelProposal }
 					>
-						{ __( 'Cancel', 'post-quality-manager' ) }
+						{ __( 'Cancel', 'postquality' ) }
 					</Button>
 				</div>
 			</div>
@@ -859,7 +848,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 				<p>
 					{ __(
 						'Your workflow was set up by hand. Let the plugin manage it, and you can update it and rotate the webhook token from this page later. Nothing in n8n changes.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</p>
 				<Button
@@ -873,7 +862,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 				>
 					{ __(
 						'Let the plugin manage this workflow',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Button>
 			</div>
@@ -888,7 +877,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					<p>
 						{ __(
 							'Connect your n8n instance with an n8n API key. The plugin checks whether it can set up the workflow there; the check changes nothing in n8n.',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</p>
 				) }
@@ -900,7 +889,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						{ state.probe.message }{ ' ' }
 						{ sprintf(
 							/* translators: %s: date and time of the last check */
-							__( 'Checked %s.', 'post-quality-manager' ),
+							__( 'Checked %s.', 'postquality' ),
 							new Date( state.probe.at * 1000 ).toLocaleString()
 						) }
 					</Notice>
@@ -910,10 +899,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 						? keyState
 						: sprintf(
 								/* translators: 1: the n8n instance's host; 2: the stored key's state, e.g. "API key: set, ending in ab12" */
-								__(
-									'n8n at %1$s · %2$s',
-									'post-quality-manager'
-								),
+								__( 'n8n at %1$s · %2$s', 'postquality' ),
 								state.base_url.replace( /^https?:\/\//, '' ),
 								keyState
 							) }

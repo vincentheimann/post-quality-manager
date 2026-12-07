@@ -32,8 +32,8 @@ function Scalar( { value } ) {
 				<span aria-hidden="true">{ value ? '✓' : '✗' }</span>
 				<VisuallyHidden>
 					{ value
-						? __( 'Yes', 'post-quality-manager' )
-						: __( 'No', 'post-quality-manager' ) }
+						? __( 'Yes', 'postquality' )
+						: __( 'No', 'postquality' ) }
 				</VisuallyHidden>
 			</span>
 		);
@@ -109,7 +109,7 @@ export default function ResultView( { data } ) {
 	if ( isEmpty( data ) ) {
 		return (
 			<p className="pqm-muted">
-				{ __( 'No result was returned.', 'post-quality-manager' ) }
+				{ __( 'No result was returned.', 'postquality' ) }
 			</p>
 		);
 	}

@@ -34,7 +34,7 @@ export default function Sparkline( { trend } ) {
 			<p className="pqm-muted pqm-spark-empty">
 				{ __(
 					'No score history yet — the trend appears once analyzed posts span two weeks.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 		);
@@ -74,7 +74,7 @@ export default function Sparkline( { trend } ) {
 					/* translators: 1: number of weeks; 2: first average score; 3: latest average score */
 					__(
 						'Average score trend over the last %1$d weeks, from %2$d to %3$d',
-						'post-quality-manager'
+						'postquality'
 					),
 					slots,
 					first.value,
@@ -148,10 +148,7 @@ export default function Sparkline( { trend } ) {
 				>
 					{ sprintf(
 						/* translators: 1: week end date; 2: average score */
-						__(
-							'Week ending %1$s — average %2$d',
-							'post-quality-manager'
-						),
+						__( 'Week ending %1$s — average %2$d', 'postquality' ),
 						active.label,
 						active.value
 					) }

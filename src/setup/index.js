@@ -157,7 +157,7 @@ export default function SetupIsland() {
 					( err && err.message ) ||
 						__(
 							'Could not load the setup guide. Reload the page and try again.',
-							'post-quality-manager'
+							'postquality'
 						)
 				)
 		);
@@ -257,11 +257,11 @@ export default function SetupIsland() {
 							( settings
 								? __(
 										'Could not save this setting. Try again.',
-										'post-quality-manager'
+										'postquality'
 									)
 								: __(
 										'Could not save your progress. Try again.',
-										'post-quality-manager'
+										'postquality'
 									) )
 					);
 					return false;
@@ -286,7 +286,7 @@ export default function SetupIsland() {
 					( err && err.message ) ||
 						__(
 							'Could not load the setup guide. Reload the page and try again.',
-							'post-quality-manager'
+							'postquality'
 						)
 				)
 		);
@@ -394,7 +394,7 @@ export default function SetupIsland() {
 		<div className="pqm-setup">
 			{ state && current && (
 				<Modal
-					title={ __( 'Setup guide', 'post-quality-manager' ) }
+					title={ __( 'Setup guide', 'postquality' ) }
 					onRequestClose={ () => close() }
 					size="large"
 					className="pqm-setup-modal"
@@ -402,10 +402,7 @@ export default function SetupIsland() {
 					<div className="pqm-setup-layout">
 						<nav
 							className="pqm-setup-steps"
-							aria-label={ __(
-								'Setup steps',
-								'post-quality-manager'
-							) }
+							aria-label={ __( 'Setup steps', 'postquality' ) }
 						>
 							<ol className="pqm-setup-nav">
 								{ steps.map( ( item ) => (
@@ -429,7 +426,7 @@ export default function SetupIsland() {
 													<VisuallyHidden>
 														{ __(
 															'Done:',
-															'post-quality-manager'
+															'postquality'
 														) }{ ' ' }
 													</VisuallyHidden>
 												</>
@@ -452,7 +449,7 @@ export default function SetupIsland() {
 										>
 											{ __(
 												'Next steps',
-												'post-quality-manager'
+												'postquality'
 											) }
 										</Button>
 									</li>
@@ -468,7 +465,7 @@ export default function SetupIsland() {
 											/* translators: 1: step number, 2: number of steps, 3: step title */
 											__(
 												'Step %1$d of %2$d: %3$s',
-												'post-quality-manager'
+												'postquality'
 											),
 											index + 1,
 											steps.length,
@@ -509,10 +506,7 @@ export default function SetupIsland() {
 							) : (
 								<>
 									<h2>
-										{ __(
-											"You're set up",
-											'post-quality-manager'
-										) }
+										{ __( "You're set up", 'postquality' ) }
 									</h2>
 									<NextSteps />
 								</>
@@ -532,7 +526,7 @@ export default function SetupIsland() {
 											goTo( steps[ index - 1 ].key )
 										}
 									>
-										{ __( 'Back', 'post-quality-manager' ) }
+										{ __( 'Back', 'postquality' ) }
 									</Button>
 								) }
 								{ step && step.config && ! isDone( step ) && (
@@ -541,7 +535,7 @@ export default function SetupIsland() {
 										onClick={ () => finishStep() }
 										disabled={ saving }
 									>
-										{ __( 'Skip', 'post-quality-manager' ) }
+										{ __( 'Skip', 'postquality' ) }
 									</Button>
 								) }
 								{ step &&
@@ -551,10 +545,7 @@ export default function SetupIsland() {
 											variant="primary"
 											onClick={ next }
 										>
-											{ __(
-												'Next',
-												'post-quality-manager'
-											) }
+											{ __( 'Next', 'postquality' ) }
 										</Button>
 									) }
 								{ ! step && (
@@ -562,10 +553,7 @@ export default function SetupIsland() {
 										variant="secondary"
 										onClick={ () => close() }
 									>
-										{ __(
-											'Close',
-											'post-quality-manager'
-										) }
+										{ __( 'Close', 'postquality' ) }
 									</Button>
 								) }
 							</div>
@@ -599,9 +587,9 @@ function StepStatus( { step, state, done } ) {
 				{ inSettings
 					? __(
 							'Done — you can change this any time in Settings.',
-							'post-quality-manager'
+							'postquality'
 						)
-					: __( 'Done.', 'post-quality-manager' ) }
+					: __( 'Done.', 'postquality' ) }
 			</p>
 		) : null;
 	}
@@ -609,24 +597,24 @@ function StepStatus( { step, state, done } ) {
 	let text;
 	if ( step.key === 'n8n' ) {
 		text = done
-			? __( 'Done — connected to n8n.', 'post-quality-manager' )
+			? __( 'Done — connected to n8n.', 'postquality' )
 			: __(
 					'This step ticks itself once the connection check passes.',
-					'post-quality-manager'
+					'postquality'
 				);
 	} else if ( step.key === 'provision' || step.key === 'manual' ) {
 		text = done
-			? __( 'Done — the webhook URL is saved.', 'post-quality-manager' )
+			? __( 'Done — the webhook URL is saved.', 'postquality' )
 			: __(
 					'This step ticks itself once a test ping gets through.',
-					'post-quality-manager'
+					'postquality'
 				);
 	} else {
 		text = done
-			? __( 'Done — the first result is in.', 'post-quality-manager' )
+			? __( 'Done — the first result is in.', 'postquality' )
 			: __(
 					'This step ticks itself when the first result arrives.',
-					'post-quality-manager'
+					'postquality'
 				);
 	}
 

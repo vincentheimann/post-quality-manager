@@ -149,7 +149,7 @@ export function requestRun( postId, command ) {
 							/* translators: %s: agent command label, e.g. "Review" */
 							__(
 								'%s could not start. Ask an administrator to check the n8n connection, then try again.',
-								'post-quality-manager'
+								'postquality'
 							),
 							commandLabel( command )
 						),
@@ -164,7 +164,7 @@ export function requestRun( postId, command ) {
 				( err && err.message ) ||
 				__(
 					'Could not reach the site REST API. Reload the page and try again.',
-					'post-quality-manager'
+					'postquality'
 				),
 		} )
 	);
@@ -181,7 +181,7 @@ export function requestedMessage( command ) {
 		/* translators: %s: agent command label, e.g. "Review" */
 		__(
 			'%s requested — running in the background, this page stays usable.',
-			'post-quality-manager'
+			'postquality'
 		),
 		commandLabel( command )
 	);
@@ -198,7 +198,7 @@ export function giveUpMessage( command ) {
 		/* translators: %s: agent command label, e.g. "Review" */
 		__(
 			'%s is still running in n8n — results will appear when it finishes.',
-			'post-quality-manager'
+			'postquality'
 		),
 		commandLabel( command )
 	);
@@ -222,7 +222,7 @@ export function outcomeToast( command, row ) {
 				/* translators: %s: agent command label, e.g. "Review" */
 				__(
 					"%s finished — the result is in the post's Details on Post Reviews.",
-					'post-quality-manager'
+					'postquality'
 				),
 				label
 			),
@@ -236,7 +236,7 @@ export function outcomeToast( command, row ) {
 				/* translators: %s: agent command label, e.g. "Review" */
 				__(
 					'%s could not complete. Check the n8n execution log, then try again.',
-					'post-quality-manager'
+					'postquality'
 				),
 				label
 			),
@@ -248,7 +248,7 @@ export function outcomeToast( command, row ) {
 			status: 'success',
 			content: __(
 				'Rewrite complete — the post is saved as Pending Review.',
-				'post-quality-manager'
+				'postquality'
 			),
 		};
 	}
@@ -258,10 +258,7 @@ export function outcomeToast( command, row ) {
 			status: 'success',
 			content: sprintf(
 				/* translators: 1: agent command label, e.g. "Review"; 2: score 0–100; 3: status label, e.g. "Ready to ship" */
-				__(
-					'%1$s complete — score %2$d, %3$s.',
-					'post-quality-manager'
-				),
+				__( '%1$s complete — score %2$d, %3$s.', 'postquality' ),
 				label,
 				row.overall_score,
 				statusLabel( row.status )
@@ -273,7 +270,7 @@ export function outcomeToast( command, row ) {
 		status: 'success',
 		content: sprintf(
 			/* translators: %s: agent command label, e.g. "Takeaways" */
-			__( '%s complete.', 'post-quality-manager' ),
+			__( '%s complete.', 'postquality' ),
 			label
 		),
 	};

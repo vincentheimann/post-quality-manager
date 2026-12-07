@@ -69,18 +69,15 @@ function NotRunNote( { command, viewer, editLink } ) {
 	let copy;
 	// No invitation or upsell where no run can start (bug 153).
 	if ( editLink && isGated( viewer, command ) ) {
-		copy = __( 'Available with Pro.', 'post-quality-manager' );
+		copy = __( 'Available with Pro.', 'postquality' );
 	} else if ( editLink && FREE_COMMANDS.includes( command ) ) {
 		copy = sprintf(
 			/* translators: %s: agent command label, e.g. "Takeaways" */
-			__(
-				'Not run yet — %s is free on every plan.',
-				'post-quality-manager'
-			),
+			__( 'Not run yet — %s is free on every plan.', 'postquality' ),
 			commandLabel( command )
 		);
 	} else {
-		copy = __( 'Not run yet.', 'post-quality-manager' );
+		copy = __( 'Not run yet.', 'postquality' );
 	}
 	return <p className="pqm-muted pqm-detail-note">{ copy }</p>;
 }
@@ -295,9 +292,9 @@ function HistoryTab( { rows, editLink } ) {
 				{ editLink
 					? __(
 							'No reviews found. Trigger a review to get started.',
-							'post-quality-manager'
+							'postquality'
 						)
-					: __( 'Not run yet.', 'post-quality-manager' ) }
+					: __( 'Not run yet.', 'postquality' ) }
 			</p>
 		);
 	}
@@ -382,7 +379,7 @@ export default function DetailPanel( {
 			<Notice status="error" isDismissible={ false }>
 				{ __(
 					"Could not load this post's reviews. Reload the page and try again.",
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -391,7 +388,7 @@ export default function DetailPanel( {
 	if ( rows === null ) {
 		return (
 			<p className="pqm-detail-note">
-				<Spinner /> { __( 'Loading reviews…', 'post-quality-manager' ) }
+				<Spinner /> { __( 'Loading reviews…', 'postquality' ) }
 			</p>
 		);
 	}
@@ -415,8 +412,7 @@ export default function DetailPanel( {
 						</span>
 						{ commandLabel( command ) }
 						<VisuallyHidden>
-							{ ' ' +
-								__( '(has a result)', 'post-quality-manager' ) }
+							{ ' ' + __( '(has a result)', 'postquality' ) }
 						</VisuallyHidden>
 					</>
 				) : (
@@ -427,7 +423,7 @@ export default function DetailPanel( {
 			name: 'history',
 			title: sprintf(
 				/* translators: %d: number of stored review rows */
-				__( 'History (%d)', 'post-quality-manager' ),
+				__( 'History (%d)', 'postquality' ),
 				rows.length
 			),
 		},
