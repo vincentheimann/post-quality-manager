@@ -71,6 +71,7 @@ WordPress.org's pre-review of 4.0.8, received 2026-11-25, judged "Post Quality M
 - superseded decision — `_bmad-output/backlog/story-plugin-identity.md` (story 10, the 2026-10-08 naming decision)
 - naming canon — `docs/brand.md`, § Naming, § Lockup, § Imagery and the WordPress.org assets
 - facts — `memory/naming.md`, `memory/delivery-pipeline.md` (the Pro build's root folder)
+- decision — `docs/adr/0019-plugin-renamed-after-directory-review.md` (this story's decision: the name, the slug, the fallback, what keeps its name)
 - decision — `docs/adr/0013-pro-sold-through-freemius-before-public-release.md` (the domain and the mailbox; no name or slug)
 - decision — `docs/adr/0014-two-builds-from-one-source.md` (the Free build is what the directory hosts)
 - data sheet — `docs/distribution.md` (the header, readme, slug, account display name and Freemius product name rows)
