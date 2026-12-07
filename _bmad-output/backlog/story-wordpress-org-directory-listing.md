@@ -4,7 +4,7 @@ type: story
 title: "The plugin is accepted in the WordPress.org plugin directory"
 parent: none
 covers: [UV7]
-after: [10, 15, 41, 9, 44, 46, 47, 54, 58, 65, 88, 89, 91, 95, 70, 122, 125, 128, 129, 130, 132, 135, 137, 138, 139, 140, 151]
+after: [10, 15, 41, 9, 44, 46, 47, 54, 58, 65, 88, 89, 91, 95, 70, 122, 125, 128, 129, 130, 132, 135, 137, 138, 139, 140, 151, 153, 154]
 assignee: ""
 refined: true
 hitl: true
@@ -108,3 +108,5 @@ The Free build of the release that goes to WordPress.org is submitted to the plu
   - The delivery-pipeline spec reference (CAP-2, CAP-3): the readme has been in the zip and versioned since 2026-10-13.
 - Refined 2026-10-29 (owner approved the nine defaults of the split; text reviewed in the PR).
 - Fact (2026-11-16): bug 125 shipped in 4.0.1; bugs 128, 129 and 130 merged after the 4.0.1 tag and shipped in 4.0.2 (#13; Freemius deployment 174834, pending), so the pre-production pass runs on 4.0.2. The form's scan (Plugin Check 2.2.0, WordPress66) reports nothing for 4.0.2's Free asset. The pass also settles bug 130's criterion 1 on the current WordPress release.
+- Decision (owner, 2026-12-07): the WordPress.org pre-review of 4.0.8, received 2026-11-25 (Review ID prefix AUTOPREREVIEW), answered with three points. (1) The name and slug are too generic: story 154 renames the plugin. (2) `/trigger-review` checks no per-post capability, and the reviewers asked us to search the code for other cases: bug 153. (3) The plugin calls an AI provider directly, and the reviewers suggest WordPress 7.0's AI Client: no code change, answered in the reply (the n8n client's `is_claude` only matches node URLs, and `check_provider_key` is a one-time key check that `readme.txt` discloses). 153 and 154 join `after`. The code freeze of 2026-11-24 ends for the reply build, which carries 153 and 154 on top of 4.0.8.
+- Decision (owner, 2026-12-07, story 154): the name and slug that the Description and criterion 4 give ("Post Quality Manager", `post-quality-manager`) become "PostQuality Content Review Manager" and `postquality`, with `postquality-content-review-manager` as the fallback. The reply asks for the slug `postquality` explicitly.
