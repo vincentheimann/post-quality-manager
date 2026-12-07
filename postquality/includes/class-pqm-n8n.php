@@ -232,7 +232,7 @@ class PostQuality_N8n {
     }
 
     public static function user_agent(): string {
-        return 'PostQualityManager/' . POSTQUALITY_VERSION . ' (+https://postquality.com)';
+        return 'PostQuality/' . POSTQUALITY_VERSION . ' (+https://postquality.com)';
     }
 
     /**
@@ -720,7 +720,7 @@ class PostQuality_N8n {
         if ( is_wp_error( $workflow ) ) {
             return $workflow;
         }
-        // No Claude node: not a Post Quality workflow, whatever listens there.
+        // No Claude node: not a PostQuality workflow, whatever listens there.
         $claude = null === $workflow ? [] : array_values( array_filter( $workflow['nodes'], [ __CLASS__, 'is_claude' ] ) );
         if ( [] === $claude ) {
             return new WP_Error( 'pqm_workflow_not_found', __( 'No published workflow in n8n listens on your n8n Webhook URL. Check the URL, or publish the workflow in n8n, then try again.', 'postquality' ), [ 'status' => 404 ] );
@@ -1167,7 +1167,7 @@ class PostQuality_N8n {
             return $credential;
         }
 
-        $created = WP_Application_Passwords::create_new_application_password( $user->ID, [ 'name' => 'Post Quality Manager (n8n) ' . gmdate( 'Y-m-d H:i:s' ) ] );
+        $created = WP_Application_Passwords::create_new_application_password( $user->ID, [ 'name' => 'PostQuality (n8n) ' . gmdate( 'Y-m-d H:i:s' ) ] );
         if ( is_wp_error( $created ) ) {
             return new WP_Error( 'pqm_provision_failed', sprintf(
                 /* translators: %s: why WordPress refused, e.g. "Each application name should be unique." */

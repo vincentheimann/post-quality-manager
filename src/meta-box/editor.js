@@ -1,5 +1,5 @@
 /**
- * The post editor around the Post Quality meta box (story 109): the post's
+ * The post editor around the PostQuality meta box (story 109): the post's
  * saved status, its unsaved changes and saving it. In the block editor this
  * reads the `core/editor` store by its name — `@wordpress/editor` is never
  * imported, so the bundle depends on `wp-data` only; in the Classic Editor,

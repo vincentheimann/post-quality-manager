@@ -1,5 +1,5 @@
 /**
- * Story 109: the Post Quality meta box, run in jsdom — the rows of the
+ * Story 109: the PostQuality meta box, run in jsdom — the rows of the
  * plan's I/O matrix only a browser shows. Block editor: Save and review
  * saves first and starts the run only when the save went through and
  * nothing is left unsaved; a post published without a reload offers

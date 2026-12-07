@@ -1,5 +1,5 @@
 /**
- * Post Quality Manager — Admin JS for the Settings and n8n Workflow pages.
+ * PostQuality Content Review Manager — Admin JS for the Settings and n8n Workflow pages.
  *
  * The Settings tabs, blog-profile / Editorial Standards preset choice and
  * per-agent model controls; on the n8n Workflow page (story 67), the one

@@ -68,7 +68,7 @@ check('Anthropic credential: httpHeaderAuth {x-api-key, the provider key}',
 check('WordPress credential: httpBasicAuth {the current user, a new Application Password}',
     body(3) === ['name' => 'WordPress - example.com', 'type' => 'httpBasicAuth', 'data' => ['user' => 'admin-anna', 'password' => APP_PASSWORD]]);
 check('... one Application Password, for the current user', count($GLOBALS['tw']['app_created']) === 1 && $GLOBALS['tw']['app_created'][0][0] === 7
-    && str_starts_with($GLOBALS['tw']['app_created'][0][1]['name'], 'Post Quality Manager (n8n) '));
+    && str_starts_with($GLOBALS['tw']['app_created'][0][1]['name'], 'PostQuality (n8n) '));
 $sent = body(4);
 check('workflow: {name, nodes, connections, settings}, no `active`, the build template otherwise unchanged',
     array_keys($sent) === ['name', 'nodes', 'connections', 'settings'] && $sent['name'] === 'Post Quality — example.com'

@@ -221,7 +221,7 @@ require dirname(__DIR__, 3) . '/postquality/postquality.php';
 const KEY    = 'n8n_api_key-SECRET-0123456789';
 const OLD_KEY = 'n8n_api_key-OLD-9876543210';
 const BASE    = 'https://n8n.example.com';
-const UA      = 'PostQualityManager/' . POSTQUALITY_VERSION . ' (+https://postquality.com)';
+const UA      = 'PostQuality/' . POSTQUALITY_VERSION . ' (+https://postquality.com)';
 
 function resp(int $code, $body): array {
     return ['response' => ['code' => $code], 'body' => is_string($body) ? $body : json_encode($body)];

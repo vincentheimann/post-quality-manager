@@ -17,7 +17,7 @@ class PostQuality_Cron {
     public static function add_custom_schedules( array $schedules ): array {
         $schedules['postquality_weekly'] = [
             'interval' => WEEK_IN_SECONDS,
-            'display'  => __( 'Once Weekly (Post Quality)', 'postquality' ),
+            'display'  => __( 'Once Weekly (PostQuality)', 'postquality' ),
         ];
         return $schedules;
     }

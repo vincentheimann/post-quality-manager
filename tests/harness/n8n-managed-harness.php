@@ -286,7 +286,7 @@ check('... the map gains credentials.wordpress and application_password, stored 
     $map_at_put === $GLOBALS['tw']['options'][PostQuality_N8n::SETUP_OPTION] && $map_at_put === array_replace_recursive($adopted_map[PostQuality_N8n::SETUP_OPTION], ['credentials' => ['wordpress' => 'c-wp-new']]) + ['application_password' => ['uuid' => 'app-uuid', 'user_id' => 7]]
     && $GLOBALS['tw']['autoload'][PostQuality_N8n::SETUP_OPTION] === false && writes() === [PostQuality_N8n::SETUP_OPTION, '-postquality_workflow_version_seen', 'postquality_workflow_version_seen']);
 check('... one Application Password, of the administrator who clicked; none revoked', count($GLOBALS['tw']['app_created']) === 1 && $GLOBALS['tw']['app_created'][0][0] === 7
-    && str_starts_with($GLOBALS['tw']['app_created'][0][1]['name'], 'Post Quality Manager (n8n) ') && $GLOBALS['tw']['app_revoked'] === []);
+    && str_starts_with($GLOBALS['tw']['app_created'][0][1]['name'], 'PostQuality (n8n) ') && $GLOBALS['tw']['app_revoked'] === []);
 check('... rewrite_ready true, "Workflow updated." + the ping\'s message and nothing after it; the diagnosis reads the Rewrite node linked: the version recorded, the body set up, a success line',
     $r['rewrite_ready'] === true && $r['ping_ok'] === true && $r['message'] === 'Workflow updated. ' . PING_OK && postquality_workflow_report()['version'] === POSTQUALITY_WORKFLOW_VERSION
     && !isset(postquality_workflow_report()['miswired']) && state_of($r['status_html']) === 'set-up' && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-success">'));

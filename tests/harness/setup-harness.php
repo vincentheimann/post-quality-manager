@@ -811,7 +811,7 @@ $form_shows(false, false, false); // back to the harness default
  * (stripped, free-build-harness.php). Every row fails when no callback is registered. */
 echo "License notice instead of the opt-in sticky (story 65)\n";
 $notice_cb = (postquality_fs()->filters['sticky_message_connect_account'] ?? [null])[0];
-$sdk_text = 'We made a few tweaks to the plugin, <b><a href="' . postquality_fs()->get_activation_url() . '">Opt in to make "Post Quality Manager" better!</a></b>';
+$sdk_text = 'We made a few tweaks to the plugin, <b><a href="' . postquality_fs()->get_activation_url() . '">Opt in to make "PostQuality Content Review Manager" better!</a></b>';
 $GLOBALS['tw_escaped'] = [];
 $notice = is_callable($notice_cb) ? $notice_cb($sdk_text) : null;
 check('Pro waiting for its license: the notice reads the approved copy, its bold link the SDK\'s activation URL (the license screen)',

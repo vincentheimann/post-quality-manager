@@ -35,8 +35,8 @@ export const ISSUES_URL =
 
 // Read by the maintainer, so not translated (like the environment lines).
 const SUBJECTS = {
-	feedback: 'Post Quality Manager: feedback',
-	bug: 'Post Quality Manager: bug report',
+	feedback: 'PostQuality Content Review Manager: feedback',
+	bug: 'PostQuality Content Review Manager: bug report',
 };
 
 /**

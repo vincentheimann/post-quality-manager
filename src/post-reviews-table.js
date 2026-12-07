@@ -35,7 +35,7 @@
  * and the Run / Review selected buttons are disabled. A failed single-run
  * start shows inline in the open DetailPanel, not as a toast.
  *
- * Story 109: the Post Quality meta box links here with `postquality_post`
+ * Story 109: the PostQuality meta box links here with `postquality_post`
  * (POST_PARAM): the list narrows to that post (`post_id` on GET /posts)
  * with its detail panel open; "Show all posts" clears it like any filter.
  *

@@ -1240,7 +1240,7 @@ $GLOBALS['tw_settings'] = [];
 /* The Workflow hook loads both the app bundle (island) and pqm-admin.js (ping, copy) */
 $GLOBALS['tw_enqueued'] = [];
 function add_menu_page($pt, $mt, $cap, $slug, $cb = null, $icon = '', $pos = null) { return 'toplevel_page_' . $slug; }
-function add_submenu_page($parent, $pt, $mt, $cap, $slug, $cb = null) { return 'post-quality_page_' . $slug; }
+function add_submenu_page($parent, $pt, $mt, $cap, $slug, $cb = null) { return 'postquality_page_' . $slug; }
 function wp_enqueue_script($handle, ...$a) { $GLOBALS['tw_enqueued'][] = $handle; }
 function wp_enqueue_style($handle, ...$a) {}
 function wp_localize_script($handle, $name, $data) { $GLOBALS['tw_localized'][$handle] = $data; }
@@ -1248,7 +1248,7 @@ function wp_set_script_translations(...$a) {}
 function wp_add_inline_script(...$a) {}
 function wp_style_add_data(...$a) {}
 PostQuality_Admin::register_pages();
-PostQuality_Admin::enqueue_assets('post-quality_page_postquality-workflow');
+PostQuality_Admin::enqueue_assets('postquality_page_postquality-workflow');
 check('Workflow page enqueues pqm-admin.js' . ($built ? ' and the app bundle' : ' (app bundle skipped: unbuilt)'),
     in_array('postquality-admin', $GLOBALS['tw_enqueued'], true) && ($built ? in_array('postquality-app', $GLOBALS['tw_enqueued'], true) : true));
 check('Copy feedback (story 111): "Copied." for every row, a "value is selected" fallback; no import line of its own',
@@ -1269,7 +1269,7 @@ check('the REST actions (story 67): the REST root and a wp_rest nonce are locali
     && ($GLOBALS['tw_localized']['postquality-admin']['i18n']['networkError'] ?? null) === 'The request did not go through. Check your connection and try again.'
     && !isset($GLOBALS['tw_localized']['postquality-admin']['i18n']['updating']) && !isset($GLOBALS['tw_localized']['postquality-admin']['i18n']['enterWebhookUrl']));
 $GLOBALS['tw_enqueued'] = [];
-PostQuality_Admin::enqueue_assets('post-quality_page_postquality-settings');
+PostQuality_Admin::enqueue_assets('postquality_page_postquality-settings');
 check('Settings page: pqm-admin.js only, no app bundle', $GLOBALS['tw_enqueued'] === ['postquality-admin']);
 
 /* Welcome notice: until setup is complete, managers only; no URL: links to the auto-opening dialog; a URL saved: the first review or the fix (bug 129) */
@@ -1290,14 +1290,14 @@ $notice_for = static function (array $caps, array $settings, array $options): st
 $wpdb = new class { public $prefix = 'wp_'; public $has_result = null; public function get_var($sql) { return $this->has_result; } };
 $manager = ['postquality_manage_settings'];
 $link = 'href="/wp-admin/admin.php?page=postquality-workflow&postquality_setup=1"';
-$set_up_first = '<div class="notice notice-warning"><p>Welcome to Post Quality Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it. <a ' . $link . '>Set up the workflow</a></p></div>';
-$first_review = '<div class="notice notice-info"><p>Welcome to Post Quality Manager! Your webhook URL is saved: run your first review next. <a href="/wp-admin/admin.php?page=postquality-dashboard">Open the Dashboard</a></p></div>';
-$needs_fix    = '<div class="notice notice-warning"><p>Welcome to Post Quality Manager! Your n8n workflow needs attention before your first review. <a href="/wp-admin/admin.php?page=postquality-workflow">See what to fix</a></p></div>';
+$set_up_first = '<div class="notice notice-warning"><p>Welcome to PostQuality Content Review Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it. <a ' . $link . '>Set up the workflow</a></p></div>';
+$first_review = '<div class="notice notice-info"><p>Welcome to PostQuality Content Review Manager! Your webhook URL is saved: run your first review next. <a href="/wp-admin/admin.php?page=postquality-dashboard">Open the Dashboard</a></p></div>';
+$needs_fix    = '<div class="notice notice-warning"><p>Welcome to PostQuality Content Review Manager! Your n8n workflow needs attention before your first review. <a href="/wp-admin/admin.php?page=postquality-workflow">See what to fix</a></p></div>';
 $html = $notice_for($manager, ['n8n_webhook_url' => ''], []);
 check('fresh site: notice offers "Set up the workflow", linked to the auto-opening dialog (4.0.0\'s warning, unchanged)',
     $html === $set_up_first);
 $passing = ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]];
-foreach (['post-quality_page_postquality-posts' => 'Post Reviews', 'post-quality_page_postquality-settings' => 'Settings'] as $screen_id => $screen_name) {
+foreach (['postquality_page_postquality-posts' => 'Post Reviews', 'postquality_page_postquality-settings' => 'Settings'] as $screen_id => $screen_name) {
     $GLOBALS['tw_screen'] = $screen_id;
     $html = $notice_for($manager, [], []);
     check("bug 129: URL saved, not checked yet, no result ($screen_name): the info notice names the first review and links to the Dashboard; nothing asks to set up the workflow first",
@@ -1315,7 +1315,7 @@ $problems = [
     'the Free variant on Pro' => $passing['postquality_workflow_version_seen'] + ['variant' => 'free'],
 ];
 foreach ($problems as $problem => $report) {
-    foreach (['post-quality_page_postquality-posts' => 'Post Reviews', 'toplevel_page_postquality-dashboard' => 'Dashboard'] as $screen_id => $screen_name) {
+    foreach (['postquality_page_postquality-posts' => 'Post Reviews', 'toplevel_page_postquality-dashboard' => 'Dashboard'] as $screen_id => $screen_name) {
         $GLOBALS['tw_screen'] = $screen_id;
         check("bug 129: URL saved, $problem, no result ($screen_name): the warning says the workflow needs attention and links to the n8n Workflow page, not the guide",
             $notice_for($manager, [], ['postquality_workflow_version_seen' => $report]) === $needs_fix);
@@ -1329,10 +1329,10 @@ check('result stored but URL emptied since: notice shows again (the guide)', $no
 $wpdb->has_result = null;
 check('progress complete (the dialog\'s first review): no notice', $notice_for($manager, ['n8n_webhook_url' => ''], [POSTQUALITY_SETUP_OPTION => ['steps' => [], 'complete' => true]]) === '');
 check('non-manager: no notice', $notice_for(['postquality_manage_agents', 'postquality_view_reviews'], ['n8n_webhook_url' => ''], []) === '');
-$GLOBALS['tw_screen'] = 'post-quality_page_postquality-posts';
+$GLOBALS['tw_screen'] = 'postquality_page_postquality-posts';
 check('bug 129: non-manager, URL saved, set up and no result (Post Reviews, where a manager gets the first-review notice): no notice',
     $notice_for($manager, [], []) === $first_review && $notice_for(['postquality_manage_agents', 'postquality_view_reviews'], [], []) === '');
-$GLOBALS['tw_screen'] = 'post-quality_page_postquality-workflow';
+$GLOBALS['tw_screen'] = 'postquality_page_postquality-workflow';
 check('n8n Workflow page itself: no notice (the button is there)', $notice_for($manager, ['n8n_webhook_url' => ''], []) === '');
 check('bug 129: n8n Workflow page itself, URL saved, set up and no result: no notice', $notice_for($manager, [], []) === '');
 $GLOBALS['tw']['caps'] = [];
