@@ -196,7 +196,7 @@ jobs:
           PRO_FILES=$(unzip -Z1 "$PRO")
           PRO_ROOTS=$(awk -F/ '{ print $1 }' <<<"$PRO_FILES" | sort -u)
           if [ "$PRO_ROOTS" != postquality-premium ] || ! grep -qx 'postquality-premium/postquality.php' <<<"$PRO_FILES"; then
-            echo "::error::The Pro build's root must be postquality-premium/ holding postquality.php; its root holds: $(echo $PRO_ROOTS) (Freemius → Settings → Paid version slug)"
+            echo "::error::The Pro build's root must be postquality-premium/ holding postquality.php; its root holds: $(echo $PRO_ROOTS). Correct Freemius → Settings → Paid version slug, then re-run this job once. Whether Freemius sets the root at upload or at download is unverified: if the re-run fails the same way, the pending version $V on Freemius keeps the old root, and the owner chooses between deleting that pending version in Freemius before re-running and shipping the next patch version (/release step 7)."
             exit 1
           fi
 
@@ -221,8 +221,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/freemius-free"
           unzip -q "$FREE_ZIP" -d "$RUNNER_TEMP/freemius-free"
           F="$RUNNER_TEMP/freemius-free/postquality"
-          if [ ! -f "$F/postquality.php" ]; then
-            echo "::error::The Free build has no postquality/postquality.php; its root holds: $(ls "$RUNNER_TEMP/freemius-free")"
+          # A single root, as for the Pro build (story 154): a second top-level folder would ship too.
+          FREE_ROOTS=$(unzip -Z1 "$FREE_ZIP" | awk -F/ '{ print $1 }' | sort -u)
+          if [ "$FREE_ROOTS" != postquality ] || [ ! -f "$F/postquality.php" ]; then
+            echo "::error::The Free build's root must be postquality/ alone, holding postquality.php; its root holds: $(echo $FREE_ROOTS)"
             exit 1
           fi
           FAIL=0
