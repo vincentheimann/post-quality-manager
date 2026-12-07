@@ -374,6 +374,65 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
 - The release notes and local-verification's switch section now hold the walked facts (W1, W3, W4) and the Pro case: no Update now or auto-update on the old Pro copy (and what to do if it ran), the Pro folders and display name, where the Pro zip comes from, deleting an inactive old Free copy too, WordPress's "and its data" confirmation, no review in flight during the switch, `--fields=next_run_gmt,schedule`, `<old folder>` for `post-quality-manager-premium`, and the uninstall/delete rule. The lapse-option sentence is gone. The workflow download is `postquality-workflow-<host>.json`. Rows in the Review Triage Log.
 - Plugin Check on the new Free build (W3's install): nothing with `--slug=postquality`; 322 `TextDomainMismatch` findings with `--slug=post-quality-manager`, the slug the directory assigned at submission. The pre-review email announces that warning as expected until the reviewers change the slug, so story 38's reply must ask for `postquality` explicitly.
 
+**Walk W2, the switch from 4.0.8 Pro (2026-12-07, an Opus agent, the clean 6.6 site; three stages around the owner's two license entries): pass.**
+- **Frame:** as W1, W3 and W4. `core version` 6.6 at the start and the end, `AUTOMATIC_UPDATER_DISABLED` true. The baseline matched W1's record (no plugin, 12 tables, 1 user, 142 options, no `debug.log`, no must-use folder, port 8765 free). The backup was verified before any change: 12 `CREATE TABLE`, complete trailer.
+- **Builds:**
+  - Old Pro: the 4.0.8 release run's artifact `post-quality-manager-4.0.8-pro.zip` (run 45411185910, not expired), the plugin zip inside sha256 `97de288d…a043`. One root `post-quality-manager-premium/`, main file `post-quality-manager.php`, Plugin Name "Post Quality Manager Pro", Freemius slug `post-quality-manager`.
+  - New Pro, a stand-in, since no Pro zip of the renamed build exists before the release: `npm run zip` on 3b9f161 (sha256 `423c0178…cb2e`), repackaged under the root `postquality-premium/` (sha256 `501ea183…e852`). Its 223 files are byte for byte the npm zip's; only the root name differs. Main file `postquality.php`, slug `postquality`, `is_premium` true, `Version: 4.0.8`.
+  - How the stand-in differs from Freemius's Pro zip, read against 4.0.8's: Freemius adds " Pro" to the Plugin Name, the header `Update URI: https://api.freemius.com` and `'is_live' => true`; it drops the SDK's `README.md` and `composer.json`; it re-prints every PHP file (the same code). The release also bumps the version and builds the bundle after `npm ci`. The real row therefore reads "PostQuality Content Review Manager Pro".
+- **Method:** the docs' frame (backup, the debug log on, restore, the three checks). Deviations:
+  - The owner entered the sandbox license twice in their browser: on the old build between stages A and B, on the new one between B and C. The agent never saw a key; licensing was read as SDK booleans and the plan name, `fs_accounts` as key names with numeric keys masked.
+  - The screens' own paths ran over HTTP with a session WP-CLI minted for user 1: the Settings form posted to `options.php` as a browser posts it, the Account page's `deactivate_license` form, the row's Deactivate link, Add New Plugin → Upload Plugin and its Activate link, and the row's Delete as core's `updates.js` sends it. The JavaScript dialogs were read in the SDK's templates and in `updates.js`, not clicked.
+  - `DISABLE_WP_CRON` was on from the first Automation save to the restore, so no batch ran: a schedule set from the form is due at once.
+  - No listener: the webhook pointed at 127.0.0.1:8765 with nothing on it, and no step sent one. The n8n callback ran through `rest_do_request()` with `X-PQM-Token` and no user.
+  - Step 5's delete ran with a temporary must-use tracer that logged every hook whose name holds "uninstall", and `delete_plugin` / `deleted_plugin`, in that one request. The walk removed it, and the folder it created, before the restore.
+  - Verification names `lwp plugin uninstall` for step 5; the walk took the screen's Delete, which runs the same `uninstall_plugin()` (W3).
+
+**Stage A, 4.0.8 Pro before a license:**
+
+| Step | Got |
+|---|---|
+| Install, activate (user 1) | "Plugin 'post-quality-manager-premium' activated."; no request to Freemius from the CLI; no `debug.log` |
+| Plugins row | "Post Quality Manager Pro", Activate License \| Deactivate. Activate License opens the SDK's "Activate License" dialog (Cancel, Agree & Activate License) |
+| Menu and pages | "Post Quality", no submenu. `admin.php?page=postquality-dashboard` is the license screen: "Welcome to Post Quality Manager ! To get started, please enter your license key:", the field "License key", Activate License, "Don't have a license key? Activate Free Version". Post Reviews, n8n Workflow and Settings answer 403 "Sorry, you are not allowed to access this page." |
+| Notice | From the second admin page on: "Pro is installed. Enter your license key to unlock it. Activate your license" (story 65's filter) |
+| State without a license | Settings by `option patch insert` (the webhook URL on 127.0.0.1, a context, a voice, quota 7), a second post, three rows through `POST /save-review` with the token: 201 three times; a wrong token: 401 |
+
+**Stage B, the old build licensed, then the notes' steps 2–4:**
+- Licensed: registered, paying, `can_use_premium_code` true, plan pro; the four plugin pages answer 200, and Account joins the menu.
+- Then, through the Settings form: Automated Reviews on (event `postquality_cron_review_posts`, `daily`, due at the save's time), and the Roles tab's View reviews for Contributor.
+- Before-values: the five plugin options with md5 hashes, 3 review rows (md5 and CHECKSUM TABLE), capabilities administrator 5, editor 4, author 2, contributor 1, subscriber 0, the `wp_user_roles` md5, `uninstall_plugins` empty, the lapse option absent. A mid-walk dump was taken.
+
+| Notes' step | Done by | Got |
+|---|---|---|
+| 2. Account → Deactivate License | The Account page's form (`fs_action=deactivate_license`): what its link submits after the JS confirm and, for a renewing license, after "Cancel Subscription?" → "Don't cancel subscription" → Proceed | "Your license was successfully deactivated, you are back to the Free plan." Still registered, plan free, not paying. The lapse option is not written. The plugin pages stay 200; the data and the `fs_accounts` key names are unchanged |
+| 3. Deactivate the old copy; Skip the form | The row's Deactivate link, which "Skip & Deactivate" follows when no reason is chosen | The form opens, since the site shares usage data: "Quick Feedback", Skip & Deactivate / Cancel. "Plugin deactivated." The `postquality_cron_review_posts` event and the SDK's sync event are gone; `uninstall_plugins` gains the old file → `Freemius::_uninstall_plugin_hook`; the data is unchanged |
+| 4. Upload the new zip, Activate | Add New Plugin → Upload Plugin, then Activate Plugin | Installed to `postquality-premium/`. Activate lands on `admin.php?page=postquality-dashboard`, the license screen: "Welcome to PostQuality Content Review Manager ! To get started, please enter your license key:". Row "PostQuality Content Review Manager" (the stand-in has no Pro suffix), menu "PostQuality", notice "You are just one step away - Complete "PostQuality Content Review Manager" Activation Now": a new install for the SDK, under the new slug. Every plugin option md5, the settings and token, the reviews table, the capabilities and `wp_user_roles` equal the before-values |
+
+**Stage C, the new build licensed, then steps 5 and 6:**
+
+| Notes' step | Done by | Got |
+|---|---|---|
+| Check | Reads, the four pages | Registered, paying, plan pro. Pages 200 without PHP messages. Data equal to the before-values. `fs_accounts` holds `plugin_data`, `plugins`, `plans` and `sites` for both slugs; both `sites` records name the same Freemius install |
+| 5. Delete the old copy | The row's Delete as `updates.js` sends it: `wp_ajax_delete_plugin()` → `delete_plugins()` → `uninstall_plugin()`, user 1 | Confirm: "Are you sure you want to delete Post Quality Manager Pro and its data?" Answer `success`; the folder is gone. The decisive check below |
+| 6. Untick Enable, Save Changes; tick it, save again | The Settings form, twice | "Settings saved — they apply on the next command. No n8n re-import needed." twice. One event `postquality_cron_review_posts`, `daily`, its next run at the second save's time: due at once, so "the first scheduled run starts right away" holds. The daily time moves from the old schedule's to the save's |
+| Callback | `POST /save-review` with the stored token, then a wrong one | 201 (a fourth row) / 401 `rest_forbidden`; rows 1–3 unchanged |
+
+- **The decisive check (I/O row 4): pass for Pro.** With the new build active, deleting the old Pro copy through the screen removed its files and nothing else.
+  - The tracer saw `pre_uninstall_plugin`, core consuming the `uninstall_plugins` entry, `uninstall_post-quality-manager-premium/post-quality-manager.php` (the SDK's `_uninstall_plugin_hook` ran past its user check: `WP_FS__UNINSTALL_MODE` is defined from then on), then `delete_plugin` and `deleted_plugin`.
+  - No `fs_after_uninstall_*` hook fired, so `PostQuality_Activator::uninstall()` did not run: `get_instance_by_file()` found no loaded instance for the old slug (`file_slug_map` maps the old file to `post-quality-manager`), as W3 found for Free. At the request's end the five plugin options and the reviews table were there.
+  - Against the licensed before-values only `active_plugins` differs (the new build): every plugin option md5, the settings with the token, the 3 rows (same md5 and CHECKSUM TABLE), the capabilities of all five roles (Contributor's grant included) and `wp_user_roles`; `uninstall_plugins` is empty again. The new build stayed licensed. The delete sent nothing to Freemius.
+  - The old slug's entries stay in `fs_accounts`: `plugin_data`, `plugins`, `plans`, `sites`, `admin_notices` and its `file_slug_map` line. Nothing reads them; the SDK never deletes them (story 38's site gate).
+- **I/O row 3 (Switch, Pro): pass.** The license is active on the new build, the lapse option is absent, one event exists after step 6, and the data is identical.
+- **Not shown locally:** Freemius's activation limit (localhost activations are unlimited); the real Pro zip of the renamed build (root, Pro suffix, `Update URI`); the "Update now" path for the old copy once a version is Released; both Pro copies active at once; the docs' WP-CLI variant of step 6 (`cron event schedule … <next_run_gmt> <schedule>`), not run.
+- **License cleanup (chore 81):** the license was freed on the old build (stage B) and on the new one (stage C), each time with "Don't cancel subscription"; the sandbox subscription stays. Freemius keeps one install record for this site, now without a license: the two slugs got the same install.
+- **`debug.log`: nothing from the plugin.** Three warnings in stage A came from the walk's own CLI call of the SDK's `main_menu_url()` (WordPress's `$menu` is null in WP-CLI); none after.
+- **Restore: done, three "same".** The walk's plugin folder was deleted (files only), `before.sql` imported ("13 tables dropped first, 12 tables now"), `wp-config.php` copied back (`cmp` identical, so `DISABLE_WP_CRON` and the debug constants are gone), `debug.log` deleted. The options equal the baseline's except core's `cron`: its events due during the walk ran after the import and moved on (as in W3). No Freemius option, no walk session, no must-use folder; WordPress 6.6; port 8765 free.
+- **Records the walk makes stale (not edited here, for the coordinator):**
+  - The release notes, step 2: the confirm and the "Cancel Subscription?" dialog, where "Don't cancel subscription" keeps the renewal. Step 3: the button reads "Skip & Deactivate", and on Pro the form does open. Step 4: after Activate the license screen opens by itself. Step 5: "walked on a test site with the Free build" now holds for Pro too.
+  - `docs/local-verification.md`, "Switching from a 4.0.x build": the same in steps 1–3; step 2's "but Pro is not walked yet (W2)"; step 4's "Pro waits for W2"; step 5's note that the form's re-arm moves the daily time to the save's.
+  - `memory/freemium-and-roles.md`, the slug bullet: "Pro waits for W2".
+
 ## Plan Change Log
 
 ## Review Triage Log
