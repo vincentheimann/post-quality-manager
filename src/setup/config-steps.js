@@ -100,7 +100,7 @@ function PresetChoice( {
 					isBusy={ saving }
 					disabled={ saving }
 				>
-					{ __( 'Save and continue', 'post-quality-manager' ) }
+					{ __( 'Save and continue', 'postquality' ) }
 				</Button>
 			</div>
 		</>
@@ -113,20 +113,20 @@ function Profile( props ) {
 			{ ...props }
 			why={ __(
 				'Who you write for. Reviews and rewrites then judge your posts for your niche and your readers.',
-				'post-quality-manager'
+				'postquality'
 			) }
-			label={ __( 'Blog Profile', 'post-quality-manager' ) }
-			textLabel={ __( 'Website Context', 'post-quality-manager' ) }
+			label={ __( 'Blog Profile', 'postquality' ) }
+			textLabel={ __( 'Website Context', 'postquality' ) }
 			options={ props.state.profiles }
 			choiceKey="blog_profile"
 			textKey="website_context"
 			placeholder={ __(
 				'e.g. A blog about home automation for tech-savvy homeowners. Readers want hands-on tutorials, honest product experiences, and privacy-friendly setups.',
-				'post-quality-manager'
+				'postquality'
 			) }
 			emptyHint={ __(
 				'Describe your site and readers in two or three sentences. Empty: the AI assumes "a general audience blog".',
-				'post-quality-manager'
+				'postquality'
 			) }
 		/>
 	);
@@ -138,23 +138,20 @@ function Standards( props ) {
 			{ ...props }
 			why={ __(
 				'The voice and rules every post follows. Reviews check them, rewrites apply them.',
-				'post-quality-manager'
+				'postquality'
 			) }
-			label={ __( 'Editorial Standards', 'post-quality-manager' ) }
-			textLabel={ __(
-				'Your Editorial Standards',
-				'post-quality-manager'
-			) }
+			label={ __( 'Editorial Standards', 'postquality' ) }
+			textLabel={ __( 'Your Editorial Standards', 'postquality' ) }
 			options={ props.state.voice_presets }
 			choiceKey="brand_voice_preset"
 			textKey="brand_voice"
 			placeholder={ __(
 				'e.g. Active voice, short paragraphs, no buzzwords. Back every statistic with a source.',
-				'post-quality-manager'
+				'postquality'
 			) }
 			emptyHint={ __(
 				'Empty: the AI falls back to "professional yet accessible, active voice".',
-				'post-quality-manager'
+				'postquality'
 			) }
 		/>
 	);
@@ -175,7 +172,7 @@ function Schedule( { state, saving, onSave } ) {
 		<p>
 			{ __(
 				'Scheduled reviews re-check your posts in the background, so older posts stay sharp without a click.',
-				'post-quality-manager'
+				'postquality'
 			) }
 		</p>
 	);
@@ -187,7 +184,7 @@ function Schedule( { state, saving, onSave } ) {
 				<Notice status="info" isDismissible={ false }>
 					{ __(
 						'Scheduled reviews are set in Settings → Automation, which your role does not include. Ask an administrator to turn them on.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Notice>
 			</>
@@ -202,14 +199,14 @@ function Schedule( { state, saving, onSave } ) {
 					{ state.cron_enabled
 						? __(
 								'Scheduled reviews are set up on this site, but changing their settings needs Pro.',
-								'post-quality-manager'
+								'postquality'
 							)
 						: __(
 								'Scheduled reviews are available with Pro.',
-								'post-quality-manager'
+								'postquality'
 							) }{ ' ' }
 					<a href={ PRICING_URL }>
-						{ __( 'Get Pro', 'post-quality-manager' ) }
+						{ __( 'Get Pro', 'postquality' ) }
 					</a>
 				</Notice>
 			</>
@@ -220,12 +217,12 @@ function Schedule( { state, saving, onSave } ) {
 		/* translators: 1: agent label, e.g. "Review"; 2: "every day" or "every week"; 3: posts per run; 4: score 0–100; 5: days */
 		__(
 			'%1$s runs %2$s on up to %3$d posts: first those it has not run on yet, then those whose latest result scores below %4$d or is older than %5$d days.',
-			'post-quality-manager'
+			'postquality'
 		),
 		commandLabel( state.cron_command ),
 		state.cron_frequency === 'weekly'
-			? __( 'every week', 'post-quality-manager' )
-			: __( 'every day', 'post-quality-manager' ),
+			? __( 'every week', 'postquality' )
+			: __( 'every day', 'postquality' ),
 		state.cron_batch_size,
 		state.cron_min_score,
 		state.cron_max_age_days
@@ -237,10 +234,10 @@ function Schedule( { state, saving, onSave } ) {
 			{ why }
 			<p>
 				{ enabled
-					? __( 'Scheduled reviews are on.', 'post-quality-manager' )
+					? __( 'Scheduled reviews are on.', 'postquality' )
 					: __(
 							'Turn them on with these settings:',
-							'post-quality-manager'
+							'postquality'
 						) }{ ' ' }
 				{ knobs }
 			</p>
@@ -248,7 +245,7 @@ function Schedule( { state, saving, onSave } ) {
 				{ createInterpolateElement(
 					__(
 						'Tune them any time in <a>Settings → Automation</a>.',
-						'post-quality-manager'
+						'postquality'
 					),
 					// eslint-disable-next-line jsx-a11y/anchor-has-content -- the text comes from the translation.
 					{ a: <a href={ `${ SETTINGS_URL }#pqm-cron-settings` } /> }
@@ -262,10 +259,7 @@ function Schedule( { state, saving, onSave } ) {
 						isBusy={ saving }
 						disabled={ saving }
 					>
-						{ __(
-							'Turn on scheduled reviews',
-							'post-quality-manager'
-						) }
+						{ __( 'Turn on scheduled reviews', 'postquality' ) }
 					</Button>
 				</div>
 			) }
@@ -277,19 +271,19 @@ function Schedule( { state, saving, onSave } ) {
 export const CONFIG_STEPS = [
 	{
 		key: 'profile',
-		title: __( 'Choose your Blog Profile', 'post-quality-manager' ),
+		title: __( 'Choose your Blog Profile', 'postquality' ),
 		config: true,
 		Body: Profile,
 	},
 	{
 		key: 'standards',
-		title: __( 'Set your Editorial Standards', 'post-quality-manager' ),
+		title: __( 'Set your Editorial Standards', 'postquality' ),
 		config: true,
 		Body: Standards,
 	},
 	{
 		key: 'schedule',
-		title: __( 'Turn on scheduled reviews', 'post-quality-manager' ),
+		title: __( 'Turn on scheduled reviews', 'postquality' ),
 		config: true,
 		Body: Schedule,
 	},

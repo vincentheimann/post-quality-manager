@@ -246,10 +246,10 @@ class PostQuality_N8n {
     public static function origin( string $url ): string|WP_Error {
         $origin = self::origin_of( $url );
         if ( '' === $origin ) {
-            return new WP_Error( 'invalid_url', __( 'Enter the full n8n address, for example https://n8n.example.com.', 'post-quality-manager' ) );
+            return new WP_Error( 'invalid_url', __( 'Enter the full n8n address, for example https://n8n.example.com.', 'postquality' ) );
         }
         if ( ! preg_match( '#^http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$#', $origin ) && ! str_starts_with( $origin, 'https://' ) ) {
-            return new WP_Error( 'insecure', __( 'The n8n address must start with https:// (http:// works for localhost only). Nothing was sent.', 'post-quality-manager' ) );
+            return new WP_Error( 'insecure', __( 'The n8n address must start with https:// (http:// works for localhost only). Nothing was sent.', 'postquality' ) );
         }
 
         return $origin;
@@ -308,14 +308,14 @@ class PostQuality_N8n {
         $probe      = $connection['probe'];
         $message    = '' !== $connection['api_key'] && is_array( $probe ) && empty( $probe['ok'] ) && '' !== (string) ( $probe['message'] ?? '' )
             ? (string) $probe['message']
-            : __( 'No n8n API key is set. Connect your n8n instance on the n8n Workflow page.', 'post-quality-manager' );
+            : __( 'No n8n API key is set. Connect your n8n instance on the n8n Workflow page.', 'postquality' );
 
         return new WP_Error( 'pqm_n8n_not_connected', $message, [ 'status' => 400 ] );
     }
 
     /** What a refused API key is told, on the probe and on the stored key's refusal (story 74). */
     private static function key_refused_sentence(): string {
-        return __( 'n8n refused this API key. Create a new one in n8n under Settings → n8n API, then try again.', 'post-quality-manager' );
+        return __( 'n8n refused this API key. Create a new one in n8n under Settings → n8n API, then try again.', 'postquality' );
     }
 
     /**
@@ -386,7 +386,7 @@ class PostQuality_N8n {
                 }
             }
 
-            return [ 'ok' => true, 'cause' => '', 'message' => __( 'Connected to n8n.', 'post-quality-manager' ), 'at' => time() ];
+            return [ 'ok' => true, 'cause' => '', 'message' => __( 'Connected to n8n.', 'postquality' ), 'at' => time() ];
         }
 
         return self::failure( $list, false );
@@ -423,7 +423,7 @@ class PostQuality_N8n {
         if ( is_wp_error( $response ) ) {
             return self::manual( 'unreachable', sprintf(
                 /* translators: %s: connection error message */
-                __( 'Could not reach n8n: %s. Check the address and that n8n is running.', 'post-quality-manager' ),
+                __( 'Could not reach n8n: %s. Check the address and that n8n is running.', 'postquality' ),
                 $response->get_error_message()
             ) );
         }
@@ -433,7 +433,7 @@ class PostQuality_N8n {
         if ( $on_route && ( 405 === $code || ( 404 === $code && null !== $response['json'] ) ) ) {
             return self::manual( 'missing_endpoint', sprintf(
                 /* translators: %s: tested n8n version, e.g. "2.42.3" */
-                __( 'Your n8n lacks an API endpoint the setup needs. Update n8n to %s or later.', 'post-quality-manager' ),
+                __( 'Your n8n lacks an API endpoint the setup needs. Update n8n to %s or later.', 'postquality' ),
                 self::TESTED_VERSION
             ) );
         }
@@ -441,25 +441,25 @@ class PostQuality_N8n {
             return self::result( 'key', self::key_refused_sentence() );
         }
         if ( ! $on_route && 404 === $code ) {
-            return self::manual( 'api_disabled', __( 'n8n answered 404: the public API is turned off on this instance (N8N_PUBLIC_API_DISABLED), or this is not your n8n address. Check the address.', 'post-quality-manager' ) );
+            return self::manual( 'api_disabled', __( 'n8n answered 404: the public API is turned off on this instance (N8N_PUBLIC_API_DISABLED), or this is not your n8n address. Check the address.', 'postquality' ) );
         }
         if ( $on_route && 403 === $code && null !== $response['json'] ) {
-            return self::manual( 'scoped', __( 'This API key cannot create credentials or publish workflows: n8n limits what it may do. In n8n under Settings → n8n API, create a key without scope limits, then try again.', 'post-quality-manager' ) );
+            return self::manual( 'scoped', __( 'This API key cannot create credentials or publish workflows: n8n limits what it may do. In n8n under Settings → n8n API, create a key without scope limits, then try again.', 'postquality' ) );
         }
         if ( 403 === $code || null === $response['json'] ) {
-            return self::manual( 'proxy', __( 'n8n did not answer as expected: a proxy or firewall in front of it is the likely cause. Allow calls from this site to the /api/v1/ path of n8n.', 'post-quality-manager' ) );
+            return self::manual( 'proxy', __( 'n8n did not answer as expected: a proxy or firewall in front of it is the likely cause. Allow calls from this site to the /api/v1/ path of n8n.', 'postquality' ) );
         }
 
         return self::manual( 'unexpected', sprintf(
             /* translators: %d: HTTP status code */
-            __( 'n8n answered HTTP %d. Try again in a moment.', 'post-quality-manager' ),
+            __( 'n8n answered HTTP %d. Try again in a moment.', 'postquality' ),
             $code
         ) );
     }
 
     /** A failed result whose message offers the manual path; `reason` is the bare cause sentence. */
     private static function manual( string $cause, string $sentence ): array {
-        $message = $sentence . ' ' . __( 'Or set up the workflow by hand with the Workflow File section.', 'post-quality-manager' );
+        $message = $sentence . ' ' . __( 'Or set up the workflow by hand with the Workflow File section.', 'postquality' );
 
         return self::result( $cause, $message ) + [ 'reason' => $sentence ];
     }
@@ -560,10 +560,10 @@ class PostQuality_N8n {
             if ( '' === $credential ) {
                 if ( $adopting ) {
                     /* translators: %s: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                    $format = __( 'In n8n, the webhook credential is set on %s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then try again.', 'post-quality-manager' );
+                    $format = __( 'In n8n, the webhook credential is set on %s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then try again.', 'postquality' );
                 } else {
                     /* translators: %s: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                    $format = __( 'In n8n, the webhook credential is set on %s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then test again.', 'post-quality-manager' );
+                    $format = __( 'In n8n, the webhook credential is set on %s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then test again.', 'postquality' );
                 }
 
                 return sprintf( $format, wp_sprintf( '%l', $shared ) );
@@ -571,10 +571,10 @@ class PostQuality_N8n {
 
             if ( $adopting ) {
                 /* translators: 1: the n8n credential's name, e.g. "Header Auth account"; 2: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                $format = __( 'In n8n, the webhook credential “%1$s” is set on %2$s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then try again.', 'post-quality-manager' );
+                $format = __( 'In n8n, the webhook credential “%1$s” is set on %2$s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then try again.', 'postquality' );
             } else {
                 /* translators: 1: the n8n credential's name, e.g. "Header Auth account"; 2: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                $format = __( 'In n8n, the webhook credential “%1$s” is set on %2$s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then test again.', 'post-quality-manager' );
+                $format = __( 'In n8n, the webhook credential “%1$s” is set on %2$s instead of your Anthropic credential: pick the Anthropic one there, publish the workflow, then test again.', 'postquality' );
             }
 
             return sprintf( $format, $credential, wp_sprintf( '%l', $shared ) );
@@ -582,10 +582,10 @@ class PostQuality_N8n {
         if ( [] !== $other ) {
             if ( $adopting ) {
                 /* translators: %s: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                $format = __( 'In n8n, %s uses a credential of another type than Header Auth: pick the Header Auth credential made for it there (your Anthropic credential in a Claude node, the webhook credential in the Webhook Trigger), publish the workflow, then try again.', 'post-quality-manager' );
+                $format = __( 'In n8n, %s uses a credential of another type than Header Auth: pick the Header Auth credential made for it there (your Anthropic credential in a Claude node, the webhook credential in the Webhook Trigger), publish the workflow, then try again.', 'postquality' );
             } else {
                 /* translators: %s: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                $format = __( 'In n8n, %s uses a credential of another type than Header Auth: pick the Header Auth credential made for it there (your Anthropic credential in a Claude node, the webhook credential in the Webhook Trigger), publish the workflow, then test again.', 'post-quality-manager' );
+                $format = __( 'In n8n, %s uses a credential of another type than Header Auth: pick the Header Auth credential made for it there (your Anthropic credential in a Claude node, the webhook credential in the Webhook Trigger), publish the workflow, then test again.', 'postquality' );
             }
 
             return sprintf( $format, wp_sprintf( '%l', $other ) );
@@ -601,10 +601,10 @@ class PostQuality_N8n {
     private static function no_credential( array $names, bool $adopting ): string {
         if ( $adopting ) {
             /* translators: %s: n8n node names, e.g. "Update WP Post (Rewrite)" */
-            $format = __( 'In n8n, no credential is set on %s: add one there, publish the workflow, then try again.', 'post-quality-manager' );
+            $format = __( 'In n8n, no credential is set on %s: add one there, publish the workflow, then try again.', 'postquality' );
         } else {
             /* translators: %s: n8n node names, e.g. "Update WP Post (Rewrite)" */
-            $format = __( 'In n8n, no credential is set on %s: add one there, publish the workflow, then test again.', 'post-quality-manager' );
+            $format = __( 'In n8n, no credential is set on %s: add one there, publish the workflow, then test again.', 'postquality' );
         }
 
         return sprintf( $format, wp_sprintf( '%l', $names ) );
@@ -723,14 +723,14 @@ class PostQuality_N8n {
         // No Claude node: not a Post Quality workflow, whatever listens there.
         $claude = null === $workflow ? [] : array_values( array_filter( $workflow['nodes'], [ __CLASS__, 'is_claude' ] ) );
         if ( [] === $claude ) {
-            return new WP_Error( 'pqm_workflow_not_found', __( 'No published workflow in n8n listens on your n8n Webhook URL. Check the URL, or publish the workflow in n8n, then try again.', 'post-quality-manager' ), [ 'status' => 404 ] );
+            return new WP_Error( 'pqm_workflow_not_found', __( 'No published workflow in n8n listens on your n8n Webhook URL. Check the URL, or publish the workflow in n8n, then try again.', 'postquality' ), [ 'status' => 404 ] );
         }
 
         $sentence = self::miswiring( $workflow['nodes'], true, true );
         if ( '' === $sentence && count( array_unique( array_map( static fn( $node ) => (string) ( $node['credentials']['httpHeaderAuth']['id'] ?? '' ), $claude ) ) ) > 1 ) {
             $sentence = sprintf(
                 /* translators: %s: n8n node names, e.g. "Claude - Review Agent and Claude - SEO Agent" */
-                __( 'In n8n, %s use different credentials: pick one Anthropic credential on all of them, publish the workflow, then try again.', 'post-quality-manager' ),
+                __( 'In n8n, %s use different credentials: pick one Anthropic credential on all of them, publish the workflow, then try again.', 'postquality' ),
                 wp_sprintf( '%l', array_map( static fn( $node ) => (string) ( $node['name'] ?? '' ), $claude ) )
             );
         }
@@ -778,7 +778,7 @@ class PostQuality_N8n {
             return $proposal;
         }
         if ( $proposal['workflow']['id'] !== $workflow_id ) {
-            return new WP_Error( 'pqm_adoption_changed', __( 'n8n changed since you looked: another workflow listens on your n8n Webhook URL now. Press Let the plugin manage this workflow again to see it.', 'post-quality-manager' ), [ 'status' => 409 ] );
+            return new WP_Error( 'pqm_adoption_changed', __( 'n8n changed since you looked: another workflow listens on your n8n Webhook URL now. Press Let the plugin manage this workflow again to see it.', 'postquality' ), [ 'status' => 409 ] );
         }
 
         $setup = [
@@ -810,7 +810,7 @@ class PostQuality_N8n {
             return self::not_connected();
         }
         if ( '' === (string) postquality_get_settings()['n8n_webhook_url'] ) {
-            return new WP_Error( 'pqm_webhook_url_missing', __( 'Save your n8n Webhook URL first: the plugin finds your workflow by it.', 'post-quality-manager' ), [ 'status' => 400 ] );
+            return new WP_Error( 'pqm_webhook_url_missing', __( 'Save your n8n Webhook URL first: the plugin finds your workflow by it.', 'postquality' ), [ 'status' => 400 ] );
         }
 
         return null;
@@ -829,7 +829,7 @@ class PostQuality_N8n {
     }
 
     private static function already_provisioned(): WP_Error {
-        return new WP_Error( 'pqm_already_provisioned', __( 'n8n is already set up for this site.', 'post-quality-manager' ) . ' ' . self::start_over_clause(), [ 'status' => 409 ] );
+        return new WP_Error( 'pqm_already_provisioned', __( 'n8n is already set up for this site.', 'postquality' ) . ' ' . self::start_over_clause(), [ 'status' => 409 ] );
     }
 
     /* ─── Provisioning (entry 4) ─────────────────────────────────────── */
@@ -951,7 +951,7 @@ class PostQuality_N8n {
         // Objects, not arrays: an empty `{}` in the template must stay one.
         $workflow = json_decode( (string) postquality_workflow_json() );
         if ( ! is_object( $workflow ) ) {
-            return new WP_Error( 'pqm_provision_failed', __( 'The workflow template is missing from the plugin. Reinstall the plugin, then try again.', 'post-quality-manager' ), [ 'status' => 500, 'step' => 'template' ] );
+            return new WP_Error( 'pqm_provision_failed', __( 'The workflow template is missing from the plugin. Reinstall the plugin, then try again.', 'postquality' ), [ 'status' => 500, 'step' => 'template' ] );
         }
 
         $checked = self::check_provider_key( $provider_key );
@@ -1021,11 +1021,11 @@ class PostQuality_N8n {
             if ( ! is_wp_error( $response ) && 409 === $response['code'] ) {
                 return self::fail(
                     'activate',
-                    __( 'The n8n setup stopped while activating the workflow: another active workflow on this n8n instance already listens on this site\'s webhook path.', 'post-quality-manager' ),
+                    __( 'The n8n setup stopped while activating the workflow: another active workflow on this n8n instance already listens on this site\'s webhook path.', 'postquality' ),
                     $credentials,
                     $created,
                     $workflow_id,
-                    __( 'If that workflow is this site\'s, paste its production URL as the n8n Webhook URL and choose Let the plugin manage this workflow on the n8n Workflow page; otherwise remove it in n8n, then try again.', 'post-quality-manager' )
+                    __( 'If that workflow is this site\'s, paste its production URL as the n8n Webhook URL and choose Let the plugin manage this workflow on the n8n Workflow page; otherwise remove it in n8n, then try again.', 'postquality' )
                 );
             }
 
@@ -1095,7 +1095,7 @@ class PostQuality_N8n {
                 if ( ! array_key_exists( $name, $ids ) ) {
                     return new WP_Error( 'pqm_template_link', sprintf(
                         /* translators: %s: credential name from the workflow template */
-                        __( 'The workflow template names a credential the setup does not create (%s).', 'post-quality-manager' ),
+                        __( 'The workflow template names a credential the setup does not create (%s).', 'postquality' ),
                         $name
                     ), [ 'status' => 500 ] );
                 }
@@ -1126,7 +1126,7 @@ class PostQuality_N8n {
      */
     private static function check_provider_key( string $key ): ?WP_Error {
         if ( '' === $key ) {
-            return new WP_Error( 'pqm_provider_key_invalid', __( 'Enter your Anthropic API key. Create one in the Anthropic Console under API Keys.', 'post-quality-manager' ), [ 'status' => 400 ] );
+            return new WP_Error( 'pqm_provider_key_invalid', __( 'Enter your Anthropic API key. Create one in the Anthropic Console under API Keys.', 'postquality' ), [ 'status' => 400 ] );
         }
 
         $response = wp_remote_get( 'https://api.anthropic.com/v1/models?limit=1', [
@@ -1141,12 +1141,12 @@ class PostQuality_N8n {
             return null;
         }
         if ( 401 === $code || 403 === $code ) {
-            return new WP_Error( 'pqm_provider_key_invalid', __( 'Anthropic refused this API key. Copy it again from the Anthropic Console under API Keys. Nothing was created in n8n.', 'post-quality-manager' ), [ 'status' => 400 ] );
+            return new WP_Error( 'pqm_provider_key_invalid', __( 'Anthropic refused this API key. Copy it again from the Anthropic Console under API Keys. Nothing was created in n8n.', 'postquality' ), [ 'status' => 400 ] );
         }
 
         return new WP_Error( 'pqm_provider_unreachable', sprintf(
             /* translators: %s: what went wrong, e.g. "HTTP 529" or a connection error */
-            __( 'Could not check the Anthropic API key (%s). Try again in a moment. Nothing was created in n8n.', 'post-quality-manager' ),
+            __( 'Could not check the Anthropic API key (%s). Try again in a moment. Nothing was created in n8n.', 'postquality' ),
             is_wp_error( $response ) ? $response->get_error_message() : 'HTTP ' . $code
         ), [ 'status' => 502 ] );
     }
@@ -1171,7 +1171,7 @@ class PostQuality_N8n {
         if ( is_wp_error( $created ) ) {
             return new WP_Error( 'pqm_provision_failed', sprintf(
                 /* translators: %s: why WordPress refused, e.g. "Each application name should be unique." */
-                __( 'Could not create the Application Password for n8n: %s Nothing was created in n8n.', 'post-quality-manager' ),
+                __( 'Could not create the Application Password for n8n: %s Nothing was created in n8n.', 'postquality' ),
                 $created->get_error_message()
             ), [ 'status' => 500, 'step' => 'application_password' ] );
         }
@@ -1294,18 +1294,18 @@ class PostQuality_N8n {
 
         $sentences = [ $cause ];
         if ( null !== $orphan ) {
-            $sentences[] = __( 'n8n did not answer in time and may still create the workflow: the next try removes it first.', 'post-quality-manager' );
+            $sentences[] = __( 'n8n did not answer in time and may still create the workflow: the next try removes it first.', 'postquality' );
         } elseif ( null !== $left ) {
-            $sentences[] = __( 'Some of what it created is still in n8n: the next try removes it first.', 'post-quality-manager' );
+            $sentences[] = __( 'Some of what it created is still in n8n: the next try removes it first.', 'postquality' );
         } elseif ( ! $unanswered ) {
-            $sentences[] = __( 'Nothing was left in n8n.', 'post-quality-manager' );
+            $sentences[] = __( 'Nothing was left in n8n.', 'postquality' );
         }
         if ( $unanswered ) {
-            $sentences[] = __( 'n8n did not answer in time and may still create that credential: delete it in n8n if it appears.', 'post-quality-manager' );
+            $sentences[] = __( 'n8n did not answer in time and may still create that credential: delete it in n8n if it appears.', 'postquality' );
         }
         $sentences[] = 'link' === $step
-            ? __( 'Update the plugin, then try again.', 'post-quality-manager' )
-            : ( $then ?? __( 'Try again in a moment.', 'post-quality-manager' ) );
+            ? __( 'Update the plugin, then try again.', 'postquality' )
+            : ( $then ?? __( 'Try again in a moment.', 'postquality' ) );
 
         return new WP_Error( 'pqm_provision_failed', implode( ' ', $sentences ), [ 'status' => 'link' === $step ? 500 : 502, 'step' => $step ] );
     }
@@ -1407,7 +1407,7 @@ class PostQuality_N8n {
             update_option( self::LEFTOVERS_OPTION, [ 'base_url' => $base_url ] + $left + [ 'at' => time() ], false );
         }
 
-        return new WP_Error( 'pqm_provision_failed', __( 'An earlier n8n setup left a workflow or credentials in n8n that could not be removed yet, so nothing was created. Try again in a moment. If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the Post Quality workflow and credentials in n8n by hand.', 'post-quality-manager' ), [ 'status' => 502, 'step' => 'cleanup' ] );
+        return new WP_Error( 'pqm_provision_failed', __( 'An earlier n8n setup left a workflow or credentials in n8n that could not be removed yet, so nothing was created. Try again in a moment. If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the Post Quality workflow and credentials in n8n by hand.', 'postquality' ), [ 'status' => 502, 'step' => 'cleanup' ] );
     }
 
     /**
@@ -1420,7 +1420,7 @@ class PostQuality_N8n {
     private static function stopped( string $step, $response ): string {
         return sprintf(
             /* translators: 1: setup step, e.g. "creating the webhook credential"; 2: what n8n answered, e.g. "n8n answered HTTP 400" */
-            __( 'The n8n setup stopped while %1$s (%2$s).', 'post-quality-manager' ),
+            __( 'The n8n setup stopped while %1$s (%2$s).', 'postquality' ),
             self::label( $step ),
             self::answer( $step, $response )
         );
@@ -1450,7 +1450,7 @@ class PostQuality_N8n {
         if ( '' !== $miswired ) {
             return new WP_Error( 'pqm_workflow_miswired', sprintf(
                 /* translators: %s: the diagnosis sentence naming the nodes and the fix, e.g. "In n8n, the webhook credential … then test again." */
-                __( 'The token was not rotated: the last test found the workflow\'s credentials mis-wired, so fix that first. %s', 'post-quality-manager' ),
+                __( 'The token was not rotated: the last test found the workflow\'s credentials mis-wired, so fix that first. %s', 'postquality' ),
                 $miswired
             ), [ 'status' => 409 ] );
         }
@@ -1461,7 +1461,7 @@ class PostQuality_N8n {
             return $token;
         }
         $sentence = self::gone( $response )
-            ? __( 'n8n no longer has the webhook credential the plugin manages. Check the Webhook Trigger\'s credential in n8n, then try again.', 'post-quality-manager' ) . ' ' . self::start_over_clause()
+            ? __( 'n8n no longer has the webhook credential the plugin manages. Check the Webhook Trigger\'s credential in n8n, then try again.', 'postquality' ) . ' ' . self::start_over_clause()
             : self::could_not( 'credential', $response );
 
         return new WP_Error( 'pqm_rotation_failed', $sentence, [ 'status' => 502 ] );
@@ -1492,7 +1492,7 @@ class PostQuality_N8n {
         }
         $path = self::webhook_segment( (string) postquality_get_settings()['n8n_webhook_url'] );
         if ( '' === $path || (string) ( $setup['path'] ?? '' ) !== $path ) {
-            return new WP_Error( 'pqm_webhook_url_changed', __( 'Your n8n Webhook URL no longer points at the workflow the plugin manages, so nothing was changed. Save that workflow\'s production URL as the n8n Webhook URL, then try again.', 'post-quality-manager' ), [ 'status' => 409 ] );
+            return new WP_Error( 'pqm_webhook_url_changed', __( 'Your n8n Webhook URL no longer points at the workflow the plugin manages, so nothing was changed. Save that workflow\'s production URL as the n8n Webhook URL, then try again.', 'postquality' ), [ 'status' => 409 ] );
         }
 
         return null;
@@ -1530,14 +1530,14 @@ class PostQuality_N8n {
         // Objects, not arrays: an empty `{}` in the template must stay one.
         $workflow = json_decode( (string) postquality_workflow_json( (string) $setup['path'] ) );
         if ( ! is_object( $workflow ) ) {
-            return new WP_Error( 'pqm_update_failed', __( 'The workflow template is missing from the plugin. Reinstall the plugin, then try again.', 'post-quality-manager' ), [ 'status' => 500 ] );
+            return new WP_Error( 'pqm_update_failed', __( 'The workflow template is missing from the plugin. Reinstall the plugin, then try again.', 'postquality' ), [ 'status' => 500 ] );
         }
 
         $path     = '/workflows/' . rawurlencode( (string) $setup['workflow_id'] );
         $response = self::request( 'GET', $path );
         if ( ! self::answered( $response ) ) {
             $sentence = self::gone( $response )
-                ? __( 'The workflow the plugin manages is no longer in n8n. Set the workflow up again, or let the plugin manage the one at your n8n Webhook URL, then try again.', 'post-quality-manager' ) . ' ' . self::start_over_clause()
+                ? __( 'The workflow the plugin manages is no longer in n8n. Set the workflow up again, or let the plugin manage the one at your n8n Webhook URL, then try again.', 'postquality' ) . ' ' . self::start_over_clause()
                 : self::could_not( 'read', $response );
 
             return new WP_Error( 'pqm_update_failed', $sentence, [ 'status' => 502 ] );
@@ -1717,11 +1717,11 @@ class PostQuality_N8n {
 
     /** The way out the refusals of story 71 end with. */
     private static function start_over_clause(): string {
-        return __( 'Choose Start over in the n8n connection section to set it up again.', 'post-quality-manager' );
+        return __( 'Choose Start over in the n8n connection section to set it up again.', 'postquality' );
     }
 
     private static function not_managed(): WP_Error {
-        return new WP_Error( 'pqm_workflow_not_managed', __( 'The plugin does not manage your n8n workflow yet. Let it set the workflow up, or manage the one you set up by hand, then try again.', 'post-quality-manager' ), [ 'status' => 409 ] );
+        return new WP_Error( 'pqm_workflow_not_managed', __( 'The plugin does not manage your n8n workflow yet. Let it set the workflow up, or manage the one you set up by hand, then try again.', 'postquality' ), [ 'status' => 409 ] );
     }
 
     /** The map was made on another instance than the connected one: the managed actions stop, nothing is sent (story 71). */
@@ -1730,7 +1730,7 @@ class PostQuality_N8n {
 
         return new WP_Error( 'pqm_other_instance', sprintf(
             /* translators: 1 and 2: the n8n instance's host the setup was made on, e.g. "n8n.example.com" */
-            __( 'The plugin set this workflow up on %1$s, not on the n8n you are connected to now. Connect %2$s again, or choose Start over in the n8n connection section.', 'post-quality-manager' ),
+            __( 'The plugin set this workflow up on %1$s, not on the n8n you are connected to now. Connect %2$s again, or choose Start over in the n8n connection section.', 'postquality' ),
             $host,
             $host
         ), [ 'status' => 409 ] );
@@ -1750,14 +1750,14 @@ class PostQuality_N8n {
         if ( ! is_wp_error( $response ) && 401 === $response['code'] ) {
             return sprintf(
                 /* translators: %s: the action, e.g. "updating the workflow" */
-                __( 'The plugin could not finish %s: n8n refused the API key. Create a new one in n8n under Settings → n8n API, connect again, then try again.', 'post-quality-manager' ),
+                __( 'The plugin could not finish %s: n8n refused the API key. Create a new one in n8n under Settings → n8n API, connect again, then try again.', 'postquality' ),
                 self::label( $step )
             );
         }
 
         return sprintf(
             /* translators: 1: the action, e.g. "updating the workflow"; 2: what n8n answered, e.g. "n8n answered HTTP 500" */
-            __( 'The plugin could not finish %1$s (%2$s). Try again in a moment.', 'post-quality-manager' ),
+            __( 'The plugin could not finish %1$s (%2$s). Try again in a moment.', 'postquality' ),
             self::label( $step ),
             self::answer( $step, $response )
         );
@@ -1766,14 +1766,14 @@ class PostQuality_N8n {
     /** What stopped() and could_not() call a step, e.g. "creating the workflow". */
     private static function label( string $step ): string {
         $labels = [
-            'credential_webhook'   => __( 'creating the webhook credential', 'post-quality-manager' ),
-            'credential_anthropic' => __( 'creating the Anthropic credential', 'post-quality-manager' ),
-            'credential_wordpress' => __( 'creating the WordPress credential', 'post-quality-manager' ),
-            'workflow'             => __( 'creating the workflow', 'post-quality-manager' ),
-            'activate'             => __( 'activating the workflow', 'post-quality-manager' ),
-            'read'                 => __( 'reading your workflows', 'post-quality-manager' ), // entry 8
-            'credential'           => __( 'updating the webhook credential', 'post-quality-manager' ), // entry 10
-            'update'               => __( 'updating the workflow', 'post-quality-manager' ), // entry 9
+            'credential_webhook'   => __( 'creating the webhook credential', 'postquality' ),
+            'credential_anthropic' => __( 'creating the Anthropic credential', 'postquality' ),
+            'credential_wordpress' => __( 'creating the WordPress credential', 'postquality' ),
+            'workflow'             => __( 'creating the workflow', 'postquality' ),
+            'activate'             => __( 'activating the workflow', 'postquality' ),
+            'read'                 => __( 'reading your workflows', 'postquality' ), // entry 8
+            'credential'           => __( 'updating the webhook credential', 'postquality' ), // entry 10
+            'update'               => __( 'updating the workflow', 'postquality' ), // entry 9
         ];
 
         return $labels[ $step ] ?? $step;
@@ -1789,22 +1789,22 @@ class PostQuality_N8n {
     private static function answer( string $step, $response ): string {
         if ( is_wp_error( $response ) ) {
             /* translators: %s: connection error message */
-            return sprintf( __( 'n8n could not be reached: %s', 'post-quality-manager' ), $response->get_error_message() );
+            return sprintf( __( 'n8n could not be reached: %s', 'postquality' ), $response->get_error_message() );
         }
         if ( self::is_2xx( $response['code'] ) ) {
             return match ( $step ) {
-                'read'       => __( 'n8n did not answer with your workflows', 'post-quality-manager' ),
-                'credential' => __( 'n8n did not confirm the change', 'post-quality-manager' ),
-                'update'     => __( 'n8n did not confirm the update', 'post-quality-manager' ),
-                default      => __( 'n8n did not return what it created', 'post-quality-manager' ),
+                'read'       => __( 'n8n did not answer with your workflows', 'postquality' ),
+                'credential' => __( 'n8n did not confirm the change', 'postquality' ),
+                'update'     => __( 'n8n did not confirm the update', 'postquality' ),
+                default      => __( 'n8n did not return what it created', 'postquality' ),
             };
         }
         if ( 401 === $response['code'] ) {
-            return __( 'n8n refused the API key', 'post-quality-manager' ); // story 74
+            return __( 'n8n refused the API key', 'postquality' ); // story 74
         }
 
         /* translators: %d: HTTP status code */
-        return sprintf( __( 'n8n answered HTTP %d', 'post-quality-manager' ), $response['code'] );
+        return sprintf( __( 'n8n answered HTTP %d', 'postquality' ), $response['code'] );
     }
 
     /**

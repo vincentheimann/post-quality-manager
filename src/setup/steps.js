@@ -86,7 +86,7 @@ export function Connect( { state, onConnected } ) {
 						( err && err.message ) ||
 						__(
 							'Could not reach the site REST API. Reload the page and try again.',
-							'post-quality-manager'
+							'postquality'
 						),
 				} );
 			}
@@ -98,15 +98,12 @@ export function Connect( { state, onConnected } ) {
 			<p>
 				{ __(
 					'Paste the production URL and save. The plugin stores it and sends a test ping.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			<form className="pqm-setup-connect" onSubmit={ submit }>
 				<TextControl
-					label={ __(
-						'Production webhook URL',
-						'post-quality-manager'
-					) }
+					label={ __( 'Production webhook URL', 'postquality' ) }
 					type="url"
 					value={ url }
 					onChange={ setUrl }
@@ -119,7 +116,7 @@ export function Connect( { state, onConnected } ) {
 					isBusy={ busy }
 					disabled={ busy || ! url.trim() }
 				>
-					{ __( 'Save and test', 'post-quality-manager' ) }
+					{ __( 'Save and test', 'postquality' ) }
 				</Button>
 			</form>
 			{ outcome && (
@@ -130,7 +127,7 @@ export function Connect( { state, onConnected } ) {
 			<p className="pqm-muted">
 				{ __(
 					'A ping answered by an up-to-date workflow proves this site reaches n8n, the webhook credential is right and n8n can call this site back: the whole round trip.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 		</>
@@ -156,13 +153,13 @@ function ConnectN8n( { state, onN8nChange, onByHand, saving } ) {
 			<p>
 				{ __(
 					'The plugin sets the workflow up in your n8n for you: the credentials, the workflow and its publication. It needs three values: your n8n address, an n8n API key (the field below says where to create one), and an Anthropic API key in the next step.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			<p className="pqm-muted">
 				{ __(
 					"No n8n yet? Run it on your own server (n8n's self-hosting guide is at docs.n8n.io/hosting). Both sides must reach each other: this site calls n8n, and n8n calls back this site's REST API, so an n8n on another network cannot reach a local or password-protected site.",
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			<N8nConnection onChange={ onN8nChange } />
@@ -174,10 +171,7 @@ function ConnectN8n( { state, onN8nChange, onByHand, saving } ) {
 						onClick={ onByHand }
 						disabled={ saving }
 					>
-						{ __(
-							'Set up by hand instead',
-							'post-quality-manager'
-						) }
+						{ __( 'Set up by hand instead', 'postquality' ) }
 					</Button>
 				</p>
 			) }
@@ -222,7 +216,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 			<p>
 				{ __(
 					'A webhook URL is saved on this site. Test it any time on the n8n Workflow page.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 		);
@@ -234,7 +228,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 				<p>
 					{ __(
 						'Your webhook URL is saved, but its last test ping did not get through. In n8n, double-click the Webhook Trigger, choose "Production URL" and copy the address, then save and test it here.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</p>
 				<Connect state={ state } onConnected={ onConnected } />
@@ -248,7 +242,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 				<p>
 					{ __(
 						'Your workflow is already set up in n8n, but its URL is not saved on this site. In n8n, double-click the Webhook Trigger, choose "Production URL" and copy the address.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</p>
 				<Connect state={ state } onConnected={ onConnected } />
@@ -299,16 +293,13 @@ function Provision( { state, onProvisioned, onConnected } ) {
 					( err && err.message ) ||
 					__(
 						'Could not reach the site REST API. Reload the page and try again.',
-						'post-quality-manager'
+						'postquality'
 					);
 				setError(
 					retype
 						? message +
 								' ' +
-								__(
-									'Enter the key again.',
-									'post-quality-manager'
-								)
+								__( 'Enter the key again.', 'postquality' )
 						: message
 				);
 			}
@@ -320,7 +311,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 			<p>
 				{ __(
 					'Enter your Anthropic API key. The plugin checks it with Anthropic, then creates the credentials and the workflow in your n8n, publishes the workflow and sends a test ping. The key goes into the n8n credential of the Claude nodes; this site never stores it.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			{ state.leftovers_elsewhere ? (
@@ -330,7 +321,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 						/* translators: %s: the n8n host an earlier setup ran on */
 						__(
 							'An earlier setup left a workflow or credentials on %s. The plugin does not touch another instance: remove them there by hand.',
-							'post-quality-manager'
+							'postquality'
 						),
 						state.leftovers_elsewhere
 					) }
@@ -340,14 +331,14 @@ function Provision( { state, onProvisioned, onConnected } ) {
 					<Notice status="info" isDismissible={ false }>
 						{ __(
 							'An earlier setup left a workflow or credentials in n8n. Setting up removes them first.',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</Notice>
 				)
 			) }
 			<form className="pqm-setup-connect" onSubmit={ submit }>
 				<TextControl
-					label={ __( 'Anthropic API key', 'post-quality-manager' ) }
+					label={ __( 'Anthropic API key', 'postquality' ) }
 					aria-describedby="pqm-setup-key-help"
 					type="password"
 					autoComplete="new-password"
@@ -362,14 +353,14 @@ function Provision( { state, onProvisioned, onConnected } ) {
 					isBusy={ busy }
 					disabled={ busy || ! key.trim() }
 				>
-					{ __( 'Set up the workflow', 'post-quality-manager' ) }
+					{ __( 'Set up the workflow', 'postquality' ) }
 				</Button>
 				{ /* Bug 115: the help line follows the button, so the button meets the input's bottom. */ }
 				<p id="pqm-setup-key-help" className="pqm-setup-help">
 					{ createInterpolateElement(
 						__(
 							'Create one on the <a>API keys page of the Anthropic Console</a>.',
-							'post-quality-manager'
+							'postquality'
 						),
 						{
 							a: (
@@ -390,7 +381,7 @@ function Provision( { state, onProvisioned, onConnected } ) {
 							/* translators: %s: the current user's display name */
 							__(
 								'n8n saves rewrites as %s through an Application Password created for it on that profile; the plugin revokes it when the setup is removed.',
-								'post-quality-manager'
+								'postquality'
 							),
 							state.application_password_user
 						) }
@@ -442,18 +433,15 @@ function Manual( {
 			/* translators: 1: date of the check, 2: why it did not pass, e.g. "The public API is turned off on this instance." */
 			__(
 				'On %1$s, the n8n connection check did not pass: %2$s',
-				'post-quality-manager'
+				'postquality'
 			),
 			reason.at,
 			reason.message
 		);
 	} else if ( reason && reason.kind === 'choice' ) {
-		why = __( 'You chose to set up n8n by hand.', 'post-quality-manager' );
+		why = __( 'You chose to set up n8n by hand.', 'postquality' );
 	} else if ( ! reason && state.connected && ! state.provisioned ) {
-		why = __(
-			"This site's workflow was set up by hand.",
-			'post-quality-manager'
-		);
+		why = __( "This site's workflow was set up by hand.", 'postquality' );
 	}
 
 	return (
@@ -471,10 +459,7 @@ function Manual( {
 						onClick={ onGuided }
 						disabled={ saving }
 					>
-						{ __(
-							'Use the guided setup instead',
-							'post-quality-manager'
-						) }
+						{ __( 'Use the guided setup instead', 'postquality' ) }
 					</Button>
 				</p>
 			) }
@@ -482,7 +467,7 @@ function Manual( {
 				{ createInterpolateElement(
 					__(
 						'The steps are under <a>Set up by hand</a> on this page: import the workflow, create its credentials, pick them in the nodes, then publish it. Once it is published, paste its production URL here.',
-						'post-quality-manager'
+						'postquality'
 					),
 					{
 						a: (
@@ -499,10 +484,7 @@ function Manual( {
 			{ ! state.connected && ! chosen && (
 				<details className="pqm-setup-by-key">
 					<summary>
-						{ __(
-							'Connect by key instead',
-							'post-quality-manager'
-						) }
+						{ __( 'Connect by key instead', 'postquality' ) }
 					</summary>
 					<N8nConnection onChange={ onN8nChange } />
 				</details>
@@ -523,22 +505,22 @@ const MANUAL_PATH = [ 'manual' ];
 export const STEPS = [
 	{
 		key: 'n8n',
-		title: __( 'Connect your n8n', 'post-quality-manager' ),
+		title: __( 'Connect your n8n', 'postquality' ),
 		Body: ConnectN8n,
 	},
 	{
 		key: 'provision',
-		title: __( 'Set up the workflow', 'post-quality-manager' ),
+		title: __( 'Set up the workflow', 'postquality' ),
 		Body: Provision,
 	},
 	{
 		key: 'manual',
-		title: __( 'Set up by hand', 'post-quality-manager' ),
+		title: __( 'Set up by hand', 'postquality' ),
 		Body: Manual,
 	},
 	{
 		key: 'review',
-		title: __( 'Run your first review', 'post-quality-manager' ),
+		title: __( 'Run your first review', 'postquality' ),
 		Body: null, // FirstReview, rendered by the dialog (it owns completion).
 	},
 	...CONFIG_STEPS,
@@ -574,11 +556,11 @@ export function NextSteps() {
 			<p>
 				{ __(
 					'Setup complete. Reviews now run from Post Reviews and the Dashboard.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			<Button variant="primary" href="admin.php?page=postquality-posts">
-				{ __( 'Open Post Reviews', 'post-quality-manager' ) }
+				{ __( 'Open Post Reviews', 'postquality' ) }
 			</Button>
 		</>
 	);

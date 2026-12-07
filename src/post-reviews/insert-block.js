@@ -72,7 +72,7 @@ export default function InsertBlock( {
 						( err && err.message ) ||
 							__(
 								'Could not reach the site REST API. Reload the page and try again.',
-								'post-quality-manager'
+								'postquality'
 							),
 						'warning'
 					)
@@ -91,7 +91,7 @@ export default function InsertBlock( {
 						'%d source goes into the post at the end, using the pattern chosen in Settings, and replaces any Sources inserted earlier.',
 						'%d sources go into the post at the end, using the pattern chosen in Settings, and replace any Sources inserted earlier.',
 						count,
-						'post-quality-manager'
+						'postquality'
 					),
 					count
 				)
@@ -101,7 +101,7 @@ export default function InsertBlock( {
 						'%d takeaway goes into the post at the top, using the pattern chosen in Settings, and replaces any Takeaways inserted earlier.',
 						'%d takeaways go into the post at the top, using the pattern chosen in Settings, and replace any Takeaways inserted earlier.',
 						count,
-						'post-quality-manager'
+						'postquality'
 					),
 					count
 				);
@@ -113,14 +113,14 @@ export default function InsertBlock( {
 				disabled={ disabled || saving }
 				onClick={ () => setConfirming( true ) }
 			>
-				{ __( 'Insert into Post', 'post-quality-manager' ) }
+				{ __( 'Insert into Post', 'postquality' ) }
 			</Button>
 
 			{ confirming && (
 				<Modal
 					title={ sprintf(
 						/* translators: %s: agent command label, e.g. "Takeaways" */
-						__( 'Insert %s into the post', 'post-quality-manager' ),
+						__( 'Insert %s into the post', 'postquality' ),
 						commandLabel( command )
 					) }
 					onRequestClose={ () => ! saving && setConfirming( false ) }
@@ -129,7 +129,7 @@ export default function InsertBlock( {
 					<p>
 						{ __(
 							'The post is saved right away and keeps its status. The previous version stays in Revisions. If this post is open in the editor, reload it before you save there.',
-							'post-quality-manager'
+							'postquality'
 						) }
 					</p>
 					<div className="pqm-confirm-actions">
@@ -138,7 +138,7 @@ export default function InsertBlock( {
 							disabled={ saving }
 							onClick={ () => setConfirming( false ) }
 						>
-							{ __( 'Cancel', 'post-quality-manager' ) }
+							{ __( 'Cancel', 'postquality' ) }
 						</Button>
 						<Button
 							variant="primary"
@@ -146,7 +146,7 @@ export default function InsertBlock( {
 							disabled={ saving }
 							onClick={ insert }
 						>
-							{ __( 'Insert into Post', 'post-quality-manager' ) }
+							{ __( 'Insert into Post', 'postquality' ) }
 						</Button>
 					</div>
 				</Modal>

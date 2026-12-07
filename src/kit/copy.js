@@ -61,12 +61,12 @@ export function runLabel( command, hasRun = false ) {
 	return hasRun
 		? sprintf(
 				/* translators: %s: agent command label, e.g. "Review" */
-				__( 'Re-run %s', 'post-quality-manager' ),
+				__( 'Re-run %s', 'postquality' ),
 				label
 			)
 		: sprintf(
 				/* translators: %s: agent command label, e.g. "Review" */
-				__( 'Run %s', 'post-quality-manager' ),
+				__( 'Run %s', 'postquality' ),
 				label
 			);
 }
@@ -79,15 +79,15 @@ export const STATUS_NONE = 'none';
 
 /** Status labels, sentence case per the mockup; keys match the stored review status values. */
 const STATUS_LABELS = {
-	ship: __( 'Ready to ship', 'post-quality-manager' ),
-	needs_revision: __( 'Needs revision', 'post-quality-manager' ),
-	major_revision: __( 'Major revision', 'post-quality-manager' ),
-	processing: __( 'Processing…', 'post-quality-manager' ),
+	ship: __( 'Ready to ship', 'postquality' ),
+	needs_revision: __( 'Needs revision', 'postquality' ),
+	major_revision: __( 'Major revision', 'postquality' ),
+	processing: __( 'Processing…', 'postquality' ),
 	// Stored by save_review on an n8n error; neutral wording per brand.md.
-	error: __( 'Could not complete', 'post-quality-manager' ),
+	error: __( 'Could not complete', 'postquality' ),
 	// Stored by the template's rewrite confirmation; shown in History only.
-	rewritten: __( 'Rewrite applied', 'post-quality-manager' ),
-	[ STATUS_NONE ]: __( 'Not analyzed', 'post-quality-manager' ),
+	rewritten: __( 'Rewrite applied', 'postquality' ),
+	[ STATUS_NONE ]: __( 'Not analyzed', 'postquality' ),
 };
 
 /**
@@ -112,17 +112,14 @@ export function statusLabel( status ) {
  */
 export const LOCKED_TITLE = __(
 	'Available with Pro — Review and Takeaways stay free.',
-	'post-quality-manager'
+	'postquality'
 );
 
 /**
  * Visually-hidden suffix appended to a locked button's accessible name,
  * so screen readers hear why the button is disabled.
  */
-export const LOCKED_SUFFIX = __(
-	'(available with Pro)',
-	'post-quality-manager'
-);
+export const LOCKED_SUFFIX = __( '(available with Pro)', 'postquality' );
 
 /** Link to the post's editor — the detail panel and the Fix-next queue. */
-export const OPEN_IN_EDITOR = __( 'Open in Editor', 'post-quality-manager' );
+export const OPEN_IN_EDITOR = __( 'Open in Editor', 'postquality' );

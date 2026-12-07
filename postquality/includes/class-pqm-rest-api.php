@@ -344,12 +344,12 @@ class PostQuality_REST_API {
             'role' === $refusal
                 ? sprintf(
                     /* translators: %s: agent command label, e.g. "Rewrite" */
-                    __( '%s is not available for your role. Ask an administrator to extend it.', 'post-quality-manager' ),
+                    __( '%s is not available for your role. Ask an administrator to extend it.', 'postquality' ),
                     $label
                 )
                 : sprintf(
                     /* translators: %s: agent command label, e.g. "Rewrite" */
-                    __( '%s is a Pro agent. Upgrade to unlock it — Review and Takeaways stay free.', 'post-quality-manager' ),
+                    __( '%s is a Pro agent. Upgrade to unlock it — Review and Takeaways stay free.', 'postquality' ),
                     $label
                 ),
             [ 'status' => 403 ]
@@ -452,7 +452,7 @@ class PostQuality_REST_API {
                 'pqm_not_found',
                 sprintf(
                     /* translators: 1: post type, e.g. "post", 2: post slug */
-                    __( 'No published or pending %1$s found with the slug "%2$s". Check the slug and post type.', 'post-quality-manager' ),
+                    __( 'No published or pending %1$s found with the slug "%2$s". Check the slug and post type.', 'postquality' ),
                     $post_type,
                     $slug
                 ),
@@ -467,7 +467,7 @@ class PostQuality_REST_API {
         if ( ! self::can_read_content( $id ) ) {
             return new WP_Error(
                 'pqm_forbidden',
-                __( 'You do not have permission to read this post.', 'post-quality-manager' ),
+                __( 'You do not have permission to read this post.', 'postquality' ),
                 [ 'status' => rest_authorization_required_code() ]
             );
         }
@@ -707,8 +707,8 @@ class PostQuality_REST_API {
             return new WP_Error(
                 'pqm_not_configured',
                 $can_manage
-                    ? __( 'n8n is not connected yet. Set up the workflow on the Post Quality → n8n Workflow page, then try again.', 'post-quality-manager' )
-                    : __( 'n8n is not connected yet. Ask an administrator to connect the n8n workflow, then try again.', 'post-quality-manager' ),
+                    ? __( 'n8n is not connected yet. Set up the workflow on the Post Quality → n8n Workflow page, then try again.', 'postquality' )
+                    : __( 'n8n is not connected yet. Ask an administrator to connect the n8n workflow, then try again.', 'postquality' ),
                 [ 'status' => 400 ]
             );
         }
@@ -733,7 +733,7 @@ class PostQuality_REST_API {
                 'pqm_quota_exceeded',
                 sprintf(
                     /* translators: 1: AI actions used this month, 2: monthly quota limit, 3: reset date, e.g. "November 1, 2026" */
-                    __( 'Monthly limit reached (%1$d of %2$d AI actions used). Your quota resets on %3$s — or ask an administrator to raise it.', 'post-quality-manager' ),
+                    __( 'Monthly limit reached (%1$d of %2$d AI actions used). Your quota resets on %3$s — or ask an administrator to raise it.', 'postquality' ),
                     $quota['used'],
                     $quota['limit'],
                     $quota['resets']
@@ -747,7 +747,7 @@ class PostQuality_REST_API {
         if ( ! $post || 'post' !== $post->post_type || ! in_array( $post->post_status, [ 'publish', 'pending' ], true ) ) {
             return new WP_Error(
                 'pqm_invalid_post',
-                __( 'Post not found. Only published or pending posts can be run.', 'post-quality-manager' ),
+                __( 'Post not found. Only published or pending posts can be run.', 'postquality' ),
                 [ 'status' => 404 ]
             );
         }
@@ -770,10 +770,10 @@ class PostQuality_REST_API {
             // The notes sit above statements, where Freemius's re-print of the Free build keeps them (bug 125).
             if ( $can_manage ) {
                 /* translators: %s: the HTTP error message, e.g. "cURL error 7" */
-                $format = __( 'Could not connect to n8n (%s). Check your Webhook URL in Settings.', 'post-quality-manager' );
+                $format = __( 'Could not connect to n8n (%s). Check your Webhook URL in Settings.', 'postquality' );
             } else {
                 /* translators: %s: the HTTP error message, e.g. "cURL error 7" */
-                $format = __( 'Could not connect to n8n (%s). Ask an administrator to check the n8n connection, then try again.', 'post-quality-manager' );
+                $format = __( 'Could not connect to n8n (%s). Ask an administrator to check the n8n connection, then try again.', 'postquality' );
             }
 
             return new WP_Error( 'pqm_n8n_error', sprintf( $format, $response->get_error_message() ), [ 'status' => 502 ] );
@@ -805,21 +805,21 @@ class PostQuality_REST_API {
                     $command,
                     0,
                     'processing',
-                    [ 'summary' => __( 'Running asynchronously in n8n...', 'post-quality-manager' ) ]
+                    [ 'summary' => __( 'Running asynchronously in n8n...', 'postquality' ) ]
                 );
             }
         }
 
         if ( $accepted ) {
             /* translators: 1: agent command label, e.g. "Review", 2: post title */
-            $message = sprintf( __( '%1$s started for "%2$s".', 'post-quality-manager' ), PostQuality_Features::label( $command ), $post->post_title );
+            $message = sprintf( __( '%1$s started for "%2$s".', 'postquality' ), PostQuality_Features::label( $command ), $post->post_title );
         } else {
             if ( $can_manage ) {
                 /* translators: 1: agent command label, e.g. "Review"; 2: HTTP status code n8n answered with */
-                $format = __( '%1$s could not start — n8n answered HTTP %2$d. Check that the workflow is active in n8n, then try again.', 'post-quality-manager' );
+                $format = __( '%1$s could not start — n8n answered HTTP %2$d. Check that the workflow is active in n8n, then try again.', 'postquality' );
             } else {
                 /* translators: 1: agent command label, e.g. "Review"; 2: HTTP status code n8n answered with */
-                $format = __( '%1$s could not start — n8n answered HTTP %2$d. Ask an administrator to check the workflow in n8n, then try again.', 'post-quality-manager' );
+                $format = __( '%1$s could not start — n8n answered HTTP %2$d. Ask an administrator to check the workflow in n8n, then try again.', 'postquality' );
             }
             $message = sprintf( $format, PostQuality_Features::label( $command ), $status_code );
         }
@@ -841,7 +841,7 @@ class PostQuality_REST_API {
         if ( $json === null ) {
             return new WP_Error(
                 'pqm_template_missing',
-                __( 'Workflow template not found. Please reinstall the plugin.', 'post-quality-manager' ),
+                __( 'Workflow template not found. Please reinstall the plugin.', 'postquality' ),
                 [ 'status' => 500 ]
             );
         }
@@ -1093,7 +1093,7 @@ class PostQuality_REST_API {
             'success' => true,
             'message' => sprintf(
                 /* translators: %s: agent command label, e.g. "Takeaways" */
-                __( '%s inserted into the post. The previous version is in Revisions.', 'post-quality-manager' ),
+                __( '%s inserted into the post. The previous version is in Revisions.', 'postquality' ),
                 PostQuality_Features::label( $command )
             ),
         ], 200 );
@@ -1323,7 +1323,7 @@ class PostQuality_REST_API {
             ],
             array_keys( $presets )
         );
-        $voices['custom'] = [ 'label' => __( 'Custom', 'post-quality-manager' ) ];
+        $voices['custom'] = [ 'label' => __( 'Custom', 'postquality' ) ];
 
         $state = [
             'steps'         => $steps,
@@ -1412,7 +1412,7 @@ class PostQuality_REST_API {
             if ( ! is_bool( $request->get_param( 'manual' ) ) ) {
                 return new WP_Error(
                     'pqm_setup_bad_manual',
-                    __( 'This choice is not known. Reload the page and try again.', 'post-quality-manager' ),
+                    __( 'This choice is not known. Reload the page and try again.', 'postquality' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -1426,7 +1426,7 @@ class PostQuality_REST_API {
             if ( ! in_array( $step, self::SETUP_TICKABLE, true ) ) {
                 return new WP_Error(
                     'pqm_setup_unknown_step',
-                    __( 'This setup step is not known. Reload the page and try again.', 'post-quality-manager' ),
+                    __( 'This setup step is not known. Reload the page and try again.', 'postquality' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -1467,7 +1467,7 @@ class PostQuality_REST_API {
 
         if ( ! $ping['ok'] ) {
             /* translators: %s: why the test failed and what to check, e.g. "n8n responded with 404. Check the URL…" */
-            $message = sprintf( __( 'URL saved, but the test did not pass. %s', 'post-quality-manager' ), $ping['message'] );
+            $message = sprintf( __( 'URL saved, but the test did not pass. %s', 'postquality' ), $ping['message'] );
 
             return self::finish( [ 'saved' => true, 'ping_ok' => false, 'message' => $message ], $ping );
         }
@@ -1490,21 +1490,21 @@ class PostQuality_REST_API {
         $bad   = static fn( string $message ): WP_Error => new WP_Error( 'pqm_setup_bad_setting', $message, [ 'status' => 400 ] );
 
         if ( ! is_array( $input ) || [] === $input ) {
-            return $bad( __( 'Nothing to save. Reload the page and try again.', 'post-quality-manager' ) );
+            return $bad( __( 'Nothing to save. Reload the page and try again.', 'postquality' ) );
         }
         $keys = self::SETUP_SETTING_KEYS;
         if ( postquality_fs()->is__premium_only() ) {
             $keys[] = 'cron_enabled';
         }
         if ( array_diff( array_keys( $input ), $keys ) ) {
-            return $bad( __( 'The setup guide cannot change this setting. Reload the page and try again.', 'post-quality-manager' ) );
+            return $bad( __( 'The setup guide cannot change this setting. Reload the page and try again.', 'postquality' ) );
         }
         if ( postquality_fs()->is__premium_only() ) {
             if ( array_key_exists( 'cron_enabled', $input )
                 && ! ( current_user_can( 'postquality_manage_agents' ) && PostQuality_Features::is_pro() ) ) {
                 return new WP_Error(
                     'pqm_setup_cron_forbidden',
-                    __( 'Scheduled reviews need Pro and the right to manage agents. Ask an administrator.', 'post-quality-manager' ),
+                    __( 'Scheduled reviews need Pro and the right to manage agents. Ask an administrator.', 'postquality' ),
                     [ 'status' => 403 ]
                 );
             }
@@ -1524,13 +1524,13 @@ class PostQuality_REST_API {
                     break;
                 default: // website_context, brand_voice: free text.
                     if ( ! is_string( $value ) ) {
-                        return $bad( __( 'This text could not be saved. Reload the page and try again.', 'post-quality-manager' ) );
+                        return $bad( __( 'This text could not be saved. Reload the page and try again.', 'postquality' ) );
                     }
                     $clean[ $key ] = sanitize_textarea_field( $value );
                     continue 2;
             }
             if ( ! in_array( $value, $valid, true ) ) {
-                return $bad( __( 'This choice is not known. Reload the page and try again.', 'post-quality-manager' ) );
+                return $bad( __( 'This choice is not known. Reload the page and try again.', 'postquality' ) );
             }
             $clean[ $key ] = $value;
         }
@@ -1583,7 +1583,7 @@ class PostQuality_REST_API {
             if ( '' === $stored['api_key'] || $origin !== $stored['base_url'] ) {
                 return new WP_Error(
                     'pqm_n8n_key_required',
-                    __( 'Enter an n8n API key for this address. Create one in n8n under Settings → n8n API.', 'post-quality-manager' ),
+                    __( 'Enter an n8n API key for this address. Create one in n8n under Settings → n8n API.', 'postquality' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -1628,11 +1628,11 @@ class PostQuality_REST_API {
         $tone = 'success';
         if ( $result['left'] ) {
             $tone    = 'warning';
-            $message = __( 'The setup was removed here. Some of it is still in n8n: the next setup removes it first.', 'post-quality-manager' );
+            $message = __( 'The setup was removed here. Some of it is still in n8n: the next setup removes it first.', 'postquality' );
         } elseif ( $result['removed'] ) {
-            $message = __( 'The setup was removed here and in n8n. Set n8n up again when you are ready.', 'post-quality-manager' );
+            $message = __( 'The setup was removed here and in n8n. Set n8n up again when you are ready.', 'postquality' );
         } else {
-            $message = __( 'The setup was removed here. Your workflow and credentials stay in n8n.', 'post-quality-manager' );
+            $message = __( 'The setup was removed here. Your workflow and credentials stay in n8n.', 'postquality' );
         }
         $message              = self::dropped_leftovers_prefix( (string) ( $result['dropped_leftovers'] ?? '' ) ) . $message;
         $reply                = PostQuality_N8n::public_state() + [ 'message' => $message ];
@@ -1654,7 +1654,7 @@ class PostQuality_REST_API {
 
         return sprintf(
             /* translators: %s: the n8n instance's host, e.g. "old.example.com" */
-            __( 'An earlier setup left a workflow or credentials on %s. The plugin does not touch another instance: remove them there by hand.', 'post-quality-manager' ),
+            __( 'An earlier setup left a workflow or credentials on %s. The plugin does not touch another instance: remove them there by hand.', 'postquality' ),
             $host
         ) . ' ';
     }
@@ -1710,7 +1710,7 @@ class PostQuality_REST_API {
         if ( postquality_fs()->is__premium_only() ) {
             $reply['rewrite_ready'] = isset( $setup['credentials']['wordpress'] );
             if ( ! $reply['rewrite_ready'] ) {
-                $reply['message'] .= ' ' . __( 'Application Passwords are turned off on this site, so no WordPress credential was created. Usually the site does not run on HTTPS; sometimes a security plugin turns them off. Rewrite stays off until Application Passwords are available and a WordPress credential is added in n8n on the Update WP Post (Rewrite) node.', 'post-quality-manager' );
+                $reply['message'] .= ' ' . __( 'Application Passwords are turned off on this site, so no WordPress credential was created. Usually the site does not run on HTTPS; sometimes a security plugin turns them off. Rewrite stays off until Application Passwords are available and a WordPress credential is added in n8n on the Update WP Post (Rewrite) node.', 'postquality' );
             }
         }
         $reply['message'] = self::dropped_leftovers_prefix( $dropped ) . $reply['message'];
@@ -1787,16 +1787,16 @@ class PostQuality_REST_API {
      */
     private static function ping_failed_sentence( array $ping ): string {
         if ( 404 === ( $ping['code'] ?? 0 ) ) {
-            return __( 'Your workflow is set up and active in n8n, but its webhook did not answer yet (n8n responded with 404). Give n8n a moment, then press Test again on the n8n Workflow page. If it keeps answering 404, your n8n may serve webhooks on another address than its editor: copy the production URL from the Webhook Trigger in n8n and paste it as the n8n Webhook URL.', 'post-quality-manager' );
+            return __( 'Your workflow is set up and active in n8n, but its webhook did not answer yet (n8n responded with 404). Give n8n a moment, then press Test again on the n8n Workflow page. If it keeps answering 404, your n8n may serve webhooks on another address than its editor: copy the production URL from the Webhook Trigger in n8n and paste it as the n8n Webhook URL.', 'postquality' );
         }
         if ( isset( $ping['callback'] ) ) {
             /* translators: %s: why the callback failed and what to fix, e.g. "n8n reached this site, but the callback was refused…" */
-            return sprintf( __( 'Your workflow is set up and active in n8n, but the test did not pass. %s', 'post-quality-manager' ), $ping['message'] );
+            return sprintf( __( 'Your workflow is set up and active in n8n, but the test did not pass. %s', 'postquality' ), $ping['message'] );
         }
 
         return sprintf(
             /* translators: %s: why the ping failed and what to check, e.g. "n8n refused the webhook credential (HTTP 401)…" */
-            __( 'Your workflow is set up and active in n8n, but the test did not pass. %s If your n8n serves webhooks on another address than its editor, copy the production URL from the Webhook Trigger in n8n and paste it as the n8n Webhook URL.', 'post-quality-manager' ),
+            __( 'Your workflow is set up and active in n8n, but the test did not pass. %s If your n8n serves webhooks on another address than its editor, copy the production URL from the Webhook Trigger in n8n and paste it as the n8n Webhook URL.', 'postquality' ),
             $ping['message']
         );
     }
@@ -1893,13 +1893,13 @@ class PostQuality_REST_API {
         $ping = PostQuality_Admin::ping_webhook( (string) postquality_get_settings()['n8n_webhook_url'], false );
         if ( $ping['ok'] ) {
             /* translators: %s: the test ping's message, e.g. "Ping OK — this site reaches n8n…" */
-            $message = sprintf( __( 'Token rotated. %s', 'post-quality-manager' ), $ping['message'] );
+            $message = sprintf( __( 'Token rotated. %s', 'postquality' ), $ping['message'] );
         } elseif ( ! empty( $ping['refused'] ) ) {
             // n8n holds the new token in the map's credential: a refusal means the trigger carries another one.
-            $message = __( 'The token was rotated in n8n and saved here. n8n still refused the test ping: your Webhook Trigger uses another credential than the one the plugin manages. In n8n, pick that credential on the Webhook Trigger, publish the workflow, then send a test ping.', 'post-quality-manager' );
+            $message = __( 'The token was rotated in n8n and saved here. n8n still refused the test ping: your Webhook Trigger uses another credential than the one the plugin manages. In n8n, pick that credential on the Webhook Trigger, publish the workflow, then send a test ping.', 'postquality' );
         } else {
             /* translators: %s: why the ping failed and what to check, e.g. "n8n responded with 404. Check the URL…" */
-            $message = sprintf( __( 'The token was rotated in n8n and saved here. %s', 'post-quality-manager' ), $ping['message'] );
+            $message = sprintf( __( 'The token was rotated in n8n and saved here. %s', 'postquality' ), $ping['message'] );
         }
 
         return self::finish( [ 'rotated' => true, 'ping_ok' => $ping['ok'], 'outdated' => $ping['outdated'], 'message' => $message ], $ping );
@@ -1942,16 +1942,16 @@ class PostQuality_REST_API {
         $ping      = self::ping_after_activation( (string) postquality_get_settings()['n8n_webhook_url'] );
         $switching = self::answered_older( $ping );
         if ( $switching ) {
-            $message = __( 'Workflow updated. n8n is still switching to the new version: press Test the connection in a few seconds.', 'post-quality-manager' );
+            $message = __( 'Workflow updated. n8n is still switching to the new version: press Test the connection in a few seconds.', 'postquality' );
             // Not the update's result, and neither is a 404 an earlier try recorded: the workflow answers.
             delete_option( 'postquality_workflow_version_seen' );
         } else {
             if ( $ping['ok'] ) {
                 /* translators: %s: the test ping's message, e.g. "Ping OK — this site reaches n8n…" */
-                $format = __( 'Workflow updated. %s', 'post-quality-manager' );
+                $format = __( 'Workflow updated. %s', 'postquality' );
             } else {
                 /* translators: %s: why the ping failed and what to check, e.g. "n8n responded with 404. Check the URL…" */
-                $format = __( 'The workflow was updated in n8n. %s', 'post-quality-manager' );
+                $format = __( 'The workflow was updated in n8n. %s', 'postquality' );
             }
             $message = sprintf( $format, $ping['message'] );
         }
@@ -1960,7 +1960,7 @@ class PostQuality_REST_API {
         if ( postquality_fs()->is__premium_only() ) {
             $reply['rewrite_ready'] = isset( $setup['credentials']['wordpress'] );
             if ( ! $reply['rewrite_ready'] ) {
-                $reply['message'] .= ' ' . __( 'Rewrite stays off until a WordPress credential is set in n8n on the Update WP Post (Rewrite) node.', 'post-quality-manager' );
+                $reply['message'] .= ' ' . __( 'Rewrite stays off until a WordPress credential is set in n8n on the Update WP Post (Rewrite) node.', 'postquality' );
             }
         }
         return self::finish( $reply, $switching ? null : $ping );

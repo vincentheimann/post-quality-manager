@@ -128,7 +128,7 @@ export default function MetaBox( {
 			<Notice status="error" isDismissible={ false }>
 				{ __(
 					"Could not load this post's reviews. Reload the page and try again.",
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -137,7 +137,7 @@ export default function MetaBox( {
 	if ( ! loaded ) {
 		return (
 			<p className="pqm-detail-note">
-				<Spinner /> { __( 'Loading reviews…', 'post-quality-manager' ) }
+				<Spinner /> { __( 'Loading reviews…', 'postquality' ) }
 			</p>
 		);
 	}
@@ -178,7 +178,7 @@ export default function MetaBox( {
 			<p className="pqm-muted pqm-detail-note">
 				{ __(
 					'Reviews run on published and pending posts.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 		);
@@ -200,7 +200,7 @@ export default function MetaBox( {
 						isBusy={ phase === 'saving' || phase === 'starting' }
 					>
 						{ isBlockEditor && dirty
-							? __( 'Save and review', 'post-quality-manager' )
+							? __( 'Save and review', 'postquality' )
 							: runLabel( 'review', !! row ) }
 					</Button>
 				</div>
@@ -229,7 +229,7 @@ export default function MetaBox( {
 			) }
 			{ state === 'none' && reviewable && phase === 'idle' && (
 				<p className="pqm-muted pqm-detail-note">
-					{ __( 'Not reviewed yet.', 'post-quality-manager' ) }
+					{ __( 'Not reviewed yet.', 'postquality' ) }
 				</p>
 			) }
 			{ startError && (
@@ -245,7 +245,7 @@ export default function MetaBox( {
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'Save your changes first, then run the review.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Notice>
 			) }
@@ -253,7 +253,7 @@ export default function MetaBox( {
 			{ reviewable && (
 				<p className="pqm-meta-box-link">
 					<a href={ reviewsUrl }>
-						{ __( 'Open full review', 'post-quality-manager' ) }
+						{ __( 'Open full review', 'postquality' ) }
 					</a>
 				</p>
 			) }

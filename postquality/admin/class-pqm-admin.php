@@ -70,8 +70,8 @@ class PostQuality_Admin
     {
         // Story 5.6: the React shell renders the Dashboard.
         self::$dashboard_hook = add_menu_page(
-            __('Post Quality', 'post-quality-manager'),
-            __('Post Quality', 'post-quality-manager'),
+            __('Post Quality', 'postquality'),
+            __('Post Quality', 'postquality'),
             'postquality_view_reviews',
             'postquality-dashboard',
         [__CLASS__, 'render_dashboard_app'],
@@ -81,8 +81,8 @@ class PostQuality_Admin
 
         add_submenu_page(
             'postquality-dashboard',
-            __('Dashboard', 'post-quality-manager'),
-            __('Dashboard', 'post-quality-manager'),
+            __('Dashboard', 'postquality'),
+            __('Dashboard', 'postquality'),
             'postquality_view_reviews',
             'postquality-dashboard',
         [__CLASS__, 'render_dashboard_app']
@@ -91,8 +91,8 @@ class PostQuality_Admin
         // Story 5.1: the React shell renders this page.
         self::$posts_hook = add_submenu_page(
             'postquality-dashboard',
-            __('Post Reviews', 'post-quality-manager'),
-            __('Post Reviews', 'post-quality-manager'),
+            __('Post Reviews', 'postquality'),
+            __('Post Reviews', 'postquality'),
             'postquality_view_reviews',
             'postquality-posts',
         [__CLASS__, 'render_posts_app']
@@ -100,8 +100,8 @@ class PostQuality_Admin
 
         self::$workflow_hook = add_submenu_page(
             'postquality-dashboard',
-            __('n8n Workflow', 'post-quality-manager'),
-            __('n8n Workflow', 'post-quality-manager'),
+            __('n8n Workflow', 'postquality'),
+            __('n8n Workflow', 'postquality'),
             'postquality_manage_settings',
             'postquality-workflow',
         [__CLASS__, 'render_workflow']
@@ -114,8 +114,8 @@ class PostQuality_Admin
         // other with no code change.
         add_submenu_page(
             'postquality-dashboard',
-            __('Settings', 'post-quality-manager'),
-            __('Settings', 'post-quality-manager'),
+            __('Settings', 'postquality'),
+            __('Settings', 'postquality'),
             self::settings_page_capability(),
             'postquality-settings',
         [__CLASS__, 'render_settings']
@@ -156,18 +156,18 @@ class PostQuality_Admin
             }
             printf(
                 '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
-                esc_html__('Welcome to Post Quality Manager! Your webhook URL is saved: run your first review next.', 'post-quality-manager'),
+                esc_html__('Welcome to Post Quality Manager! Your webhook URL is saved: run your first review next.', 'postquality'),
                 esc_url(admin_url('admin.php?page=postquality-dashboard')),
-                esc_html__('Open the Dashboard', 'post-quality-manager')
+                esc_html__('Open the Dashboard', 'postquality')
             );
             return;
         }
         if ($state === 'needs-attention') {
             printf(
                 '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-                esc_html__('Welcome to Post Quality Manager! Your n8n workflow needs attention before your first review.', 'post-quality-manager'),
+                esc_html__('Welcome to Post Quality Manager! Your n8n workflow needs attention before your first review.', 'postquality'),
                 esc_url(admin_url('admin.php?page=postquality-workflow')),
-                esc_html__('See what to fix', 'post-quality-manager')
+                esc_html__('See what to fix', 'postquality')
             );
             return;
         }
@@ -175,9 +175,9 @@ class PostQuality_Admin
         $setup_url = admin_url('admin.php?page=postquality-workflow&' . self::SETUP_QUERY_ARG . '=1');
         printf(
             '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-            esc_html__('Welcome to Post Quality Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it.', 'post-quality-manager'),
+            esc_html__('Welcome to Post Quality Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it.', 'postquality'),
             esc_url($setup_url),
-            esc_html__('Set up the workflow', 'post-quality-manager')
+            esc_html__('Set up the workflow', 'postquality')
         );
     }
 
@@ -248,11 +248,11 @@ class PostQuality_Admin
                 postquality_model_registry()
             ),
             'i18n' => [
-                'testing' => __('Testing the connection…', 'post-quality-manager'),
-                'networkError' => __('The request did not go through. Check your connection and try again.', 'post-quality-manager'),
-                'stateLoading' => __('The page is still loading its state. Try again in a moment.', 'post-quality-manager'), // story 76
-                'copiedValue' => __('Copied.', 'post-quality-manager'),
-                'copyFailed' => __('Could not copy automatically. The value is selected — press Ctrl+C.', 'post-quality-manager'),
+                'testing' => __('Testing the connection…', 'postquality'),
+                'networkError' => __('The request did not go through. Check your connection and try again.', 'postquality'),
+                'stateLoading' => __('The page is still loading its state. Try again in a moment.', 'postquality'), // story 76
+                'copiedValue' => __('Copied.', 'postquality'),
+                'copyFailed' => __('Could not copy automatically. The value is selected — press Ctrl+C.', 'postquality'),
             ],
         ]);
     }
@@ -283,7 +283,7 @@ class PostQuality_Admin
             true
         );
         // No path: the JSON comes from the language packs in WP_LANG_DIR/plugins (story 95).
-        wp_set_script_translations('postquality-app', 'post-quality-manager');
+        wp_set_script_translations('postquality-app', 'postquality');
 
         self::add_command_labels('postquality-app');
         self::enqueue_app_style($version);
@@ -342,31 +342,31 @@ class PostQuality_Admin
     {
         return [
             'marketing' => [
-                'label' => __('Marketing Blog', 'post-quality-manager'),
-                'website_context' => __('A marketing blog for business professionals. Readers want proven tactics, data-backed claims, and clear next steps they can apply to their own campaigns. Case studies and concrete numbers beat theory.', 'post-quality-manager'),
+                'label' => __('Marketing Blog', 'postquality'),
+                'website_context' => __('A marketing blog for business professionals. Readers want proven tactics, data-backed claims, and clear next steps they can apply to their own campaigns. Case studies and concrete numbers beat theory.', 'postquality'),
             ],
             'technical' => [
-                'label' => __('Technical / IT Blog', 'post-quality-manager'),
-                'website_context' => __('A technical blog for software developers and IT professionals. Readers expect accurate, in-depth content: working code examples, references to official documentation, and honest trade-off discussions. Domain jargon is fine; marketing fluff is not.', 'post-quality-manager'),
+                'label' => __('Technical / IT Blog', 'postquality'),
+                'website_context' => __('A technical blog for software developers and IT professionals. Readers expect accurate, in-depth content: working code examples, references to official documentation, and honest trade-off discussions. Domain jargon is fine; marketing fluff is not.', 'postquality'),
             ],
             'lifestyle' => [
-                'label' => __('Lifestyle Blog', 'post-quality-manager'),
-                'website_context' => __('A lifestyle blog for a general audience. Readers look for relatable stories, practical tips they can apply right away, and an authentic personal perspective.', 'post-quality-manager'),
+                'label' => __('Lifestyle Blog', 'postquality'),
+                'website_context' => __('A lifestyle blog for a general audience. Readers look for relatable stories, practical tips they can apply right away, and an authentic personal perspective.', 'postquality'),
             ],
             'food' => [
-                'label' => __('Food & Recipes Blog', 'post-quality-manager'),
-                'website_context' => __('A food blog for home cooks. Readers want reliable recipes with clear steps and exact quantities, practical substitutions, and honest tips from real kitchen experience.', 'post-quality-manager'),
+                'label' => __('Food & Recipes Blog', 'postquality'),
+                'website_context' => __('A food blog for home cooks. Readers want reliable recipes with clear steps and exact quantities, practical substitutions, and honest tips from real kitchen experience.', 'postquality'),
             ],
             'travel' => [
-                'label' => __('Travel Blog', 'post-quality-manager'),
-                'website_context' => __('A travel blog for independent travelers. Readers are planning real trips: they want practical itineraries, budgets and logistics, first-hand experiences, and honest recommendations.', 'post-quality-manager'),
+                'label' => __('Travel Blog', 'postquality'),
+                'website_context' => __('A travel blog for independent travelers. Readers are planning real trips: they want practical itineraries, budgets and logistics, first-hand experiences, and honest recommendations.', 'postquality'),
             ],
             'health' => [
-                'label' => __('Health & Wellness Blog', 'post-quality-manager'),
-                'website_context' => __('A health and wellness blog for a general audience. Readers expect trustworthy, evidence-based guidance with cited sources, realistic advice, and a supportive, non-alarmist tone.', 'post-quality-manager'),
+                'label' => __('Health & Wellness Blog', 'postquality'),
+                'website_context' => __('A health and wellness blog for a general audience. Readers expect trustworthy, evidence-based guidance with cited sources, realistic advice, and a supportive, non-alarmist tone.', 'postquality'),
             ],
             'custom' => [
-                'label' => __('Custom', 'post-quality-manager'),
+                'label' => __('Custom', 'postquality'),
                 'website_context' => '',
             ],
         ];
@@ -572,11 +572,11 @@ class PostQuality_Admin
     private static function role_cap_labels__premium_only(): array
     {
         return [
-            'postquality_view_reviews'    => __('View reviews', 'post-quality-manager'),
-            'postquality_run_free_agents' => __('Run Review and Key Takeaways', 'post-quality-manager'),
-            'postquality_run_paid_agents' => __('Run paid agents', 'post-quality-manager'),
-            'postquality_manage_agents'   => __('Manage agents', 'post-quality-manager'),
-            'postquality_manage_settings' => __('Manage settings', 'post-quality-manager'),
+            'postquality_view_reviews'    => __('View reviews', 'postquality'),
+            'postquality_run_free_agents' => __('Run Review and Key Takeaways', 'postquality'),
+            'postquality_run_paid_agents' => __('Run paid agents', 'postquality'),
+            'postquality_manage_agents'   => __('Manage agents', 'postquality'),
+            'postquality_manage_settings' => __('Manage settings', 'postquality'),
         ];
     }
 
@@ -661,13 +661,13 @@ class PostQuality_Admin
     public static function privacy_policy_content(): void
     {
         $paragraphs = [
-            esc_html__("Post Quality Manager sends post content to services you configure. When a command runs on a post (Review or Key Takeaways; on Pro also the other agents, or a schedule you set), the post's title, excerpt, content and link, your Editorial Standards and Website Context text, and (if Yoast SEO is active) its SEO fields are sent to your own n8n instance, whose workflow sends them to Anthropic's API. The results are stored on this site in the plugin's reviews table until the plugin is deleted.", 'post-quality-manager'),
-            esc_html__("If an administrator sets a notification address in the plugin's settings, the workflow posts a short report to it each time a command finishes: the post's title and link with the result, or the error. The service behind that address applies its own terms and privacy policy.", 'post-quality-manager'),
-            esc_html__("If an administrator connects an n8n instance by API key, the instance address and the key are stored on this site, and the plugin calls that instance's API only when asked to check the connection, to test the webhook address (which also reads the workflow listening there, changing nothing), to set the workflow up (when n8n does not answer the workflow's creation in time, it lists the workflows of that name, changing nothing, to find and remove the one it made), to manage a workflow set up by hand (which it only reads), to rotate the webhook token, which writes the new token into the webhook credential in n8n with the same key, or to update the workflow to the plugin's newer template, which reads that workflow and writes the new template onto it with the same key. Setting it up sends the Anthropic API key once to Anthropic to check it and passes it into an n8n credential without storing it on this site; on Pro, setting it up, or updating a workflow that has no WordPress credential yet, also creates an Application Password for the administrator's account and a WordPress credential in n8n that holds it, so the workflow can save Rewrite results.", 'post-quality-manager'),
-            esc_html__('The plugin keeps a monthly count of AI actions per user. It sets no cookies and collects nothing about site visitors.', 'post-quality-manager'),
+            esc_html__("Post Quality Manager sends post content to services you configure. When a command runs on a post (Review or Key Takeaways; on Pro also the other agents, or a schedule you set), the post's title, excerpt, content and link, your Editorial Standards and Website Context text, and (if Yoast SEO is active) its SEO fields are sent to your own n8n instance, whose workflow sends them to Anthropic's API. The results are stored on this site in the plugin's reviews table until the plugin is deleted.", 'postquality'),
+            esc_html__("If an administrator sets a notification address in the plugin's settings, the workflow posts a short report to it each time a command finishes: the post's title and link with the result, or the error. The service behind that address applies its own terms and privacy policy.", 'postquality'),
+            esc_html__("If an administrator connects an n8n instance by API key, the instance address and the key are stored on this site, and the plugin calls that instance's API only when asked to check the connection, to test the webhook address (which also reads the workflow listening there, changing nothing), to set the workflow up (when n8n does not answer the workflow's creation in time, it lists the workflows of that name, changing nothing, to find and remove the one it made), to manage a workflow set up by hand (which it only reads), to rotate the webhook token, which writes the new token into the webhook credential in n8n with the same key, or to update the workflow to the plugin's newer template, which reads that workflow and writes the new template onto it with the same key. Setting it up sends the Anthropic API key once to Anthropic to check it and passes it into an n8n credential without storing it on this site; on Pro, setting it up, or updating a workflow that has no WordPress credential yet, also creates an Application Password for the administrator's account and a WordPress credential in n8n that holds it, so the workflow can save Rewrite results.", 'postquality'),
+            esc_html__('The plugin keeps a monthly count of AI actions per user. It sets no cookies and collects nothing about site visitors.', 'postquality'),
             sprintf(
                 /* translators: %s: the privacy policy's URL */
-                esc_html__("If a Pro license is entered, the site address, plugin version and license key are sent to Freemius to verify the license; usage data (the opting-in user's name and email, site details and versions, and by default the list of installed plugins and themes) is shared with the plugin's author only if an administrator opted in. After an opt-out, Freemius may still receive technical updates about the plugin's installation, as the plugin's privacy policy at %s describes.", 'post-quality-manager'),
+                esc_html__("If a Pro license is entered, the site address, plugin version and license key are sent to Freemius to verify the license; usage data (the opting-in user's name and email, site details and versions, and by default the list of installed plugins and themes) is shared with the plugin's author only if an administrator opted in. After an opt-out, Freemius may still receive technical updates about the plugin's installation, as the plugin's privacy policy at %s describes.", 'postquality'),
                 'https://postquality.com/privacy'
             ),
         ];
@@ -693,12 +693,12 @@ class PostQuality_Admin
             }
         }
 
-        self::render_app_shell(__('Dashboard', 'post-quality-manager'), 'pqm-dashboard-root');
+        self::render_app_shell(__('Dashboard', 'postquality'), 'pqm-dashboard-root');
     }
 
     public static function render_posts_app(): void
     {
-        self::render_app_shell(__('Post Reviews', 'post-quality-manager'), 'pqm-post-reviews-root');
+        self::render_app_shell(__('Post Reviews', 'postquality'), 'pqm-post-reviews-root');
     }
 
     /**
@@ -741,7 +741,7 @@ class PostQuality_Admin
             echo wp_kses(
                 sprintf(
                     /* translators: 1: npm install command, 2: npm run build command */
-                    __('This page has not been built yet. Run %1$s and then %2$s in the repository root, then reload this page.', 'post-quality-manager'),
+                    __('This page has not been built yet. Run %1$s and then %2$s in the repository root, then reload this page.', 'postquality'),
                     '<code>npm install</code>',
                     '<code>npm run build</code>'
                 ),
@@ -773,20 +773,20 @@ class PostQuality_Admin
         // The agent sections and Roles exist in the Pro build only (ADR 0014);
         // setting a key again keeps its place, so the order stays fixed.
         $tabs = [
-            'connection' => $can_manage_settings ? __('Connection', 'post-quality-manager') : '',
-            'ai'         => $can_manage_settings ? __('AI', 'post-quality-manager') : '',
+            'connection' => $can_manage_settings ? __('Connection', 'postquality') : '',
+            'ai'         => $can_manage_settings ? __('AI', 'postquality') : '',
         ];
         if ( postquality_fs()->is__premium_only() ) {
             if ($can_manage_agents) {
-                $tabs['ai']         = __('AI', 'post-quality-manager');
-                $tabs['automation'] = __('Automation', 'post-quality-manager');
+                $tabs['ai']         = __('AI', 'postquality');
+                $tabs['automation'] = __('Automation', 'postquality');
             }
         }
-        $tabs['usage'] = $can_manage_settings ? __('Usage & Limits', 'post-quality-manager') : '';
+        $tabs['usage'] = $can_manage_settings ? __('Usage & Limits', 'postquality') : '';
         if ( postquality_fs()->is__premium_only() ) {
             // Story 42: core manage_options, never a pqm_ cap, so the tab can't remove itself.
             if (current_user_can('manage_options')) {
-                $tabs['roles'] = __('Roles', 'post-quality-manager');
+                $tabs['roles'] = __('Roles', 'postquality');
             }
         }
         $tabs = array_filter($tabs);
@@ -796,14 +796,14 @@ class PostQuality_Admin
         };
 ?>
         <div class="wrap pqm-wrap">
-            <h1><?php esc_html_e('Settings', 'post-quality-manager'); ?></h1>
+            <h1><?php esc_html_e('Settings', 'postquality'); ?></h1>
 
             <?php
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core's redirect flag after options.php saves; it only shows a notice.
             if (!empty($_GET['settings-updated'])): ?>
             <!-- Custom save notice: settings ride the webhook payload, so no n8n re-import is ever needed. -->
             <div class="notice notice-success is-dismissible">
-                <p><?php esc_html_e('Settings saved — they apply on the next command. No n8n re-import needed.', 'post-quality-manager'); ?></p>
+                <p><?php esc_html_e('Settings saved — they apply on the next command. No n8n re-import needed.', 'postquality'); ?></p>
             </div>
             <?php
             // Notices the sanitizer raised (e.g. an n8n test URL). Core shows
@@ -815,14 +815,14 @@ class PostQuality_Admin
             <?php if ($can_manage_settings && empty($settings['n8n_webhook_url'])): ?>
             <div class="notice notice-info inline pqm-inline-notice">
                 <p>
-                    <?php esc_html_e('New here? Set up the n8n workflow first; everything about it lives on one page.', 'post-quality-manager'); ?>
-                    <a href="<?php echo esc_url($workflow_page_url); ?>"><?php esc_html_e('Open the n8n Workflow page', 'post-quality-manager'); ?></a>
+                    <?php esc_html_e('New here? Set up the n8n workflow first; everything about it lives on one page.', 'postquality'); ?>
+                    <a href="<?php echo esc_url($workflow_page_url); ?>"><?php esc_html_e('Open the n8n Workflow page', 'postquality'); ?></a>
                 </p>
             </div>
             <?php endif; ?>
 
             <?php // Hidden without JS (.no-js): every section then shows. ?>
-            <nav class="nav-tab-wrapper pqm-tabs" aria-label="<?php esc_attr_e('Settings sections', 'post-quality-manager'); ?>">
+            <nav class="nav-tab-wrapper pqm-tabs" aria-label="<?php esc_attr_e('Settings sections', 'postquality'); ?>">
                 <?php foreach ($tabs as $slug => $tab_label): ?>
                 <a href="#tab-<?php echo esc_attr($slug); ?>" id="pqm-tab-<?php echo esc_attr($slug); ?>" class="nav-tab<?php echo $slug === $first_tab ? ' nav-tab-active' : ''; ?>"><?php echo esc_html($tab_label); ?></a>
                 <?php endforeach; ?>
@@ -844,22 +844,22 @@ class PostQuality_Admin
                 <?php if ($can_manage_settings): $panel_open('connection'); ?>
                 <!-- License (story 44): the plan as the Freemius SDK reports it; the
                      key lives on the SDK's own screens, and this is the one upsell. -->
-                <h2><?php esc_html_e('License', 'post-quality-manager'); ?></h2>
+                <h2><?php esc_html_e('License', 'postquality'); ?></h2>
                 <p class="description"><?php
                     // Printed where it is escaped (bug 125). The Pro build prints its
                     // own line first; the Free line is the fallback.
                     $license_printed = false;
                     if ( postquality_fs()->is__premium_only() ) {
                         if ($is_pro) {
-                            esc_html_e('Current plan: Pro — all agents, per-agent overrides, scheduled reviews and role settings are unlocked.', 'post-quality-manager');
+                            esc_html_e('Current plan: Pro — all agents, per-agent overrides, scheduled reviews and role settings are unlocked.', 'postquality');
                             $license_printed = true;
                         } elseif (PostQuality_License::has_lapsed()) {
                             // The pricing page, not the Account page: once the SDK detaches the license,
                             // that page offers no renewal (bug 93).
                             printf(
                                 /* translators: %s: link to the pricing page */
-                                esc_html__('Current plan: Free — your Pro license has lapsed. Your overrides, schedules and role settings are kept and apply again once you renew. %s', 'post-quality-manager'),
-                                '<a href="' . esc_url(POSTQUALITY_PRICING_URL) . '">' . esc_html__('Renew Pro', 'post-quality-manager') . '</a>'
+                                esc_html__('Current plan: Free — your Pro license has lapsed. Your overrides, schedules and role settings are kept and apply again once you renew. %s', 'postquality'),
+                                '<a href="' . esc_url(POSTQUALITY_PRICING_URL) . '">' . esc_html__('Renew Pro', 'postquality') . '</a>'
                             );
                             $license_printed = true;
                         }
@@ -870,60 +870,60 @@ class PostQuality_Admin
                     if (!$license_printed && $is_pro) {
                         printf(
                             /* translators: %s: link to the Account page */
-                            esc_html__('Your Pro license is active. Install the Pro version to use it: %s', 'post-quality-manager'),
-                            '<a href="' . esc_url(postquality_fs()->get_account_url()) . '">' . esc_html__('Open the Account page', 'post-quality-manager') . '</a>'
+                            esc_html__('Your Pro license is active. Install the Pro version to use it: %s', 'postquality'),
+                            '<a href="' . esc_url(postquality_fs()->get_account_url()) . '">' . esc_html__('Open the Account page', 'postquality') . '</a>'
                         );
                     } elseif (!$license_printed) {
                         printf(
                             /* translators: %s: link to the pricing page */
-                            esc_html__('Current plan: Free — Review and Key Takeaways are included. %s', 'post-quality-manager'),
-                            '<a href="' . esc_url(POSTQUALITY_PRICING_URL) . '">' . esc_html__('Get Pro', 'post-quality-manager') . '</a>'
+                            esc_html__('Current plan: Free — Review and Key Takeaways are included. %s', 'postquality'),
+                            '<a href="' . esc_url(POSTQUALITY_PRICING_URL) . '">' . esc_html__('Get Pro', 'postquality') . '</a>'
                         );
                     }
                 ?></p>
 
                 <!-- n8n Connection -->
-                <h2 class="pqm-section-gap"><?php esc_html_e('n8n Connection', 'post-quality-manager'); ?></h2>
+                <h2 class="pqm-section-gap"><?php esc_html_e('n8n Connection', 'postquality'); ?></h2>
                 <p class="description"><?php
                     printf(
                         /* translators: %s: link to the n8n Workflow page */
-                        esc_html__('The workflow itself — the setup, the connection test, the webhook URL and token — lives on the %s page.', 'post-quality-manager'),
-                        '<a href="' . esc_url($workflow_page_url) . '">' . esc_html__('n8n Workflow', 'post-quality-manager') . '</a>'
+                        esc_html__('The workflow itself — the setup, the connection test, the webhook URL and token — lives on the %s page.', 'postquality'),
+                        '<a href="' . esc_url($workflow_page_url) . '">' . esc_html__('n8n Workflow', 'postquality') . '</a>'
                     );
                 ?></p>
                 <table class="form-table">
                     <?php // Story 67: read-only here; the fields and their saves are on the n8n Workflow page (no name="postquality_settings[…]", so the save keeps the stored values). ?>
                     <tr>
-                        <th><?php esc_html_e('n8n Webhook URL', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('n8n Webhook URL', 'postquality'); ?></th>
                         <td>
                             <?php if ($settings['n8n_webhook_url'] !== ''): ?>
                             <code class="pqm-settings-readonly"><?php echo esc_html($settings['n8n_webhook_url']); ?></code>
                             <?php else: ?>
-                            <span class="pqm-settings-readonly"><?php esc_html_e('Not set.', 'post-quality-manager'); ?></span>
+                            <span class="pqm-settings-readonly"><?php esc_html_e('Not set.', 'postquality'); ?></span>
                             <?php endif; ?>
                             <p class="description"><?php
                                 printf(
                                     /* translators: %s: link to the n8n Workflow page */
-                                    esc_html__('Change it on the %s.', 'post-quality-manager'),
-                                    '<a href="' . esc_url($workflow_page_url) . '">' . esc_html__('n8n Workflow page', 'post-quality-manager') . '</a>'
+                                    esc_html__('Change it on the %s.', 'postquality'),
+                                    '<a href="' . esc_url($workflow_page_url) . '">' . esc_html__('n8n Workflow page', 'postquality') . '</a>'
                                 );
                             ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th><?php esc_html_e('Webhook Token', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('Webhook Token', 'postquality'); ?></th>
                         <td>
-                            <a href="<?php echo esc_url($workflow_page_url); ?>"><?php esc_html_e('Shown on the n8n Workflow page', 'post-quality-manager'); ?></a>
-                            <p class="description"><?php /* translators: %s: the header name, X-PQM-Token */ echo esc_html(sprintf(__('Shared secret for both directions, always in the %s header: WordPress sends it to start the workflow (your n8n Header Auth credential holds the same value), and n8n sends it back when posting results.', 'post-quality-manager'), PostQuality_N8n::TOKEN_HEADER)); ?></p>
+                            <a href="<?php echo esc_url($workflow_page_url); ?>"><?php esc_html_e('Shown on the n8n Workflow page', 'postquality'); ?></a>
+                            <p class="description"><?php /* translators: %s: the header name, X-PQM-Token */ echo esc_html(sprintf(__('Shared secret for both directions, always in the %s header: WordPress sends it to start the workflow (your n8n Header Auth credential holds the same value), and n8n sends it back when posting results.', 'postquality'), PostQuality_N8n::TOKEN_HEADER)); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th><label for="pqm_notification_url"><?php esc_html_e('Notification URL', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_notification_url"><?php esc_html_e('Notification URL', 'postquality'); ?></label></th>
                         <td>
                             <input type="url" id="pqm_notification_url" name="postquality_settings[notification_url]"
                                    value="<?php echo esc_attr($settings['notification_url']); ?>"
                                    class="regular-text" placeholder="https://your-chat.example.com/hooks/..." />
-                            <p class="description"><?php esc_html_e('Optional. kChat/Slack/Teams webhook for formatted reports.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('Optional. kChat/Slack/Teams webhook for formatted reports.', 'postquality'); ?></p>
                         </td>
                     </tr>
                 </table>
@@ -933,32 +933,32 @@ class PostQuality_Admin
                 <?php if (isset($tabs['ai'])): $panel_open('ai'); ?>
                 <?php if ($can_manage_settings): ?>
                 <!-- AI Model -->
-                <h2 class="pqm-section-gap"><?php esc_html_e('AI Model', 'post-quality-manager'); ?></h2>
-                <p class="description"><?php esc_html_e('Which Claude model runs your commands. Model changes apply on the next command — no n8n re-import needed.', 'post-quality-manager'); ?></p>
+                <h2 class="pqm-section-gap"><?php esc_html_e('AI Model', 'postquality'); ?></h2>
+                <p class="description"><?php esc_html_e('Which Claude model runs your commands. Model changes apply on the next command — no n8n re-import needed.', 'postquality'); ?></p>
                 <table class="form-table">
                     <tr>
-                        <th><label for="pqm_default_model"><?php esc_html_e('Default Model', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_default_model"><?php esc_html_e('Default Model', 'postquality'); ?></label></th>
                         <td>
                             <select id="pqm_default_model" name="postquality_settings[default_model]">
                                 <?php self::render_model_options($registry, $settings['default_model']); ?>
-                                <option value="custom" <?php selected($settings['default_model'], 'custom'); ?>><?php esc_html_e('Custom model ID…', 'post-quality-manager'); ?></option>
+                                <option value="custom" <?php selected($settings['default_model'], 'custom'); ?>><?php esc_html_e('Custom model ID…', 'postquality'); ?></option>
                             </select>
                             <input type="text" id="pqm_custom_model" name="postquality_settings[custom_model]"
                                    value="<?php echo esc_attr($settings['custom_model']); ?>"
                                    class="regular-text code<?php echo $settings['default_model'] === 'custom' ? '' : ' pqm-hidden'; ?>"
                                    placeholder="claude-…"
-                                   aria-label="<?php esc_attr_e('Custom Claude model ID', 'post-quality-manager'); ?>" />
-                            <p class="description"><?php esc_html_e('The Claude model every agent uses unless it sets its own below. Prices are per million tokens (input / output). For a custom model ID that is not in the list, temperature and effort are not sent — the model runs with its own defaults.', 'post-quality-manager'); ?></p>
+                                   aria-label="<?php esc_attr_e('Custom Claude model ID', 'postquality'); ?>" />
+                            <p class="description"><?php esc_html_e('The Claude model every agent uses unless it sets its own below. Prices are per million tokens (input / output). For a custom model ID that is not in the list, temperature and effort are not sent — the model runs with its own defaults.', 'postquality'); ?></p>
                         </td>
                     </tr>
                 </table>
 
                 <!-- AI Prompts & Context -->
-                <h2 id="pqm-context-settings" class="pqm-section-gap"><?php esc_html_e('AI Prompts & Context', 'post-quality-manager'); ?></h2>
-                <p class="pqm-context-intro"><?php esc_html_e('Your Blog Profile and Editorial Standards are sent with your AI commands, so reviews and rewrites fit your site. A preset sends the text shown under it; choose Custom to write your own.', 'post-quality-manager'); ?></p>
+                <h2 id="pqm-context-settings" class="pqm-section-gap"><?php esc_html_e('AI Prompts & Context', 'postquality'); ?></h2>
+                <p class="pqm-context-intro"><?php esc_html_e('Your Blog Profile and Editorial Standards are sent with your AI commands, so reviews and rewrites fit your site. A preset sends the text shown under it; choose Custom to write your own.', 'postquality'); ?></p>
                 <div class="notice notice-info inline pqm-inline-notice">
-                    <p><strong><?php esc_html_e('Agnostic Scoring Framework', 'post-quality-manager'); ?></strong></p>
-                    <p><?php esc_html_e('All posts are evaluated on 4 universal pillars: 1. Structure (flow & hierarchy), 2. Readability (accessibility), 3. Engagement (hook & actionable value), 4. Credibility (E-E-A-T and factual support).', 'post-quality-manager'); ?></p>
+                    <p><strong><?php esc_html_e('Agnostic Scoring Framework', 'postquality'); ?></strong></p>
+                    <p><?php esc_html_e('All posts are evaluated on 4 universal pillars: 1. Structure (flow & hierarchy), 2. Readability (accessibility), 3. Engagement (hook & actionable value), 4. Credibility (E-E-A-T and factual support).', 'postquality'); ?></p>
                 </div>
                 <?php
                 /* Story 26: the radio is the setting. A preset shows its text
@@ -971,21 +971,21 @@ class PostQuality_Admin
                 $profile_text    = postquality_resolved_context(['blog_profile' => $current_profile, 'website_context' => '']);
                 $preset_text     = postquality_resolved_voice(['brand_voice_preset' => $current_preset, 'brand_voice' => '']);
                 $preset_labels   = array_map(static fn($p) => $p['label'], postquality_voice_presets());
-                $preset_labels['custom'] = __('Custom', 'post-quality-manager');
+                $preset_labels['custom'] = __('Custom', 'postquality');
                 // Which commands receive these texts: the Free build has Review only.
-                $profile_hint = __('Who you write for — sent as the Website Context with every Review. Custom: describe your site and readers in two or three sentences.', 'post-quality-manager');
-                $voice_hint   = __('The voice and rules every post follows: your own if you write alone, the shared ones for a team. Sent with every Review.', 'post-quality-manager');
+                $profile_hint = __('Who you write for — sent as the Website Context with every Review. Custom: describe your site and readers in two or three sentences.', 'postquality');
+                $voice_hint   = __('The voice and rules every post follows: your own if you write alone, the shared ones for a team. Sent with every Review.', 'postquality');
                 if ( postquality_fs()->is__premium_only() ) {
-                    $profile_hint = __('Who you write for — sent as the Website Context with every Review, Rewrite, SEO and Audit. Custom: describe your site and readers in two or three sentences.', 'post-quality-manager');
-                    $voice_hint   = __('The voice and rules every post follows: your own if you write alone, the shared ones for a team. Sent with every Review and Rewrite.', 'post-quality-manager');
+                    $profile_hint = __('Who you write for — sent as the Website Context with every Review, Rewrite, SEO and Audit. Custom: describe your site and readers in two or three sentences.', 'postquality');
+                    $voice_hint   = __('The voice and rules every post follows: your own if you write alone, the shared ones for a team. Sent with every Review and Rewrite.', 'postquality');
                 }
                 ?>
                 <table class="form-table">
                     <tr>
-                        <th><?php esc_html_e('Blog Profile', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('Blog Profile', 'postquality'); ?></th>
                         <td>
                             <fieldset class="pqm-profile-fieldset">
-                                <legend class="screen-reader-text"><?php esc_html_e('Blog Profile', 'post-quality-manager'); ?></legend>
+                                <legend class="screen-reader-text"><?php esc_html_e('Blog Profile', 'postquality'); ?></legend>
                                 <?php foreach ($profiles as $val => $profile): ?>
                                     <label class="pqm-radio-label">
                                         <input type="radio" name="postquality_settings[blog_profile]" value="<?php echo esc_attr($val); ?>" <?php checked($current_profile, $val); ?> class="pqm-blog-profile" />
@@ -997,17 +997,17 @@ class PostQuality_Admin
                             <p class="description pqm-preset-text" id="pqm_profile_text" aria-live="polite"<?php echo $profile_text === '' ? ' hidden' : ''; ?>><?php echo esc_html($profile_text); ?></p>
                             <div class="pqm-custom-field" id="pqm_context_field"<?php echo $profile_text === '' ? '' : ' hidden'; ?>>
                                 <textarea id="pqm_website_context" name="postquality_settings[website_context]" rows="4" class="large-text"
-                                          aria-label="<?php esc_attr_e('Website Context', 'post-quality-manager'); ?>" aria-describedby="pqm_website_context_empty"
-                                          placeholder="<?php esc_attr_e('e.g. A blog about home automation for tech-savvy homeowners. Readers want hands-on tutorials, honest product experiences, and privacy-friendly setups.', 'post-quality-manager'); ?>"><?php echo esc_textarea($settings['website_context']); ?></textarea>
-                                <p class="description" id="pqm_website_context_empty"><?php esc_html_e('Empty: the AI assumes "a general audience blog".', 'post-quality-manager'); ?></p>
+                                          aria-label="<?php esc_attr_e('Website Context', 'postquality'); ?>" aria-describedby="pqm_website_context_empty"
+                                          placeholder="<?php esc_attr_e('e.g. A blog about home automation for tech-savvy homeowners. Readers want hands-on tutorials, honest product experiences, and privacy-friendly setups.', 'postquality'); ?>"><?php echo esc_textarea($settings['website_context']); ?></textarea>
+                                <p class="description" id="pqm_website_context_empty"><?php esc_html_e('Empty: the AI assumes "a general audience blog".', 'postquality'); ?></p>
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <th><?php esc_html_e('Editorial Standards', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('Editorial Standards', 'postquality'); ?></th>
                         <td>
                             <fieldset class="pqm-voice-fieldset">
-                                <legend class="screen-reader-text"><?php esc_html_e('Editorial Standards', 'post-quality-manager'); ?></legend>
+                                <legend class="screen-reader-text"><?php esc_html_e('Editorial Standards', 'postquality'); ?></legend>
                                 <?php foreach ($preset_labels as $val => $lbl): ?>
                                     <label class="pqm-radio-label">
                                         <input type="radio" name="postquality_settings[brand_voice_preset]" value="<?php echo esc_attr($val); ?>" <?php checked($current_preset, $val); ?> class="pqm-voice-preset" />
@@ -1019,9 +1019,9 @@ class PostQuality_Admin
                             <p class="description pqm-preset-text" id="pqm_voice_text" aria-live="polite"<?php echo $preset_text === '' ? ' hidden' : ''; ?>><?php echo esc_html($preset_text); ?></p>
                             <div class="pqm-custom-field" id="pqm_voice_field"<?php echo $preset_text === '' ? '' : ' hidden'; ?>>
                                 <textarea id="pqm_brand_voice" name="postquality_settings[brand_voice]" rows="4" class="large-text"
-                                          aria-label="<?php esc_attr_e('Editorial Standards', 'post-quality-manager'); ?>" aria-describedby="pqm_brand_voice_empty"
-                                          placeholder="<?php esc_attr_e('e.g. Active voice, short paragraphs, no buzzwords. Back every statistic with a source.', 'post-quality-manager'); ?>"><?php echo esc_textarea($settings['brand_voice']); ?></textarea>
-                                <p class="description" id="pqm_brand_voice_empty"><?php esc_html_e('Empty: the AI falls back to "professional yet accessible, active voice".', 'post-quality-manager'); ?></p>
+                                          aria-label="<?php esc_attr_e('Editorial Standards', 'postquality'); ?>" aria-describedby="pqm_brand_voice_empty"
+                                          placeholder="<?php esc_attr_e('e.g. Active voice, short paragraphs, no buzzwords. Back every statistic with a source.', 'postquality'); ?>"><?php echo esc_textarea($settings['brand_voice']); ?></textarea>
+                                <p class="description" id="pqm_brand_voice_empty"><?php esc_html_e('Empty: the AI falls back to "professional yet accessible, active voice".', 'postquality'); ?></p>
                             </div>
                         </td>
                     </tr>
@@ -1049,19 +1049,19 @@ class PostQuality_Admin
 
                 <?php if ($can_manage_settings): $panel_open('usage'); ?>
                 <!-- Author Quota -->
-                <h2 id="pqm-quota-settings" class="pqm-section-gap"><?php esc_html_e('Monthly Quota', 'post-quality-manager'); ?></h2>
+                <h2 id="pqm-quota-settings" class="pqm-section-gap"><?php esc_html_e('Monthly Quota', 'postquality'); ?></h2>
                 <table class="form-table">
                     <tr>
-                        <th><label for="pqm_author_quota"><?php esc_html_e('AI Actions per User', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_author_quota"><?php esc_html_e('AI Actions per User', 'postquality'); ?></label></th>
                         <td>
                             <input type="number" id="pqm_author_quota" name="postquality_settings[author_quota]"
                                    value="<?php echo esc_attr($settings['author_quota']); ?>"
                                    min="0" step="1" class="small-text" />
                             <p class="description"><?php
                                 // The Free build has no paid agents or schedules to name.
-                                $quota_hint = __('Monthly limit of manual AI actions for each Author; Editors and Administrators have no limit. Set 0 for unlimited.', 'post-quality-manager');
+                                $quota_hint = __('Monthly limit of manual AI actions for each Author; Editors and Administrators have no limit. Set 0 for unlimited.', 'postquality');
                                 if ( postquality_fs()->is__premium_only() ) {
-                                    $quota_hint = __('Monthly limit of manual AI actions for users without the paid-agents capability. Set 0 for unlimited. Scheduled reviews are not counted.', 'post-quality-manager');
+                                    $quota_hint = __('Monthly limit of manual AI actions for users without the paid-agents capability. Set 0 for unlimited. Scheduled reviews are not counted.', 'postquality');
                                 }
                                 echo esc_html($quota_hint);
                             ?></p>
@@ -1094,25 +1094,25 @@ class PostQuality_Admin
 ?>
                 <!-- Agent-Specific Overrides (paid: locked, not hidden, on a free site) -->
                 <h2 class="pqm-section-gap"><?php
-                    esc_html_e('Agent-Specific Overrides', 'post-quality-manager');
+                    esc_html_e('Agent-Specific Overrides', 'postquality');
                     if (!$is_pro): ?> <span class="dashicons dashicons-lock pqm-section-lock" aria-hidden="true"></span><?php endif;
                 ?></h2>
                 <?php if (!$is_pro): ?>
-                <p class="description pqm-locked-note"><?php esc_html_e('Available with Pro. Upgrade to unlock per-agent overrides — Review and Takeaways stay free.', 'post-quality-manager'); ?></p>
+                <p class="description pqm-locked-note"><?php esc_html_e('Available with Pro. Upgrade to unlock per-agent overrides — Review and Takeaways stay free.', 'postquality'); ?></p>
                 <?php /* One disabled ancestor fieldset keeps every inner control
                        inert and out of the POST, whatever the model-caps JS
                        toggles on the controls themselves. */ ?>
                 <fieldset disabled class="pqm-locked-section">
                 <?php endif; ?>
-                <p class="description pqm-agents-intro"><?php esc_html_e('Optionally pick a different model, adjust how it works, and add instructions per agent. Only the controls the selected model supports are shown. Changes apply on the next command — no n8n re-import needed.', 'post-quality-manager'); ?></p>
+                <p class="description pqm-agents-intro"><?php esc_html_e('Optionally pick a different model, adjust how it works, and add instructions per agent. Only the controls the selected model supports are shown. Changes apply on the next command — no n8n re-import needed.', 'postquality'); ?></p>
 
                 <?php
                 $effort_labels = [
-                    'low'    => __('Low — fastest', 'post-quality-manager'),
-                    'medium' => __('Medium — balanced', 'post-quality-manager'),
-                    'high'   => __('High — thorough', 'post-quality-manager'),
-                    'xhigh'  => __('Extra high — most thorough', 'post-quality-manager'),
-                    'max'    => __('Max — no limits', 'post-quality-manager'),
+                    'low'    => __('Low — fastest', 'postquality'),
+                    'medium' => __('Medium — balanced', 'postquality'),
+                    'high'   => __('High — thorough', 'postquality'),
+                    'xhigh'  => __('Extra high — most thorough', 'postquality'),
+                    'max'    => __('Max — no limits', 'postquality'),
                 ];
                 foreach (self::agent_labels() as $key => $label):
                     $agent_data = $settings['agent_prompts'][$key];
@@ -1126,7 +1126,7 @@ class PostQuality_Admin
                         </summary>
                         <table class="form-table">
                             <tr>
-                                <th><label for="pqm_agent_model_<?php echo esc_attr($key); ?>"><?php esc_html_e('Model', 'post-quality-manager'); ?></label></th>
+                                <th><label for="pqm_agent_model_<?php echo esc_attr($key); ?>"><?php esc_html_e('Model', 'postquality'); ?></label></th>
                                 <td>
                                     <select id="pqm_agent_model_<?php echo esc_attr($key); ?>"
                                             name="postquality_settings[agent_prompts][<?php echo esc_attr($key); ?>][model]"
@@ -1134,15 +1134,15 @@ class PostQuality_Admin
                                         <option value=""><?php
                                         // The "above" wording only makes sense when the AI Model section is on the page.
                                         echo esc_html($can_manage_settings
-                                            ? __('Default (use the AI Model above)', 'post-quality-manager')
-                                            : __('Default (site default model)', 'post-quality-manager'));
+                                            ? __('Default (use the AI Model above)', 'postquality')
+                                            : __('Default (site default model)', 'postquality'));
                                         ?></option>
                                         <?php self::render_model_options($registry, $agent_data['model']); ?>
                                     </select>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label for="pqm_agent_effort_<?php echo esc_attr($key); ?>"><?php esc_html_e('Reasoning Effort', 'post-quality-manager'); ?></label></th>
+                                <th><label for="pqm_agent_effort_<?php echo esc_attr($key); ?>"><?php esc_html_e('Reasoning Effort', 'postquality'); ?></label></th>
                                 <td>
                                     <select id="pqm_agent_effort_<?php echo esc_attr($key); ?>"
                                             name="postquality_settings[agent_prompts][<?php echo esc_attr($key); ?>][effort]"
@@ -1155,12 +1155,12 @@ class PostQuality_Admin
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <p class="description pqm-effort-desc<?php echo $has_effort ? '' : ' pqm-hidden'; ?>"><?php esc_html_e('How much the model reasons before answering — higher means smarter but slower and more tokens.', 'post-quality-manager'); ?></p>
-                                    <p class="description pqm-effort-hint<?php echo $has_effort ? ' pqm-hidden' : ''; ?>"><?php esc_html_e('Not available for the selected model — use Temperature instead.', 'post-quality-manager'); ?></p>
+                                    <p class="description pqm-effort-desc<?php echo $has_effort ? '' : ' pqm-hidden'; ?>"><?php esc_html_e('How much the model reasons before answering — higher means smarter but slower and more tokens.', 'postquality'); ?></p>
+                                    <p class="description pqm-effort-hint<?php echo $has_effort ? ' pqm-hidden' : ''; ?>"><?php esc_html_e('Not available for the selected model — use Temperature instead.', 'postquality'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label for="pqm_agent_temp_<?php echo esc_attr($key); ?>"><?php esc_html_e('Temperature', 'post-quality-manager'); ?></label></th>
+                                <th><label for="pqm_agent_temp_<?php echo esc_attr($key); ?>"><?php esc_html_e('Temperature', 'postquality'); ?></label></th>
                                 <td>
                                     <div class="pqm-temp-row<?php echo $caps['supports_temperature'] ? '' : ' pqm-locked'; ?>">
                                         <input type="range" step="0.1" min="0" max="1"
@@ -1170,32 +1170,32 @@ class PostQuality_Admin
                                                class="pqm-temp-range"<?php disabled(!$caps['supports_temperature']); ?> />
                                         <span class="pqm-temp-value"><?php echo esc_html(number_format((float)$agent_data['temperature'], 1)); ?></span>
                                     </div>
-                                    <p class="description pqm-temp-desc<?php echo $caps['supports_temperature'] ? '' : ' pqm-hidden'; ?>"><?php esc_html_e('0.0 (Strict/Analytical) to 1.0 (Creative & Loose).', 'post-quality-manager'); ?></p>
-                                    <p class="description pqm-temp-hint<?php echo $caps['supports_temperature'] ? ' pqm-hidden' : ''; ?>"><?php esc_html_e('Not supported by the selected model — use Reasoning Effort instead.', 'post-quality-manager'); ?></p>
+                                    <p class="description pqm-temp-desc<?php echo $caps['supports_temperature'] ? '' : ' pqm-hidden'; ?>"><?php esc_html_e('0.0 (Strict/Analytical) to 1.0 (Creative & Loose).', 'postquality'); ?></p>
+                                    <p class="description pqm-temp-hint<?php echo $caps['supports_temperature'] ? ' pqm-hidden' : ''; ?>"><?php esc_html_e('Not supported by the selected model — use Reasoning Effort instead.', 'postquality'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label for="pqm_agent_inst_<?php echo esc_attr($key); ?>"><?php esc_html_e('Additional Instructions', 'post-quality-manager'); ?></label></th>
+                                <th><label for="pqm_agent_inst_<?php echo esc_attr($key); ?>"><?php esc_html_e('Additional Instructions', 'postquality'); ?></label></th>
                                 <td>
                                     <textarea id="pqm_agent_inst_<?php echo esc_attr($key); ?>"
                                               name="postquality_settings[agent_prompts][<?php echo esc_attr($key); ?>][instructions]"
                                               rows="4" class="large-text"><?php echo esc_textarea($agent_data['instructions']); ?></textarea>
-                                    <p class="description"><?php esc_html_e('Added to the agent\'s core JSON instructions.', 'post-quality-manager'); ?></p>
+                                    <p class="description"><?php esc_html_e('Added to the agent\'s core JSON instructions.', 'postquality'); ?></p>
                                 </td>
                             </tr>
                             <?php if (isset($agent_data['pattern'])): $patterns ??= PostQuality_Blocks::patterns();
                                 // A stored pattern that no longer qualifies is the plain list here, as in insert().
                                 $pattern_id = isset($patterns[(int) $agent_data['pattern']]) ? (int) $agent_data['pattern'] : 0; ?>
                             <tr>
-                                <th><label for="pqm_agent_pattern_<?php echo esc_attr($key); ?>"><?php esc_html_e('Pattern to use', 'post-quality-manager'); ?></label></th>
+                                <th><label for="pqm_agent_pattern_<?php echo esc_attr($key); ?>"><?php esc_html_e('Pattern to use', 'postquality'); ?></label></th>
                                 <td>
                                     <div class="pqm-pattern-row">
                                         <select id="pqm_agent_pattern_<?php echo esc_attr($key); ?>"
                                                 name="postquality_settings[agent_prompts][<?php echo esc_attr($key); ?>][pattern]"
                                                 class="pqm-pattern-select">
-                                            <option value="0"><?php esc_html_e('Plain list', 'post-quality-manager'); ?></option>
+                                            <option value="0"><?php esc_html_e('Plain list', 'postquality'); ?></option>
                                             <?php if ($patterns): ?>
-                                            <optgroup label="<?php esc_attr_e('Your patterns', 'post-quality-manager'); ?>">
+                                            <optgroup label="<?php esc_attr_e('Your patterns', 'postquality'); ?>">
                                                 <?php foreach ($patterns as $id => $title): ?>
                                                     <option value="<?php echo esc_attr($id); ?>" <?php selected($pattern_id, $id); ?>>
                                                         <?php echo esc_html($title); ?>
@@ -1208,16 +1208,16 @@ class PostQuality_Admin
                                         <?php if ($is_pro && $patterns): ?>
                                         <?php // Core's edit link (post.php?post=ID&action=edit); the JS swaps the ID on selection change and hides it at 0. ?>
                                         <a class="pqm-pattern-edit<?php echo $pattern_id ? '' : ' pqm-hidden'; ?>"
-                                           href="<?php echo esc_url(admin_url('post.php?post=' . $pattern_id . '&action=edit')); ?>"><?php esc_html_e('Edit pattern', 'post-quality-manager'); ?></a>
-                                        <a href="<?php echo esc_url(admin_url('edit.php?post_type=wp_block')); ?>"><?php esc_html_e('Manage patterns', 'post-quality-manager'); ?></a>
+                                           href="<?php echo esc_url(admin_url('post.php?post=' . $pattern_id . '&action=edit')); ?>"><?php esc_html_e('Edit pattern', 'postquality'); ?></a>
+                                        <a href="<?php echo esc_url(admin_url('edit.php?post_type=wp_block')); ?>"><?php esc_html_e('Manage patterns', 'postquality'); ?></a>
                                         <?php elseif ($is_pro): ?>
-                                        <a class="button" href="<?php echo esc_url(admin_url('post-new.php?post_type=wp_block')); ?>"><?php esc_html_e('Create a pattern', 'post-quality-manager'); ?></a>
+                                        <a class="button" href="<?php echo esc_url(admin_url('post-new.php?post_type=wp_block')); ?>"><?php esc_html_e('Create a pattern', 'postquality'); ?></a>
                                         <?php endif; ?>
                                     </div>
                                     <p class="description"><?php
                                         echo esc_html($key === 'sources'
-                                            ? __("Goes at the end of the post. The items fill the pattern's first List block, so only your published patterns that contain a List block appear here.", 'post-quality-manager')
-                                            : __("Goes at the top of the post. The items fill the pattern's first List block, so only your published patterns that contain a List block appear here.", 'post-quality-manager'));
+                                            ? __("Goes at the end of the post. The items fill the pattern's first List block, so only your published patterns that contain a List block appear here.", 'postquality')
+                                            : __("Goes at the top of the post. The items fill the pattern's first List block, so only your published patterns that contain a List block appear here.", 'postquality'));
                                     ?></p>
                                 </td>
                             </tr>
@@ -1226,7 +1226,7 @@ class PostQuality_Admin
                                 <th></th>
                                 <td>
                                     <button type="button" class="button pqm-reset-agent" data-agent="<?php echo esc_attr($key); ?>">
-                                        <?php esc_html_e('Reset to Defaults', 'post-quality-manager'); ?>
+                                        <?php esc_html_e('Reset to Defaults', 'postquality'); ?>
                                     </button>
                                 </td>
                             </tr>
@@ -1258,24 +1258,24 @@ class PostQuality_Admin
                     && PostQuality_Features::plan_allows((string) $settings['cron_command']);
                 ?>
                 <h2 id="pqm-cron-settings" class="pqm-section-gap"><?php
-                    esc_html_e('Automated Reviews (Cron)', 'post-quality-manager');
+                    esc_html_e('Automated Reviews (Cron)', 'postquality');
                     if (!$is_pro): ?> <span class="dashicons dashicons-lock pqm-section-lock" aria-hidden="true"></span><?php endif;
                 ?></h2>
                 <?php if (!$is_pro): ?>
                 <p class="description pqm-locked-note"><?php echo esc_html($cron_off_switch
-                    ? __('Available with Pro. Your scheduled reviews keep running; upgrade to change their settings.', 'post-quality-manager')
-                    : __('Available with Pro. Upgrade to let reviews run on a schedule.', 'post-quality-manager')); ?></p>
+                    ? __('Available with Pro. Your scheduled reviews keep running; upgrade to change their settings.', 'postquality')
+                    : __('Available with Pro. Upgrade to let reviews run on a schedule.', 'postquality')); ?></p>
                 <?php if ($cron_off_switch): ?>
                 <table class="form-table">
                     <tr>
-                        <th><?php esc_html_e('Enable', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('Enable', 'postquality'); ?></th>
                         <td>
                             <input type="hidden" name="postquality_settings[cron_enabled]" value="0" />
                             <label>
                                 <input type="checkbox" name="postquality_settings[cron_enabled]" value="1" checked />
-                                <?php esc_html_e('Automatically run an agent on a schedule', 'post-quality-manager'); ?>
+                                <?php esc_html_e('Automatically run an agent on a schedule', 'postquality'); ?>
                             </label>
-                            <p class="description"><?php esc_html_e('On the free plan, scheduled reviews can be switched off but not back on.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('On the free plan, scheduled reviews can be switched off but not back on.', 'postquality'); ?></p>
                         </td>
                     </tr>
                 </table>
@@ -1285,61 +1285,61 @@ class PostQuality_Admin
                 <table class="form-table">
                     <?php if (!$cron_off_switch): ?>
                     <tr>
-                        <th><?php esc_html_e('Enable', 'post-quality-manager'); ?></th>
+                        <th><?php esc_html_e('Enable', 'postquality'); ?></th>
                         <td>
                             <label>
                                 <input type="checkbox" name="postquality_settings[cron_enabled]" value="1"
                                        <?php checked($settings['cron_enabled']); ?> />
-                                <?php esc_html_e('Automatically run an agent on a schedule', 'post-quality-manager'); ?>
+                                <?php esc_html_e('Automatically run an agent on a schedule', 'postquality'); ?>
                             </label>
                         </td>
                     </tr>
                     <?php endif; ?>
                     <tr>
-                        <th><label for="pqm_cron_frequency"><?php esc_html_e('Frequency', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_cron_frequency"><?php esc_html_e('Frequency', 'postquality'); ?></label></th>
                         <td>
                             <select id="pqm_cron_frequency" name="postquality_settings[cron_frequency]">
-                                <option value="daily" <?php selected($settings['cron_frequency'], 'daily'); ?>><?php esc_html_e('Daily', 'post-quality-manager'); ?></option>
-                                <option value="weekly" <?php selected($settings['cron_frequency'], 'weekly'); ?>><?php esc_html_e('Weekly', 'post-quality-manager'); ?></option>
+                                <option value="daily" <?php selected($settings['cron_frequency'], 'daily'); ?>><?php esc_html_e('Daily', 'postquality'); ?></option>
+                                <option value="weekly" <?php selected($settings['cron_frequency'], 'weekly'); ?>><?php esc_html_e('Weekly', 'postquality'); ?></option>
                             </select>
                         </td>
                     </tr>
                     <tr>
-                        <th><label for="pqm_cron_batch_size"><?php esc_html_e('Batch Size', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_cron_batch_size"><?php esc_html_e('Batch Size', 'postquality'); ?></label></th>
                         <td>
                             <input type="number" id="pqm_cron_batch_size" name="postquality_settings[cron_batch_size]"
                                    value="<?php echo esc_attr($settings['cron_batch_size']); ?>"
                                    min="1" max="20" class="small-text" />
-                            <p class="description"><?php esc_html_e('Number of posts per scheduled run.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('Number of posts per scheduled run.', 'postquality'); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th><label for="pqm_cron_command"><?php esc_html_e('Command', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_cron_command"><?php esc_html_e('Command', 'postquality'); ?></label></th>
                         <td>
                             <select id="pqm_cron_command" name="postquality_settings[cron_command]">
                                 <?php foreach (self::cron_commands__premium_only() as $cron_cmd): ?>
                                 <option value="<?php echo esc_attr($cron_cmd); ?>" <?php selected($settings['cron_command'], $cron_cmd); ?>><?php echo esc_html(PostQuality_Features::label($cron_cmd)); ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <p class="description"><?php esc_html_e('The agent that runs on each schedule. Posts are picked by their latest result from that agent.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('The agent that runs on each schedule. Posts are picked by their latest result from that agent.', 'postquality'); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th><label for="pqm_cron_min_score"><?php esc_html_e('Min Score Threshold', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_cron_min_score"><?php esc_html_e('Min Score Threshold', 'postquality'); ?></label></th>
                         <td>
                             <input type="number" id="pqm_cron_min_score" name="postquality_settings[cron_min_score]"
                                    value="<?php echo esc_attr($settings['cron_min_score']); ?>"
                                    min="0" max="100" class="small-text" />
-                            <p class="description"><?php esc_html_e('Re-run posts whose result from this agent scores below this value.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('Re-run posts whose result from this agent scores below this value.', 'postquality'); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th><label for="pqm_cron_max_age_days"><?php esc_html_e('Max Result Age (days)', 'post-quality-manager'); ?></label></th>
+                        <th><label for="pqm_cron_max_age_days"><?php esc_html_e('Max Result Age (days)', 'postquality'); ?></label></th>
                         <td>
                             <input type="number" id="pqm_cron_max_age_days" name="postquality_settings[cron_max_age_days]"
                                    value="<?php echo esc_attr($settings['cron_max_age_days']); ?>"
                                    min="1" max="365" class="small-text" />
-                            <p class="description"><?php esc_html_e('Re-run posts whose latest result from this agent is older than this.', 'post-quality-manager'); ?></p>
+                            <p class="description"><?php esc_html_e('Re-run posts whose latest result from this agent is older than this.', 'postquality'); ?></p>
                         </td>
                     </tr>
                 </table>
@@ -1358,24 +1358,24 @@ class PostQuality_Admin
 ?>
                 <!-- Roles (story 42, Pro: locked, not hidden, on a free site). The site's roles are the store: sanitize_settings() writes them. -->
                 <h2 class="pqm-section-gap"><?php
-                    esc_html_e('What each role can do', 'post-quality-manager');
+                    esc_html_e('What each role can do', 'postquality');
                     if (!$is_pro): ?> <span class="dashicons dashicons-lock pqm-section-lock" aria-hidden="true"></span><?php endif;
                 ?></h2>
                 <?php if (!$is_pro): ?>
-                <p class="description pqm-locked-note"><?php esc_html_e('Available with Pro. Upgrade to choose what each role can do — until then, every role keeps what is shown here.', 'post-quality-manager'); ?></p>
+                <p class="description pqm-locked-note"><?php esc_html_e('Available with Pro. Upgrade to choose what each role can do — until then, every role keeps what is shown here.', 'postquality'); ?></p>
                 <fieldset disabled class="pqm-locked-section">
                 <?php endif; ?>
-                <p class="description"><?php esc_html_e('Saving applies these choices to every user with that role. Locked rows belong to roles that run the whole site, such as Administrator: you cannot take anything away from them.', 'post-quality-manager'); ?></p>
+                <p class="description"><?php esc_html_e('Saving applies these choices to every user with that role. Locked rows belong to roles that run the whole site, such as Administrator: you cannot take anything away from them.', 'postquality'); ?></p>
                 <?php /* Tells "tab posted with every box cleared" from "tab not
                        posted"; inert (never posted) inside the locked fieldset. */ ?>
                 <input type="hidden" name="postquality_settings[roles_posted]" value="1" />
                 <?php /* Bug 108: no layout of six columns fits a phone, so the table scrolls in this frame, not the page.
                        Focusable and labelled, as on Post Reviews: on a free site no box inside can take focus. */ ?>
-                <div class="pqm-roles-scroll" role="region" aria-label="<?php esc_attr_e('What each role can do', 'post-quality-manager'); ?>" tabindex="0">
+                <div class="pqm-roles-scroll" role="region" aria-label="<?php esc_attr_e('What each role can do', 'postquality'); ?>" tabindex="0">
                 <table class="widefat striped pqm-roles-table">
                     <thead>
                         <tr>
-                            <th scope="col"><?php esc_html_e('Role', 'post-quality-manager'); ?></th>
+                            <th scope="col"><?php esc_html_e('Role', 'postquality'); ?></th>
                             <?php foreach (self::role_cap_labels__premium_only() as $cap_label): ?>
                             <th scope="col"><?php echo esc_html($cap_label); ?></th>
                             <?php endforeach; ?>
@@ -1405,14 +1405,14 @@ class PostQuality_Admin
                                        aria-label="<?php echo esc_attr($role_label . ': ' . $cap_label); ?>"<?php
                                 if ($cap === 'postquality_view_reviews'): ?> aria-describedby="<?php echo esc_attr($hint_id); ?>"<?php endif;
                                 checked(in_array($cap, $row_checked, true)); disabled($pinned); ?> /><?php
-                                if ($cap === 'postquality_view_reviews'): ?><span class="pqm-role-hint" id="<?php echo esc_attr($hint_id); ?>"><?php esc_html_e('Without this, the role does not see Dashboard or Post Reviews.', 'post-quality-manager'); ?></span><?php endif; ?></td>
+                                if ($cap === 'postquality_view_reviews'): ?><span class="pqm-role-hint" id="<?php echo esc_attr($hint_id); ?>"><?php esc_html_e('Without this, the role does not see Dashboard or Post Reviews.', 'postquality'); ?></span><?php endif; ?></td>
                             <?php endforeach; ?>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
                 </div>
-                <p class="description"><?php esc_html_e('A role with Run paid agents is not subject to the monthly quota (Usage & Limits).', 'post-quality-manager'); ?></p>
+                <p class="description"><?php esc_html_e('A role with Run paid agents is not subject to the monthly quota (Usage & Limits).', 'postquality'); ?></p>
                 <?php if (!$is_pro): ?></fieldset><?php endif; ?>
                 </div><!-- #pqm-panel-roles -->
 <?php
@@ -1427,15 +1427,15 @@ class PostQuality_Admin
     private static function agent_labels(): array
     {
         $labels = [
-            'review'    => __('Review Agent', 'post-quality-manager'),
-            'takeaways' => __('Key Takeaways Agent', 'post-quality-manager'),
+            'review'    => __('Review Agent', 'postquality'),
+            'takeaways' => __('Key Takeaways Agent', 'postquality'),
         ];
         if ( postquality_fs()->is__premium_only() ) {
             $labels += [
-                'sources'   => __('Sources Agent', 'post-quality-manager'),
-                'seo'       => __('SEO Agent', 'post-quality-manager'),
-                'audit'     => __('Audit Agent', 'post-quality-manager'),
-                'rewrite'   => __('Rewrite Agent', 'post-quality-manager'),
+                'sources'   => __('Sources Agent', 'postquality'),
+                'seo'       => __('SEO Agent', 'postquality'),
+                'audit'     => __('Audit Agent', 'postquality'),
+                'rewrite'   => __('Rewrite Agent', 'postquality'),
             ];
         }
 
@@ -1454,7 +1454,7 @@ class PostQuality_Admin
     {
 ?>
         <div class="wrap pqm-wrap">
-            <h1><?php esc_html_e('n8n Workflow', 'post-quality-manager'); ?></h1>
+            <h1><?php esc_html_e('n8n Workflow', 'postquality'); ?></h1>
 
             <?php
             // Story 36: the setup dialog (src/setup/) mounts here — the Modal
@@ -1610,34 +1610,34 @@ class PostQuality_Admin
         $details  = []; // sentences under the main one, each its own <p>
         switch ($kind) {
             case 'not-set-up':
-                $sentence = __('Not connected to n8n yet.', 'post-quality-manager');
+                $sentence = __('Not connected to n8n yet.', 'postquality');
                 break;
             case 'connected':
                 /* translators: %s: the n8n instance's host, e.g. "n8n.example.com" */
-                $sentence = sprintf(__('Connected to n8n at %s. The workflow is not set up yet.', 'post-quality-manager'), $state['host']);
+                $sentence = sprintf(__('Connected to n8n at %s. The workflow is not set up yet.', 'postquality'), $state['host']);
                 break;
             case 'manual':
-                $sentence  = __('Setting up by hand.', 'post-quality-manager');
+                $sentence  = __('Setting up by hand.', 'postquality');
                 $details[] = ($state['reason']['kind'] ?? '') === 'probe'
                     ? sprintf(
                         /* translators: 1: date of the check, 2: why it did not pass, e.g. "n8n answered 404: the public API is turned off…" */
-                        __('On %1$s, the n8n connection check did not pass: %2$s', 'post-quality-manager'),
+                        __('On %1$s, the n8n connection check did not pass: %2$s', 'postquality'),
                         $state['reason']['at'],
                         $state['reason']['message']
                     )
-                    : __('You chose to set up n8n by hand.', 'post-quality-manager');
+                    : __('You chose to set up n8n by hand.', 'postquality');
                 break;
             case 'set-up':
                 $sentence = $state['checked']
-                    ? __('Your workflow answers.', 'post-quality-manager')
-                    : __('Saved, not checked yet.', 'post-quality-manager');
+                    ? __('Your workflow answers.', 'postquality')
+                    : __('Saved, not checked yet.', 'postquality');
                 break;
             default: // needs-attention
                 switch ($state['problem']) {
                     case 'failed':
                         $sentence = sprintf(
                             /* translators: 1: when, e.g. "just now" or "3 hours ago", 2: why the test failed, e.g. "n8n responded with 404…" */
-                            __('The last test %1$s did not pass: %2$s', 'post-quality-manager'),
+                            __('The last test %1$s did not pass: %2$s', 'postquality'),
                             self::when($report['failed']['at']),
                             $report['failed']['message']
                         );
@@ -1649,30 +1649,30 @@ class PostQuality_Admin
                         // The notes sit above statements, where Freemius's re-print of the Free build keeps them (bug 125).
                         if ($report['version'] > 0) {
                             /* translators: 1: the workflow's version, 2: the version this plugin needs */
-                            $sentence = sprintf(__('Your workflow is version %1$d; this plugin needs %2$d.', 'post-quality-manager'), $report['version'], POSTQUALITY_WORKFLOW_VERSION);
+                            $sentence = sprintf(__('Your workflow is version %1$d; this plugin needs %2$d.', 'postquality'), $report['version'], POSTQUALITY_WORKFLOW_VERSION);
                         } else {
                             /* translators: %d: the version this plugin needs */
-                            $sentence = sprintf(__('Your workflow is an older version that does not report its number; this plugin needs %d.', 'post-quality-manager'), POSTQUALITY_WORKFLOW_VERSION);
+                            $sentence = sprintf(__('Your workflow is an older version that does not report its number; this plugin needs %d.', 'postquality'), POSTQUALITY_WORKFLOW_VERSION);
                         }
                         break;
                     default: // free
-                        $sentence = __('Your workflow is the Free variant: it lacks the Sources, SEO, Audit and Rewrite branches.', 'post-quality-manager');
+                        $sentence = __('Your workflow is the Free variant: it lacks the Sources, SEO, Audit and Rewrite branches.', 'postquality');
                 }
                 if (in_array($state['problem'], ['outdated', 'free'], true)) {
                     // 6 = the first version with a per-site webhook path (postquality_webhook_path()):
                     // only an older workflow gets a new production URL on re-import; an
                     // in-place update (entry 9) keeps the URL whatever the version.
                     if ($state['managed']) {
-                        $details[] = __('The plugin can update it in place: the workflow\'s nodes are replaced; its credentials, webhook path and name stay.', 'post-quality-manager');
+                        $details[] = __('The plugin can update it in place: the workflow\'s nodes are replaced; its credentials, webhook path and name stay.', 'postquality');
                         if ( postquality_fs()->is__premium_only() ) {
                             // Bug 113 (decision 3): the update creates the WordPress credential the map lacks, with the viewer's Application Password.
                             $map = get_option(PostQuality_N8n::SETUP_OPTION, []);
                             if (empty($map['credentials']['wordpress']) && wp_is_application_passwords_available_for_user(wp_get_current_user())) {
-                                $details[] = __('Update workflow also creates an Application Password on your profile, so n8n can save rewrites; the plugin revokes it when the setup is removed.', 'post-quality-manager');
+                                $details[] = __('Update workflow also creates an Application Password on your profile, so n8n can save rewrites; the plugin revokes it when the setup is removed.', 'postquality');
                             }
                         }
                     } elseif ($state['problem'] === 'outdated' && $report['version'] < 6) {
-                        $details[] = __('A re-import gives it a new production URL.', 'post-quality-manager');
+                        $details[] = __('A re-import gives it a new production URL.', 'postquality');
                     }
                 }
         }
@@ -1680,25 +1680,25 @@ class PostQuality_Admin
         if ($report !== null && ($report['version'] > 0 || $report['at'] > 0)) {
             if ($report['version'] > 0) {
                 /* translators: %d: workflow version number */
-                $version = sprintf(__('Version %d', 'post-quality-manager'), $report['version']);
+                $version = sprintf(__('Version %d', 'postquality'), $report['version']);
             } else {
-                $version = __('An older version that does not report its number', 'post-quality-manager');
+                $version = __('An older version that does not report its number', 'postquality');
             }
             if ($report['at'] === 0) {
                 // Stored by a pre-v5 plugin: a command reported it, time unknown.
-                $how = __('reported by a command', 'post-quality-manager');
+                $how = __('reported by a command', 'postquality');
             } else {
                 if ($report['via'] === 'test') {
                     /* translators: %s: when, e.g. "just now" or "3 hours ago" */
-                    $format = __('checked %s by a test', 'post-quality-manager');
+                    $format = __('checked %s by a test', 'postquality');
                 } else {
                     /* translators: %s: when, e.g. "just now" or "3 hours ago" */
-                    $format = __('checked %s by a command', 'post-quality-manager');
+                    $format = __('checked %s by a command', 'postquality');
                 }
                 $how = sprintf($format, self::when($report['at']));
             }
             /* translators: 1: "Version 6" or "An older version…", 2: "checked just now by a test" */
-            $version_line = sprintf(__('%1$s · %2$s.', 'post-quality-manager'), $version, $how);
+            $version_line = sprintf(__('%1$s · %2$s.', 'postquality'), $version, $how);
         }
 
         // The one primary action, and whether Test again joins it as a secondary.
@@ -1706,17 +1706,17 @@ class PostQuality_Admin
         $setup_button = static fn(string $label, string $step = ''): string => !self::app_built() ? '' : '<button type="button" class="button button-primary pqm-open-setup"'
             . ($step !== '' ? ' data-step="' . esc_attr($step) . '"' : '') . '>' . esc_html($label) . '</button>';
         $test_button  = static fn(bool $primary): string => '<button type="button" class="button' . ($primary ? ' button-primary' : '') . ' pqm-test-connection">'
-            . esc_html($primary && $kind === 'set-up' ? __('Test the connection', 'post-quality-manager') : __('Test again', 'post-quality-manager')) . '</button>';
+            . esc_html($primary && $kind === 'set-up' ? __('Test the connection', 'postquality') : __('Test again', 'postquality')) . '</button>';
         $fix_button   = static fn(string $fix, bool $primary): string => $fix === 'update'
             ? '<button type="button" class="button' . ($primary ? ' button-primary' : '') . ' pqm-update-workflow" data-pqm-post="n8n/workflow"'
                 . ($state['adopted'] ? ' data-pqm-confirm="update"' : '') . ' data-pqm-busy="' // story 76: the island asks first
-                . esc_attr__('Updating the workflow…', 'post-quality-manager') . '">' . esc_html__('Update workflow', 'post-quality-manager') . '</button>'
-            : '<a class="button' . ($primary ? ' button-primary' : '') . ' pqm-reimport" href="#pqm-by-hand">' . esc_html__('Re-import the workflow', 'post-quality-manager') . '</a>';
+                . esc_attr__('Updating the workflow…', 'postquality') . '">' . esc_html__('Update workflow', 'postquality') . '</button>'
+            : '<a class="button' . ($primary ? ' button-primary' : '') . ' pqm-reimport" href="#pqm-by-hand">' . esc_html__('Re-import the workflow', 'postquality') . '</a>';
         $primary = '';
         switch ($kind) {
             case 'not-set-up':
             case 'connected':
-                $primary = $setup_button(__('Set up n8n', 'post-quality-manager'));
+                $primary = $setup_button(__('Set up n8n', 'postquality'));
                 break;
             case 'manual':
                 $primary = ''; // Save and test, under step 4 of the open Set up by hand
@@ -1725,9 +1725,9 @@ class PostQuality_Admin
                 if (!$state['checked']) {
                     $primary = $test_button(true);
                 } elseif ($state['has_result']) {
-                    $primary = '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=postquality-posts')) . '">' . esc_html__('Open Post Reviews', 'post-quality-manager') . '</a>';
+                    $primary = '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=postquality-posts')) . '">' . esc_html__('Open Post Reviews', 'postquality') . '</a>';
                 } else {
-                    $primary = $setup_button(__('Run your first review', 'post-quality-manager'), 'review');
+                    $primary = $setup_button(__('Run your first review', 'postquality'), 'review');
                 }
                 break;
             default:
@@ -1742,7 +1742,7 @@ class PostQuality_Admin
             $open = self::open_setup_steps();
             if ($open !== []) {
                 /* translators: %s: the open steps, e.g. "Blog Profile, scheduled reviews" */
-                $finish     = sprintf(__('Finish setting up: %s', 'post-quality-manager'), implode(__(', ', 'post-quality-manager'), $open));
+                $finish     = sprintf(__('Finish setting up: %s', 'postquality'), implode(__(', ', 'postquality'), $open));
                 $secondary .= ($secondary !== '' ? ' ' : '') . '<button type="button" class="button-link pqm-open-setup">' . esc_html($finish) . '</button>';
             }
         }
@@ -1759,11 +1759,11 @@ class PostQuality_Admin
             'webhook'    => in_array($kind, ['set-up', 'needs-attention'], true),
         ];
         $by_hand_link = '<p><a href="#pqm-by-hand" class="pqm-by-hand-link" data-pqm-post="setup" data-pqm-body="' . esc_attr((string) wp_json_encode(['manual' => true]))
-            . '" data-pqm-focus="pqm-by-hand">' . esc_html__('Set up by hand instead', 'post-quality-manager') . '</a></p>';
+            . '" data-pqm-focus="pqm-by-hand">' . esc_html__('Set up by hand instead', 'postquality') . '</a></p>';
         // Story 106: the way back from the stored choice (never from a failed check; state 3 has no URL), under its
         // reason. It opens the dialog, which removes the choice (POST /setup {manual: false}); no dialog without the build.
         $guided_link = $kind === 'manual' && ($state['reason']['kind'] ?? '') === 'choice' && self::app_built()
-            ? '<p><button type="button" class="button-link pqm-open-setup" data-step="guided">' . esc_html__('Use the guided setup instead', 'post-quality-manager') . '</button></p>'
+            ? '<p><button type="button" class="button-link pqm-open-setup" data-step="guided">' . esc_html__('Use the guided setup instead', 'postquality') . '</button></p>'
             : '';
 ?>
         <div class="pqm-workflow-status" data-state="<?php echo esc_attr($accent); ?>">
@@ -1788,37 +1788,37 @@ class PostQuality_Admin
         }
         ?>
         <?php if ($kind === 'not-set-up'): ?>
-        <p><?php esc_html_e('The setup asks for three values: your n8n address, an n8n API key with an expiry date, and an Anthropic API key. The plugin then creates everything in n8n for you: the credentials, the workflow and its publication.', 'post-quality-manager'); ?></p>
+        <p><?php esc_html_e('The setup asks for three values: your n8n address, an n8n API key with an expiry date, and an Anthropic API key. The plugin then creates everything in n8n for you: the credentials, the workflow and its publication.', 'postquality'); ?></p>
         <?php echo wp_kses($by_hand_link, self::BY_HAND_LINK_HTML); ?>
         <?php elseif ($kind === 'connected'): ?>
         <?php if ($state['leftovers']): ?>
-        <div class="notice notice-info inline pqm-inline-notice"><p><?php esc_html_e('An earlier setup left a workflow or credentials in n8n. Setting up removes them first.', 'post-quality-manager'); ?></p></div>
+        <div class="notice notice-info inline pqm-inline-notice"><p><?php esc_html_e('An earlier setup left a workflow or credentials in n8n. Setting up removes them first.', 'postquality'); ?></p></div>
         <?php endif; ?>
         <?php echo wp_kses($by_hand_link, self::BY_HAND_LINK_HTML); ?>
         <?php endif; ?>
 
         <?php if ($disclosures['by-hand']): ?>
         <details class="pqm-disclosure" id="pqm-by-hand"<?php echo $kind === 'manual' ? ' open' : ''; ?>>
-            <summary><h2><?php esc_html_e('Set up by hand', 'post-quality-manager'); ?></h2></summary>
+            <summary><h2><?php esc_html_e('Set up by hand', 'postquality'); ?></h2></summary>
             <?php self::render_workflow_file($settings, $kind === 'manual'); ?>
         </details>
         <?php endif; ?>
         <?php if ($disclosures['connection']): ?>
         <details class="pqm-disclosure" id="pqm-n8n-connection">
-            <summary><h2><?php esc_html_e('n8n connection', 'post-quality-manager'); ?></h2></summary>
+            <summary><h2><?php esc_html_e('n8n connection', 'postquality'); ?></h2></summary>
             <?php // n8n provisioning, entry 1: src/n8n-connection/ over GET|POST|DELETE /n8n/connection; adoption (entry 8) inside it. ?>
             <?php self::render_app_root('pqm-n8n-connection-root'); ?>
         </details>
         <?php endif; ?>
         <?php if ($disclosures['webhook']): ?>
         <details class="pqm-disclosure" id="pqm-webhook">
-            <summary><h2><?php esc_html_e('Webhook', 'post-quality-manager'); ?></h2></summary>
+            <summary><h2><?php esc_html_e('Webhook', 'postquality'); ?></h2></summary>
             <?php self::render_webhook_form($settings, false, 'disclosure'); ?>
-            <?php self::render_copy_value(__('Webhook token', 'post-quality-manager'), (string) $settings['webhook_token']); ?>
-            <p class="description"><?php /* translators: %s: the header name, X-PQM-Token */ echo esc_html(sprintf(__('Shared secret for both directions, always in the %s header: this site sends it to start the workflow (the webhook credential in n8n holds the same value), and n8n sends it back with the results.', 'post-quality-manager'), PostQuality_N8n::TOKEN_HEADER)); ?></p>
+            <?php self::render_copy_value(__('Webhook token', 'postquality'), (string) $settings['webhook_token']); ?>
+            <p class="description"><?php /* translators: %s: the header name, X-PQM-Token */ echo esc_html(sprintf(__('Shared secret for both directions, always in the %s header: this site sends it to start the workflow (the webhook credential in n8n holds the same value), and n8n sends it back with the results.', 'postquality'), PostQuality_N8n::TOKEN_HEADER)); ?></p>
             <?php if ($state['managed']): ?>
-            <p><button type="button" class="button pqm-rotate-token" data-pqm-post="n8n/token" data-pqm-busy="<?php esc_attr_e('Rotating the token…', 'post-quality-manager'); ?>"><?php esc_html_e('Rotate token', 'post-quality-manager'); ?></button></p>
-            <p class="description"><?php esc_html_e('Writes a new token into the webhook credential in n8n and here, then tests the connection: the old token stops working at once.', 'post-quality-manager'); ?></p>
+            <p><button type="button" class="button pqm-rotate-token" data-pqm-post="n8n/token" data-pqm-busy="<?php esc_attr_e('Rotating the token…', 'postquality'); ?>"><?php esc_html_e('Rotate token', 'postquality'); ?></button></p>
+            <p class="description"><?php esc_html_e('Writes a new token into the webhook credential in n8n and here, then tests the connection: the old token stops working at once.', 'postquality'); ?></p>
             <?php endif; ?>
         </details>
         <?php endif; ?>
@@ -1836,11 +1836,11 @@ class PostQuality_Admin
     {
         $steps = (array) (get_option(POSTQUALITY_SETUP_OPTION, [])['steps'] ?? []);
         $names = [
-            'profile'   => __('Blog Profile', 'post-quality-manager'),
-            'standards' => __('Editorial Standards', 'post-quality-manager'),
+            'profile'   => __('Blog Profile', 'postquality'),
+            'standards' => __('Editorial Standards', 'postquality'),
         ];
         if ( postquality_fs()->is__premium_only() ) {
-            $names['schedule'] = __('scheduled reviews', 'post-quality-manager');
+            $names['schedule'] = __('scheduled reviews', 'postquality');
         }
 
         return array_values(array_diff_key($names, array_filter($steps)));
@@ -1850,11 +1850,11 @@ class PostQuality_Admin
     private static function when(int $at): string
     {
         if (time() - $at < MINUTE_IN_SECONDS) {
-            return __('just now', 'post-quality-manager');
+            return __('just now', 'postquality');
         }
 
         /* translators: %s: time span, e.g. "3 hours" */
-        return sprintf(__('%s ago', 'post-quality-manager'), human_time_diff($at));
+        return sprintf(__('%s ago', 'postquality'), human_time_diff($at));
     }
 
     /**
@@ -1868,7 +1868,7 @@ class PostQuality_Admin
             return;
         }
 ?>
-        <div class="notice notice-warning inline pqm-inline-notice"><p><?php esc_html_e('Application Passwords are turned off on this site, so no WordPress credential can be created for this user. Rewrite stays off until they are available and a WordPress credential is set in n8n on the Update WP Post (Rewrite) node.', 'post-quality-manager'); ?></p></div>
+        <div class="notice notice-warning inline pqm-inline-notice"><p><?php esc_html_e('Application Passwords are turned off on this site, so no WordPress credential can be created for this user. Rewrite stays off until they are available and a WordPress credential is set in n8n on the Update WP Post (Rewrite) node.', 'postquality'); ?></p></div>
 <?php
     }
 
@@ -1885,12 +1885,12 @@ class PostQuality_Admin
         $id = 'pqm_webhook_url_' . ($place === 'step' ? 'step' : 'disclosure'); // both forms may share a page
 ?>
         <form class="pqm-webhook-form" data-pqm-post="setup/connect">
-            <label class="pqm-copy-label" for="<?php echo esc_attr($id); ?>"><?php esc_html_e('n8n Webhook URL', 'post-quality-manager'); ?></label>
+            <label class="pqm-copy-label" for="<?php echo esc_attr($id); ?>"><?php esc_html_e('n8n Webhook URL', 'postquality'); ?></label>
             <span class="pqm-copy-controls">
                 <input type="url" id="<?php echo esc_attr($id); ?>" name="webhook_url" class="regular-text code pqm-webhook-url-field"
                        value="<?php echo esc_attr((string) $settings['n8n_webhook_url']); ?>"
                        placeholder="<?php echo esc_attr('https://your-n8n.example.com/webhook/' . postquality_webhook_path()); ?>" />
-                <button type="submit" class="button<?php echo $primary ? ' button-primary' : ''; ?> pqm-save-webhook" data-pqm-busy="<?php esc_attr_e('Saving and testing…', 'post-quality-manager'); ?>"><?php esc_html_e('Save and test', 'post-quality-manager'); ?></button>
+                <button type="submit" class="button<?php echo $primary ? ' button-primary' : ''; ?> pqm-save-webhook" data-pqm-busy="<?php esc_attr_e('Saving and testing…', 'postquality'); ?>"><?php esc_html_e('Save and test', 'postquality'); ?></button>
             </span>
         </form>
 <?php
@@ -1904,18 +1904,18 @@ class PostQuality_Admin
     private static function render_agent_table(array $settings, array $registry): void
     {
 ?>
-                <h2 class="pqm-section-gap"><?php esc_html_e('What Each Agent Sends to Claude', 'post-quality-manager'); ?></h2>
-                <p class="description"><?php esc_html_e('These values travel with every command, so a model change here applies on the next command — no n8n re-import needed. Only plugin updates that change the workflow itself need an update in n8n.', 'post-quality-manager'); ?></p>
+                <h2 class="pqm-section-gap"><?php esc_html_e('What Each Agent Sends to Claude', 'postquality'); ?></h2>
+                <p class="description"><?php esc_html_e('These values travel with every command, so a model change here applies on the next command — no n8n re-import needed. Only plugin updates that change the workflow itself need an update in n8n.', 'postquality'); ?></p>
                 <?php /* Bug 130: on a phone, or with a long custom id, the table scrolls in this frame, not past the window. */ ?>
-                <div class="pqm-llm-scroll" role="region" aria-label="<?php esc_attr_e('What Each Agent Sends to Claude', 'post-quality-manager'); ?>" tabindex="0">
+                <div class="pqm-llm-scroll" role="region" aria-label="<?php esc_attr_e('What Each Agent Sends to Claude', 'postquality'); ?>" tabindex="0">
                 <table class="widefat striped pqm-llm-preview">
                     <thead>
                         <tr>
-                            <th><?php esc_html_e('Agent', 'post-quality-manager'); ?></th>
-                            <th><?php esc_html_e('Model', 'post-quality-manager'); ?></th>
-                            <th><?php esc_html_e('Reasoning Effort', 'post-quality-manager'); ?></th>
-                            <th><?php esc_html_e('Temperature', 'post-quality-manager'); ?></th>
-                            <th><?php esc_html_e('Max Output Tokens', 'post-quality-manager'); ?></th>
+                            <th><?php esc_html_e('Agent', 'postquality'); ?></th>
+                            <th><?php esc_html_e('Model', 'postquality'); ?></th>
+                            <th><?php esc_html_e('Reasoning Effort', 'postquality'); ?></th>
+                            <th><?php esc_html_e('Temperature', 'postquality'); ?></th>
+                            <th><?php esc_html_e('Max Output Tokens', 'postquality'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1946,8 +1946,8 @@ class PostQuality_Admin
     private static function render_model_options(array $registry, string $selected): void
     {
         $groups = [
-            'current' => __('Current models', 'post-quality-manager'),
-            'earlier' => __('Earlier models', 'post-quality-manager'),
+            'current' => __('Current models', 'postquality'),
+            'earlier' => __('Earlier models', 'postquality'),
         ];
         foreach ($groups as $group => $group_label):
 ?>
@@ -1958,7 +1958,7 @@ class PostQuality_Admin
                                         echo esc_html($model['label']);
                                         if ($model['pricing']) {
                                             /* translators: %s: price per million tokens, input / output */
-                                            echo esc_html(sprintf(__(' (%s per MTok)', 'post-quality-manager'), $model['pricing']));
+                                            echo esc_html(sprintf(__(' (%s per MTok)', 'postquality'), $model['pricing']));
                                         }
                                         ?>
                                     </option>
@@ -1990,64 +1990,64 @@ class PostQuality_Admin
         $claude   = $names['anthropic'];
         $download = wp_nonce_url(admin_url('admin-post.php?action=postquality_download_workflow'), 'postquality_download_workflow');
         $n8n_url  = self::n8n_editor_url((string) $settings['n8n_webhook_url']);
-        $name     = __('Credential name', 'post-quality-manager');
+        $name     = __('Credential name', 'postquality');
 
         // The Free template has no Rewrite branch: two credentials, two Claude nodes.
-        $claude_type = __('Type: Header Auth. Goes in the two Claude nodes.', 'post-quality-manager');
-        $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, even if one is already set. Last, open each node — the Webhook Trigger and the two Claude nodes — and check the credential name.', 'post-quality-manager');
+        $claude_type = __('Type: Header Auth. Goes in the two Claude nodes.', 'postquality');
+        $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, even if one is already set. Last, open each node — the Webhook Trigger and the two Claude nodes — and check the credential name.', 'postquality');
         $nodes_pick  = sprintf(
             /* translators: 1: credential name, e.g. "Post Quality webhook - example.com", 2: credential name "Anthropic - Claude" */
-            esc_html__('Pick %1$s in the Webhook Trigger and %2$s in the two Claude nodes.', 'post-quality-manager'),
+            esc_html__('Pick %1$s in the Webhook Trigger and %2$s in the two Claude nodes.', 'postquality'),
             '<strong>' . esc_html($webhook) . '</strong>',
             '<strong>' . esc_html($claude) . '</strong>'
         );
         if ( postquality_fs()->is__premium_only() ) {
-            $claude_type = __('Type: Header Auth. Goes in the six Claude nodes.', 'post-quality-manager');
-            $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, and Update WP Post (Rewrite) and pick the WordPress one, even if one is already set. Last, open each node — the Webhook Trigger, the six Claude nodes and Update WP Post (Rewrite) — and check the credential name.', 'post-quality-manager');
+            $claude_type = __('Type: Header Auth. Goes in the six Claude nodes.', 'postquality');
+            $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, and Update WP Post (Rewrite) and pick the WordPress one, even if one is already set. Last, open each node — the Webhook Trigger, the six Claude nodes and Update WP Post (Rewrite) — and check the credential name.', 'postquality');
             $nodes_pick  = sprintf(
                 /* translators: 1: credential name, e.g. "Post Quality webhook - example.com", 2: credential name "Anthropic - Claude", 3: credential name, e.g. "WordPress - example.com" */
-                esc_html__('Pick %1$s in the Webhook Trigger, %2$s in the six Claude nodes and %3$s in Update WP Post (Rewrite).', 'post-quality-manager'),
+                esc_html__('Pick %1$s in the Webhook Trigger, %2$s in the six Claude nodes and %3$s in Update WP Post (Rewrite).', 'postquality'),
                 '<strong>' . esc_html($webhook) . '</strong>',
                 '<strong>' . esc_html($claude) . '</strong>',
                 '<strong>' . esc_html($names['wordpress']) . '</strong>'
             );
         }
 ?>
-        <p class="description"><?php esc_html_e('The steps to set up n8n by hand, and to re-import the workflow after a plugin update. To have the plugin set n8n up for you instead, connect your n8n with an API key under "n8n connection".', 'post-quality-manager'); ?></p>
+        <p class="description"><?php esc_html_e('The steps to set up n8n by hand, and to re-import the workflow after a plugin update. To have the plugin set n8n up for you instead, connect your n8n with an API key under "n8n connection".', 'postquality'); ?></p>
 
         <ol class="pqm-workflow-steps">
             <li>
-                <h3><?php esc_html_e('Import the workflow', 'post-quality-manager'); ?></h3>
-                <div class="notice notice-warning inline pqm-inline-notice"><p><?php esc_html_e('Before you import: n8n fills in credentials by itself. A node gets the credential of its type you saved most recently, even one made for another workflow, when it is imported or opened; and a credential you pick in one node is added to every other node of that type that has none. Both Header Auth credentials share a type, so follow the order in step 3 and check the name in each node.', 'post-quality-manager'); ?></p></div>
+                <h3><?php esc_html_e('Import the workflow', 'postquality'); ?></h3>
+                <div class="notice notice-warning inline pqm-inline-notice"><p><?php esc_html_e('Before you import: n8n fills in credentials by itself. A node gets the credential of its type you saved most recently, even one made for another workflow, when it is imported or opened; and a credential you pick in one node is added to every other node of that type that has none. Both Header Auth credentials share a type, so follow the order in step 3 and check the name in each node.', 'postquality'); ?></p></div>
                 <p><?php
                     printf(
                         /* translators: %s: "your n8n", linked to the n8n instance when its address is known, else "n8n" */
-                        esc_html__('Download the workflow, then in %s open a new, empty workflow, open the workflow menu (the three dots right after the workflow\'s name, at the top left) and choose "Import", then "From file" — in n8n 3, "Import JSON". Pick the file you downloaded.', 'post-quality-manager'),
-                        $n8n_url !== '' ? '<a href="' . esc_url($n8n_url) . '">' . esc_html__('your n8n', 'post-quality-manager') . '</a>' : esc_html__('n8n', 'post-quality-manager')
+                        esc_html__('Download the workflow, then in %s open a new, empty workflow, open the workflow menu (the three dots right after the workflow\'s name, at the top left) and choose "Import", then "From file" — in n8n 3, "Import JSON". Pick the file you downloaded.', 'postquality'),
+                        $n8n_url !== '' ? '<a href="' . esc_url($n8n_url) . '">' . esc_html__('your n8n', 'postquality') . '</a>' : esc_html__('n8n', 'postquality')
                     );
                 ?></p>
-                <p><a href="<?php echo esc_url($download); ?>" class="button"><?php esc_html_e('Download n8n workflow', 'post-quality-manager'); ?></a></p>
+                <p><a href="<?php echo esc_url($download); ?>" class="button"><?php esc_html_e('Download n8n workflow', 'postquality'); ?></a></p>
             </li>
             <li>
-                <h3><?php esc_html_e('Create the credentials', 'post-quality-manager'); ?></h3>
-                <p><?php esc_html_e('n8n keeps secrets in credentials. To add one, open the arrow beside "Create workflow" on the n8n Overview page, choose "Create credential", search for the type and fill in the fields below. n8n names a new credential after its type: rename each one to the credential name shown, the name that tells the two Header Auth credentials apart in step 3.', 'post-quality-manager'); ?></p>
+                <h3><?php esc_html_e('Create the credentials', 'postquality'); ?></h3>
+                <p><?php esc_html_e('n8n keeps secrets in credentials. To add one, open the arrow beside "Create workflow" on the n8n Overview page, choose "Create credential", search for the type and fill in the fields below. n8n names a new credential after its type: rename each one to the credential name shown, the name that tells the two Header Auth credentials apart in step 3.', 'postquality'); ?></p>
                 <div class="pqm-workflow-credential">
                     <h4><?php echo esc_html($webhook); ?></h4>
                     <?php self::render_copy_value($name, $webhook, $webhook); ?>
-                    <p><?php esc_html_e('Type: Header Auth. Goes in the Webhook Trigger only, so only this site can start the workflow.', 'post-quality-manager'); ?></p>
-                    <?php self::render_copy_value(__('Name', 'post-quality-manager'), PostQuality_N8n::TOKEN_HEADER, $webhook); ?>
-                    <?php self::render_copy_value(__('Value', 'post-quality-manager'), (string) $settings['webhook_token'], $webhook); ?>
+                    <p><?php esc_html_e('Type: Header Auth. Goes in the Webhook Trigger only, so only this site can start the workflow.', 'postquality'); ?></p>
+                    <?php self::render_copy_value(__('Name', 'postquality'), PostQuality_N8n::TOKEN_HEADER, $webhook); ?>
+                    <?php self::render_copy_value(__('Value', 'postquality'), (string) $settings['webhook_token'], $webhook); ?>
                 </div>
                 <div class="pqm-workflow-credential">
                     <h4><?php echo esc_html($claude); ?></h4>
                     <?php self::render_copy_value($name, $claude, $claude); ?>
                     <p><?php echo esc_html($claude_type); ?></p>
-                    <?php self::render_copy_value(__('Name', 'post-quality-manager'), 'x-api-key', $claude); ?>
+                    <?php self::render_copy_value(__('Name', 'postquality'), 'x-api-key', $claude); ?>
                     <p><?php
                         printf(
                             /* translators: %s: link to the API keys page of the Anthropic Console */
-                            esc_html__('Value: your Anthropic API key. Create one on the %s.', 'post-quality-manager'),
-                            '<a href="' . esc_url('https://platform.claude.com/settings/keys') . '">' . esc_html__('API keys page of the Anthropic Console', 'post-quality-manager') . '</a>'
+                            esc_html__('Value: your Anthropic API key. Create one on the %s.', 'postquality'),
+                            '<a href="' . esc_url('https://platform.claude.com/settings/keys') . '">' . esc_html__('API keys page of the Anthropic Console', 'postquality') . '</a>'
                         );
                     ?></p>
                 </div>
@@ -2058,23 +2058,23 @@ class PostQuality_Admin
                 ?>
             </li>
             <li>
-                <h3><?php esc_html_e('Check the credential in each node', 'post-quality-manager'); ?></h3>
+                <h3><?php esc_html_e('Check the credential in each node', 'postquality'); ?></h3>
                 <p><?php echo esc_html($nodes_hint); ?></p>
                 <p><?php echo wp_kses($nodes_pick, self::NODES_PICK_HTML); ?></p>
             </li>
             <li>
-                <h3><?php esc_html_e('Publish and connect', 'post-quality-manager'); ?></h3>
-                <p><?php esc_html_e('Save the workflow, then click "Publish" in the header above the canvas (older n8n versions: switch the "Active" toggle on).', 'post-quality-manager'); ?></p>
-                <p><?php esc_html_e('Re-importing over a workflow of version 6 or later? It uses this site\'s webhook path too, so n8n publishes the new one only once the old one is unpublished: open the old one, choose "Unpublish" from the arrow beside "Publish" (older versions: switch its "Active" toggle off), then publish the new one.', 'post-quality-manager'); ?></p>
+                <h3><?php esc_html_e('Publish and connect', 'postquality'); ?></h3>
+                <p><?php esc_html_e('Save the workflow, then click "Publish" in the header above the canvas (older n8n versions: switch the "Active" toggle on).', 'postquality'); ?></p>
+                <p><?php esc_html_e('Re-importing over a workflow of version 6 or later? It uses this site\'s webhook path too, so n8n publishes the new one only once the old one is unpublished: open the old one, choose "Unpublish" from the arrow beside "Publish" (older versions: switch its "Active" toggle off), then publish the new one.', 'postquality'); ?></p>
                 <p><?php
                     printf(
                         /* translators: %s: the end of the production URL, e.g. "/webhook/pqm-execute-example-com" */
-                        esc_html__('Double-click the Webhook Trigger, choose "Production URL" and copy the address: it ends in %s.', 'post-quality-manager'),
+                        esc_html__('Double-click the Webhook Trigger, choose "Production URL" and copy the address: it ends in %s.', 'postquality'),
                         '<code>' . esc_html('/webhook/' . postquality_webhook_path()) . '</code>'
                     );
                 ?></p>
-                <p class="description"><?php esc_html_e('Not the Test URL: an address with /webhook-test/ only listens while the n8n editor is open, so this site refuses it.', 'post-quality-manager'); ?></p>
-                <p><?php esc_html_e('Paste it here: the plugin saves it and tests the connection.', 'post-quality-manager'); ?></p>
+                <p class="description"><?php esc_html_e('Not the Test URL: an address with /webhook-test/ only listens while the n8n editor is open, so this site refuses it.', 'postquality'); ?></p>
+                <p><?php esc_html_e('Paste it here: the plugin saves it and tests the connection.', 'postquality'); ?></p>
                 <?php self::render_webhook_form($settings, $primary, 'step'); ?>
             </li>
         </ol>
@@ -2094,18 +2094,18 @@ class PostQuality_Admin
                 <div class="pqm-workflow-credential">
                     <h4><?php echo esc_html($credential); ?></h4>
                     <?php self::render_copy_value($name, $credential, $credential); ?>
-                    <p><?php esc_html_e('Type: Basic Auth. Goes in Update WP Post (Rewrite).', 'post-quality-manager'); ?></p>
-                    <?php self::render_copy_value(__('User', 'post-quality-manager'), (string) $user->user_login, $credential); ?>
+                    <p><?php esc_html_e('Type: Basic Auth. Goes in Update WP Post (Rewrite).', 'postquality'); ?></p>
+                    <?php self::render_copy_value(__('User', 'postquality'), (string) $user->user_login, $credential); ?>
                     <?php if (wp_is_application_passwords_available_for_user($user)): // core prints the profile section only then ?>
                     <p><?php
                         printf(
                             /* translators: %s: link to the Application Passwords section of the user's profile page */
-                            esc_html__('Password: an Application Password for this user, created in %s. n8n edits posts with it when you run Rewrite, so the user must be allowed to edit posts.', 'post-quality-manager'),
-                            '<a href="' . esc_url(admin_url('profile.php#application-passwords-section')) . '">' . esc_html__('Application Passwords on your profile page', 'post-quality-manager') . '</a>'
+                            esc_html__('Password: an Application Password for this user, created in %s. n8n edits posts with it when you run Rewrite, so the user must be allowed to edit posts.', 'postquality'),
+                            '<a href="' . esc_url(admin_url('profile.php#application-passwords-section')) . '">' . esc_html__('Application Passwords on your profile page', 'postquality') . '</a>'
                         );
                     ?></p>
                     <?php else: ?>
-                    <p><?php esc_html_e('Password: Application Passwords are turned off on this site, so none can be created for this user. Usually the site does not run on HTTPS; sometimes a security plugin turns them off. Only Rewrite needs this credential.', 'post-quality-manager'); ?></p>
+                    <p><?php esc_html_e('Password: Application Passwords are turned off on this site, so none can be created for this user. Usually the site does not run on HTTPS; sometimes a security plugin turns them off. Only Rewrite needs this credential.', 'postquality'); ?></p>
                     <?php endif; ?>
                 </div>
 <?php
@@ -2124,7 +2124,7 @@ class PostQuality_Admin
         $a11y_label = $label;
         if ($credential !== '') {
             /* translators: 1: credential name, e.g. "Anthropic - Claude", 2: the field, e.g. "Credential name" or "Value" */
-            $a11y_label = sprintf(__('%1$s: %2$s', 'post-quality-manager'), $credential, $label);
+            $a11y_label = sprintf(__('%1$s: %2$s', 'postquality'), $credential, $label);
         }
 ?>
         <div class="pqm-copy-row">
@@ -2134,8 +2134,8 @@ class PostQuality_Admin
                        aria-label="<?php echo esc_attr($a11y_label); ?>" />
                 <button type="button" class="button pqm-copy-button" aria-label="<?php
                     /* translators: %s: what the button copies, e.g. "Anthropic - Claude: Credential name" */
-                    echo esc_attr(sprintf(__('Copy %s', 'post-quality-manager'), $a11y_label));
-                ?>"><?php esc_html_e('Copy', 'post-quality-manager'); ?></button>
+                    echo esc_attr(sprintf(__('Copy %s', 'postquality'), $a11y_label));
+                ?>"><?php esc_html_e('Copy', 'postquality'); ?></button>
             </span>
             <p class="pqm-copy-feedback" aria-live="polite"></p>
         </div>
@@ -2162,13 +2162,13 @@ class PostQuality_Admin
     public static function download_workflow(): void
     {
         if (!current_user_can('postquality_manage_settings')) {
-            wp_die(esc_html__('Insufficient permissions.', 'post-quality-manager'));
+            wp_die(esc_html__('Insufficient permissions.', 'postquality'));
         }
         check_admin_referer('postquality_download_workflow');
 
         $json = postquality_workflow_json();
         if ($json === null) {
-            wp_die(esc_html__('Workflow template not found. Please reinstall the plugin.', 'post-quality-manager'));
+            wp_die(esc_html__('Workflow template not found. Please reinstall the plugin.', 'postquality'));
         }
 
         // The user is about to re-import: the last report no longer says
@@ -2199,7 +2199,7 @@ class PostQuality_Admin
     {
         $url = esc_url_raw($url);
         if ($url === '') {
-            return new WP_Error('pqm_webhook_url_empty', __('Enter your n8n webhook URL first.', 'post-quality-manager'), ['status' => 400]);
+            return new WP_Error('pqm_webhook_url_empty', __('Enter your n8n webhook URL first.', 'postquality'), ['status' => 400]);
         }
 
         // A stored test URL would finish the setup on a URL that misses
@@ -2278,7 +2278,7 @@ class PostQuality_Admin
             // Story 71: a 404 of the URL the plugin's own workflow listened on may
             // mean that workflow was deleted in n8n — one read by its id says so.
             if ($check_gone && $diagnose && ($ping['code'] ?? 0) === 404 && PostQuality_N8n::workflow_gone($url)) {
-                $ping['message'] = __('The workflow the plugin set up is no longer in n8n. Choose Start over in the n8n connection section, then set n8n up again.', 'post-quality-manager');
+                $ping['message'] = __('The workflow the plugin set up is no longer in n8n. Choose Start over in the n8n connection section, then set n8n up again.', 'postquality');
             }
             postquality_record_workflow_failure($ping['message']);
         }
@@ -2328,7 +2328,7 @@ class PostQuality_Admin
         if (is_wp_error($response)) {
             return ['ok' => false, 'message' => sprintf(
                 /* translators: %s: connection error message */
-                __('Could not connect to n8n: %s', 'post-quality-manager'),
+                __('Could not connect to n8n: %s', 'postquality'),
                 $response->get_error_message()
             ), 'version' => null, 'outdated' => false];
         }
@@ -2351,46 +2351,46 @@ class PostQuality_Admin
                 $callback = self::awaited_callback($pending, $wait);
                 if ( postquality_fs()->is__premium_only() ) {
                     if ($variant === 'free') {
-                        return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, but your n8n workflow is the Free variant, without the Sources, SEO, Audit and Rewrite branches: download or re-import it on the n8n Workflow page, paste the re-imported workflow\'s production URL, from its Webhook Trigger, as the n8n Webhook URL in Settings, then send another ping.', 'post-quality-manager'), 'version' => $version, 'outdated' => true, 'variant' => $variant]);
+                        return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, but your n8n workflow is the Free variant, without the Sources, SEO, Audit and Rewrite branches: download or re-import it on the n8n Workflow page, paste the re-imported workflow\'s production URL, from its Webhook Trigger, as the n8n Webhook URL in Settings, then send another ping.', 'postquality'), 'version' => $version, 'outdated' => true, 'variant' => $variant]);
                     }
                 }
                 // What landed decides.
                 if ($callback === 'received') {
-                    return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, the webhook credential is right, your workflow is up to date and n8n called this site back with the right token: the round trip works.', 'post-quality-manager'), 'version' => $version, 'outdated' => false, 'variant' => $variant]);
+                    return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, the webhook credential is right, your workflow is up to date and n8n called this site back with the right token: the round trip works.', 'postquality'), 'version' => $version, 'outdated' => false, 'variant' => $variant]);
                 }
                 if ($callback === 'refused') {
                     return ['ok' => false, 'message' => sprintf(
                         /* translators: %s: the header name, X-PQM-Token */
-                        __('n8n reached this site, but the callback was refused: it carried a token that is not this site\'s webhook token. In n8n, open the POST Result to WordPress node and set its %s header to {{ $json.auth_token }}, then test again.', 'post-quality-manager'),
+                        __('n8n reached this site, but the callback was refused: it carried a token that is not this site\'s webhook token. In n8n, open the POST Result to WordPress node and set its %s header to {{ $json.auth_token }}, then test again.', 'postquality'),
                         PostQuality_N8n::TOKEN_HEADER
                     ), 'version' => null, 'outdated' => false, 'callback' => 'refused'];
                 }
                 return ['ok' => false, 'message' => sprintf(
                     /* translators: 1: seconds waited, 2: this site's REST API address, e.g. "https://example.com/wp-json/" */
-                    __('n8n accepted the ping but did not call this site back within %1$d seconds. n8n must reach %2$s (this site\'s REST API): a local, private or password-protected site cannot be called back. Check the ping\'s execution in n8n, then test again.', 'post-quality-manager'),
+                    __('n8n accepted the ping but did not call this site back within %1$d seconds. n8n must reach %2$s (this site\'s REST API): a local, private or password-protected site cannot be called back. Check the ping\'s execution in n8n, then test again.', 'postquality'),
                     $wait,
                     rest_url()
                 ), 'version' => null, 'outdated' => false, 'callback' => 'none'];
             }
-            return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, but your n8n workflow is an older version: download or re-import it on the n8n Workflow page, paste the re-imported workflow\'s production URL, from its Webhook Trigger, as the n8n Webhook URL in Settings, then send another ping. A workflow older than version 6 gets a new production URL: from version 6, each site\'s workflow has its own.', 'post-quality-manager'), 'version' => $version, 'outdated' => true, 'variant' => $variant]);
+            return self::diagnosed($diagnose ? $url : null, ['ok' => true, 'message' => __('Ping OK — this site reaches n8n, but your n8n workflow is an older version: download or re-import it on the n8n Workflow page, paste the re-imported workflow\'s production URL, from its Webhook Trigger, as the n8n Webhook URL in Settings, then send another ping. A workflow older than version 6 gets a new production URL: from version 6, each site\'s workflow has its own.', 'postquality'), 'version' => $version, 'outdated' => true, 'variant' => $variant]);
         }
 
         if ($code === 401 || $code === 403) {
             return ['ok' => false, 'message' => sprintf(
                 /* translators: 1: HTTP status code (401 or 403), 2: the header name, X-PQM-Token */
-                __('n8n refused the webhook credential (HTTP %1$d). In n8n, open the Webhook Trigger\'s Header Auth credential: its Name must be %2$s and its Value this site\'s webhook token. Then try again.', 'post-quality-manager'),
+                __('n8n refused the webhook credential (HTTP %1$d). In n8n, open the Webhook Trigger\'s Header Auth credential: its Name must be %2$s and its Value this site\'s webhook token. Then try again.', 'postquality'),
                 $code,
                 PostQuality_N8n::TOKEN_HEADER
             ), 'version' => null, 'outdated' => false, 'refused' => true, 'code' => $code];
         }
 
         if ($code === 404) {
-            return ['ok' => false, 'message' => __('n8n responded with 404. Check the URL and make sure the workflow is activated in n8n.', 'post-quality-manager'), 'version' => null, 'outdated' => false, 'code' => $code];
+            return ['ok' => false, 'message' => __('n8n responded with 404. Check the URL and make sure the workflow is activated in n8n.', 'postquality'), 'version' => null, 'outdated' => false, 'code' => $code];
         }
 
         return ['ok' => false, 'message' => sprintf(
             /* translators: %d: HTTP status code */
-            __('n8n responded with HTTP %d. Check your workflow configuration.', 'post-quality-manager'),
+            __('n8n responded with HTTP %d. Check your workflow configuration.', 'postquality'),
             $code
         ), 'version' => null, 'outdated' => false, 'code' => $code];
     }
@@ -2463,7 +2463,7 @@ class PostQuality_Admin
         check_ajax_referer('postquality_admin_action');
 
         if (!current_user_can('postquality_manage_settings')) {
-            wp_send_json_error(__('Insufficient permissions.', 'post-quality-manager'), 403);
+            wp_send_json_error(__('Insufficient permissions.', 'postquality'), 403);
         }
 
         $saved_url = postquality_get_settings()['n8n_webhook_url'];
@@ -2472,7 +2472,7 @@ class PostQuality_Admin
             $url = $saved_url;
         }
         if (empty($url)) {
-            wp_send_json_error(__('Save your n8n webhook URL first.', 'post-quality-manager'));
+            wp_send_json_error(__('Save your n8n webhook URL first.', 'postquality'));
         }
 
         $ping = self::ping_webhook($url);
@@ -2506,7 +2506,7 @@ class PostQuality_Admin
         check_ajax_referer('postquality_admin_action');
 
         if (!current_user_can('postquality_manage_settings')) {
-            wp_send_json_error(__('Insufficient permissions.', 'post-quality-manager'), 403);
+            wp_send_json_error(__('Insufficient permissions.', 'postquality'), 403);
         }
 
         wp_send_json_success(['status_html' => self::render_workflow_body()]);

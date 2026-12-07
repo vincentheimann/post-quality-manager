@@ -107,26 +107,26 @@ class PostQuality_Features {
      */
     public static function registry(): array {
         $registry = [
-            'review'    => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Review', 'post-quality-manager' ) ],
-            'takeaways' => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Takeaways', 'post-quality-manager' ) ],
+            'review'    => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Review', 'postquality' ) ],
+            'takeaways' => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Takeaways', 'postquality' ) ],
         ];
         if ( postquality_fs()->is__premium_only() ) {
             $registry += self::paid_registry__premium_only();
         }
 
         return $registry + [
-            'score'     => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Score', 'post-quality-manager' ) ],
-            'apply'     => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Apply', 'post-quality-manager' ) ],
+            'score'     => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Score', 'postquality' ) ],
+            'apply'     => [ 'tier' => 'free', 'capability' => 'postquality_run_free_agents', 'label' => __( 'Apply', 'postquality' ) ],
         ];
     }
 
     /** The paid agents' registry entries, in the order the pages list them. */
     private static function paid_registry__premium_only(): array {
         return [
-            'rewrite'   => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Rewrite', 'post-quality-manager' ) ],
-            'sources'   => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Sources', 'post-quality-manager' ) ],
-            'seo'       => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'SEO', 'post-quality-manager' ) ],
-            'audit'     => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Audit', 'post-quality-manager' ) ],
+            'rewrite'   => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Rewrite', 'postquality' ) ],
+            'sources'   => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Sources', 'postquality' ) ],
+            'seo'       => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'SEO', 'postquality' ) ],
+            'audit'     => [ 'tier' => 'paid', 'capability' => 'postquality_run_paid_agents', 'label' => __( 'Audit', 'postquality' ) ],
         ];
     }
 

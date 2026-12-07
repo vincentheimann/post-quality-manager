@@ -190,7 +190,7 @@ function YoastBadges( { yoast } ) {
 				score={ null }
 				title={ __(
 					'No Yoast analysis yet. Open the post in the editor to generate one.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			/>
 		);
@@ -200,16 +200,13 @@ function YoastBadges( { yoast } ) {
 		<>
 			<ScoreBadge
 				score={ seo }
-				label={ __( 'SEO', 'post-quality-manager' ) }
-				title={ __( 'Yoast SEO score', 'post-quality-manager' ) }
+				label={ __( 'SEO', 'postquality' ) }
+				title={ __( 'Yoast SEO score', 'postquality' ) }
 			/>
 			<ScoreBadge
 				score={ readability }
-				label={ __( 'Readability', 'post-quality-manager' ) }
-				title={ __(
-					'Yoast readability score',
-					'post-quality-manager'
-				) }
+				label={ __( 'Readability', 'postquality' ) }
+				title={ __( 'Yoast readability score', 'postquality' ) }
 			/>
 		</>
 	);
@@ -238,7 +235,7 @@ function PostRow( {
 							type="checkbox"
 							aria-label={ sprintf(
 								/* translators: %s: post title */
-								__( 'Select: %s', 'post-quality-manager' ),
+								__( 'Select: %s', 'postquality' ),
 								item.title
 							) }
 							checked={ isSelected }
@@ -260,7 +257,7 @@ function PostRow( {
 						<>
 							{ ' — ' }
 							<span className="post-state">
-								{ __( 'Pending', 'post-quality-manager' ) }
+								{ __( 'Pending', 'postquality' ) }
 							</span>
 						</>
 					) }
@@ -288,7 +285,7 @@ function PostRow( {
 			</td>
 			<td className="pqm-cell-date">
 				{ item.latest_reviewed_display || (
-					<em>{ __( 'Never', 'post-quality-manager' ) }</em>
+					<em>{ __( 'Never', 'postquality' ) }</em>
 				) }
 			</td>
 			<td className="pqm-cell-actions">
@@ -306,8 +303,8 @@ function PostRow( {
 						onClick={ onToggle }
 					>
 						{ isOpen
-							? __( 'Hide details', 'post-quality-manager' )
-							: __( 'Details', 'post-quality-manager' ) }
+							? __( 'Hide details', 'postquality' )
+							: __( 'Details', 'postquality' ) }
 					</Button>
 				) }
 			</td>
@@ -442,7 +439,7 @@ export default function PostReviewsTable() {
 			post: null,
 			paged: 1,
 		} );
-	const showAllPosts = __( 'Show all posts', 'post-quality-manager' );
+	const showAllPosts = __( 'Show all posts', 'postquality' );
 	const toggleDetails = ( postId ) =>
 		setOpenPostId( ( open ) => ( open === postId ? null : postId ) );
 
@@ -451,7 +448,7 @@ export default function PostReviewsTable() {
 			<Notice status="error" isDismissible={ false }>
 				{ __(
 					'Could not load your posts. Check that the site REST API is reachable, then reload this page.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -460,7 +457,7 @@ export default function PostReviewsTable() {
 	if ( items === null ) {
 		return (
 			<p>
-				<Spinner /> { __( 'Loading posts…', 'post-quality-manager' ) }
+				<Spinner /> { __( 'Loading posts…', 'postquality' ) }
 			</p>
 		);
 	}
@@ -536,8 +533,7 @@ export default function PostReviewsTable() {
 			<p className="pqm-table-updating" role="status" aria-live="polite">
 				{ isLoading && (
 					<>
-						<Spinner />{ ' ' }
-						{ __( 'Updating…', 'post-quality-manager' ) }
+						<Spinner /> { __( 'Updating…', 'postquality' ) }
 					</>
 				) }
 			</p>
@@ -547,7 +543,7 @@ export default function PostReviewsTable() {
 			<div
 				className="pqm-table-scroll"
 				role="region"
-				aria-label={ __( 'Posts', 'post-quality-manager' ) }
+				aria-label={ __( 'Posts', 'postquality' ) }
 				tabIndex={ 0 }
 			>
 				<table
@@ -564,7 +560,7 @@ export default function PostReviewsTable() {
 										type="checkbox"
 										aria-label={ __(
 											'Select all posts',
-											'post-quality-manager'
+											'postquality'
 										) }
 										checked={ allSelected }
 										disabled={ selectable.length === 0 }
@@ -574,44 +570,38 @@ export default function PostReviewsTable() {
 							) }
 							<SortableHeader
 								column="title"
-								label={ __( 'Post', 'post-quality-manager' ) }
+								label={ __( 'Post', 'postquality' ) }
 								className="pqm-col-title"
 								{ ...sortProps }
 							/>
 							<SortableHeader
 								column="score"
-								label={ __( 'Score', 'post-quality-manager' ) }
+								label={ __( 'Score', 'postquality' ) }
 								className="pqm-col-score"
 								{ ...sortProps }
 							/>
 							{ yoastActive && (
 								<th scope="col" className="pqm-col-yoast">
-									{ __(
-										'Yoast SEO',
-										'post-quality-manager'
-									) }
+									{ __( 'Yoast SEO', 'postquality' ) }
 								</th>
 							) }
 							<SortableHeader
 								column="status"
-								label={ __( 'Status', 'post-quality-manager' ) }
+								label={ __( 'Status', 'postquality' ) }
 								className="pqm-col-status"
 								{ ...sortProps }
 							/>
 							<th scope="col" className="pqm-col-progress">
-								{ __( 'Agents run', 'post-quality-manager' ) }
+								{ __( 'Agents run', 'postquality' ) }
 							</th>
 							<SortableHeader
 								column="reviewed_at"
-								label={ __(
-									'Last reviewed',
-									'post-quality-manager'
-								) }
+								label={ __( 'Last reviewed', 'postquality' ) }
 								className="pqm-col-date"
 								{ ...sortProps }
 							/>
 							<th scope="col" className="pqm-col-actions">
-								{ __( 'Actions', 'post-quality-manager' ) }
+								{ __( 'Actions', 'postquality' ) }
 							</th>
 						</tr>
 					</thead>
@@ -701,7 +691,7 @@ export default function PostReviewsTable() {
 									>
 										{ __(
 											'No posts match these filters.',
-											'post-quality-manager'
+											'postquality'
 										) }{ ' ' }
 										<Button
 											variant="link"
@@ -711,7 +701,7 @@ export default function PostReviewsTable() {
 												? showAllPosts
 												: __(
 														'Clear filters',
-														'post-quality-manager'
+														'postquality'
 													) }
 										</Button>
 									</td>
@@ -721,7 +711,7 @@ export default function PostReviewsTable() {
 									<td colSpan={ columns }>
 										{ __(
 											'No reviews found. Trigger a review to get started.',
-											'post-quality-manager'
+											'postquality'
 										) }
 									</td>
 								</tr>

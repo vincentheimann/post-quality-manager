@@ -83,7 +83,7 @@ function postquality_model_registry(): array
 {
     return [
         'claude-opus-5-5' => [
-            'label'                => __('Claude Opus 5.5 — highest quality', 'post-quality-manager'),
+            'label'                => __('Claude Opus 5.5 — highest quality', 'postquality'),
             'pricing'              => '$4 / $20',
             'group'                => 'current',
             'supports_temperature' => false,
@@ -91,7 +91,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => true, 'off' => null, 'off_up_to' => null],
         ],
         'claude-sonnet-5-5' => [
-            'label'                => __('Claude Sonnet 5.5 — best quality/cost balance', 'post-quality-manager'),
+            'label'                => __('Claude Sonnet 5.5 — best quality/cost balance', 'postquality'),
             'pricing'              => '$2 / $10',
             'group'                => 'current',
             'supports_temperature' => false,
@@ -99,7 +99,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => true, 'off' => 'between_tools', 'off_up_to' => 'high'],
         ],
         'claude-haiku-5-5' => [
-            'label'                => __('Claude Haiku 5.5 — fastest, lowest cost', 'post-quality-manager'),
+            'label'                => __('Claude Haiku 5.5 — fastest, lowest cost', 'postquality'),
             'pricing'              => '$0.10 / $0.50',
             'group'                => 'current',
             'supports_temperature' => false,
@@ -107,7 +107,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => true, 'off' => 'disabled', 'off_up_to' => 'high'],
         ],
         'claude-opus-4-8' => [
-            'label'                => __('Claude Opus 4.8', 'post-quality-manager'),
+            'label'                => __('Claude Opus 4.8', 'postquality'),
             'pricing'              => '$5 / $25',
             'group'                => 'earlier',
             'supports_temperature' => false,
@@ -115,7 +115,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => false, 'off' => 'disabled', 'off_up_to' => null],
         ],
         'claude-sonnet-5' => [
-            'label'                => __('Claude Sonnet 5', 'post-quality-manager'),
+            'label'                => __('Claude Sonnet 5', 'postquality'),
             'pricing'              => '$2 / $10',
             'group'                => 'earlier',
             'supports_temperature' => false,
@@ -123,7 +123,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => true, 'off' => 'disabled', 'off_up_to' => null],
         ],
         'claude-sonnet-4-6' => [
-            'label'                => __('Claude Sonnet 4.6', 'post-quality-manager'),
+            'label'                => __('Claude Sonnet 4.6', 'postquality'),
             'pricing'              => '$3 / $15',
             'group'                => 'earlier',
             'supports_temperature' => true,
@@ -131,7 +131,7 @@ function postquality_model_registry(): array
             'thinking'             => ['by_default' => false, 'off' => 'disabled', 'off_up_to' => null],
         ],
         'claude-haiku-4-5' => [
-            'label'                => __('Claude Haiku 4.5', 'post-quality-manager'),
+            'label'                => __('Claude Haiku 4.5', 'postquality'),
             'pricing'              => '$1 / $5',
             'group'                => 'earlier',
             'supports_temperature' => true,
@@ -275,16 +275,16 @@ function postquality_voice_presets(): array
 {
     return [
         'professional' => [
-            'label'       => __('Professional & Authoritative', 'post-quality-manager'),
-            'instruction' => __('Professional and authoritative: precise, confident wording; active voice; back claims with evidence; no hype or filler.', 'post-quality-manager'),
+            'label'       => __('Professional & Authoritative', 'postquality'),
+            'instruction' => __('Professional and authoritative: precise, confident wording; active voice; back claims with evidence; no hype or filler.', 'postquality'),
         ],
         'casual' => [
-            'label'       => __('Casual & Conversational', 'post-quality-manager'),
-            'instruction' => __('Casual and conversational: warm, first-person tone; everyday words; short sentences; reads like advice from a knowledgeable friend.', 'post-quality-manager'),
+            'label'       => __('Casual & Conversational', 'postquality'),
+            'instruction' => __('Casual and conversational: warm, first-person tone; everyday words; short sentences; reads like advice from a knowledgeable friend.', 'postquality'),
         ],
         'direct' => [
-            'label'       => __('Direct & Action-Oriented', 'post-quality-manager'),
-            'instruction' => __('Direct and action-oriented: lead with the point; concrete next steps; cut anything that does not help the reader act.', 'post-quality-manager'),
+            'label'       => __('Direct & Action-Oriented', 'postquality'),
+            'instruction' => __('Direct and action-oriented: lead with the point; concrete next steps; cut anything that does not help the reader act.', 'postquality'),
         ],
     ];
 }
@@ -567,7 +567,7 @@ function postquality_webhook_url_warning(string $url): string
         return '';
     }
 
-    return __('This is an n8n test URL: it only listens while the workflow is open in the n8n editor. Use the production URL (with /webhook/ instead of /webhook-test/) and activate the workflow.', 'post-quality-manager');
+    return __('This is an n8n test URL: it only listens while the workflow is open in the n8n editor. Use the production URL (with /webhook/ instead of /webhook-test/) and activate the workflow.', 'postquality');
 }
 
 /* ─── Helper: setup guide progress (story 36) ────────────────────────── */

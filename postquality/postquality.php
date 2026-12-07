@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Post Quality Manager
+ * Plugin Name:       PostQuality Content Review Manager
  * Plugin URI:        https://postquality.com
  * Description:       Score every post, see what to fix next and keep your back-catalog sharp. AI content reviews, stored and tracked in WP Admin.
  * x-release-please-start-version
@@ -12,7 +12,7 @@
  * Author URI:        https://profiles.wordpress.org/heimvin/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       post-quality-manager
+ * Text Domain:       postquality
  *
  * @fs_premium_only /includes/class-pqm-cron.php, /templates/n8n-workflow.json
  */
@@ -37,7 +37,7 @@ if (!function_exists('postquality_fs')) {
 
             $postquality_fs = fs_dynamic_init([
                 'id'                  => '41144',
-                'slug'                => 'post-quality-manager',
+                'slug'                => 'postquality',
                 'type'                => 'plugin',
                 'public_key'          => 'pk_ca2d449d0ee2b01bbdbdeb9bf3789',
                 'is_premium'          => true,
@@ -70,7 +70,7 @@ if (!function_exists('postquality_fs')) {
     do_action('postquality_fs_loaded');
 } elseif (postquality_fs() instanceof Freemius) {
     // Both builds are installed (ADR 0014): the Free one from the directory
-    // and the Pro download beside it (post-quality-manager-premium/), or the
+    // and the Pro download beside it (postquality-premium/), or the
     // reverse. The build loaded first owns the SDK; this file only tells it
     // which build is being activated and loads nothing twice (every function
     // below would be redeclared). The SDK's activation hook then deactivates
@@ -116,7 +116,7 @@ register_activation_hook(__FILE__, ['PostQuality_Activator', 'activate']);
 postquality_fs()->add_action('after_uninstall', ['PostQuality_Activator', 'uninstall']);
 // The plugin's own icon (story 51) for the SDK's screens, so it never fetches
 // one from Freemius (before the opt-in choice) nor writes one into vendor/.
-postquality_fs()->add_filter('plugin_icon', static fn() => POSTQUALITY_PLUGIN_DIR . 'admin/img/post-quality-manager.png');
+postquality_fs()->add_filter('plugin_icon', static fn() => POSTQUALITY_PLUGIN_DIR . 'admin/img/postquality.png');
 // Every Upgrade link the SDK renders (the Account page's Upgrade tab and plan buttons, the lapse
 // notices) opens the public pricing page, not the SDK's hidden in-admin one (bug 59). The SDK also
 // asks this filter with null whether a custom URL replaces its page: answering null keeps that page,
@@ -135,9 +135,9 @@ if ( postquality_fs()->is__premium_only() ) {
     // See memory/freemium-and-roles.md (story 65).
     postquality_fs()->add_filter('sticky_message_connect_account', static fn() => sprintf(
         '%s <b><a href="%s">%s</a></b>',
-        esc_html__('Pro is installed. Enter your license key to unlock it.', 'post-quality-manager'),
+        esc_html__('Pro is installed. Enter your license key to unlock it.', 'postquality'),
         esc_url(postquality_fs()->get_activation_url()),
-        esc_html__('Activate your license', 'post-quality-manager')
+        esc_html__('Activate your license', 'postquality')
     ));
     // The SDK's sync detaches an expired license, so the lapse is recorded at the transition (an expiry
     // or a cancellation only) and ends when a license comes back; the SDK's expired-license notice gets
@@ -149,7 +149,7 @@ if ( postquality_fs()->is__premium_only() ) {
         '%s <a href="%s">%s</a>',
         $message,
         esc_url(POSTQUALITY_PRICING_URL),
-        esc_html__('Renew Pro', 'post-quality-manager')
+        esc_html__('Renew Pro', 'postquality')
     ));
 }
 // Once nothing is awaited (licensed, opted in or skipped), a stored opt-in notice is a leftover: it goes.

@@ -17,10 +17,7 @@ export default function QuotaNote( { viewer } ) {
 		<span className="pqm-quota-note">
 			{ sprintf(
 				/* translators: 1: remaining AI actions, 2: monthly limit */
-				__(
-					'%1$d of %2$d AI actions left this month',
-					'post-quality-manager'
-				),
+				__( '%1$d of %2$d AI actions left this month', 'postquality' ),
 				viewer.quota.remaining,
 				viewer.quota.limit
 			) }

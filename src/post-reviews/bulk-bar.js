@@ -27,11 +27,9 @@ import { isConnected } from '../kit/runs';
 function outcomeLine( result ) {
 	return sprintf(
 		/* translators: 1: post title; 2: outcome, e.g. "Review requested" or the server's refusal message */
-		__( '%1$s: %2$s', 'post-quality-manager' ),
+		__( '%1$s: %2$s', 'postquality' ),
 		result.title,
-		result.ok
-			? __( 'Review requested', 'post-quality-manager' )
-			: result.message
+		result.ok ? __( 'Review requested', 'postquality' ) : result.message
 	);
 }
 
@@ -75,10 +73,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 	if ( running ) {
 		hint = sprintf(
 			/* translators: 1: posts already requested; 2: posts in the batch */
-			__(
-				'Requesting reviews — %1$d of %2$d done…',
-				'post-quality-manager'
-			),
+			__( 'Requesting reviews — %1$d of %2$d done…', 'postquality' ),
 			results.length,
 			batchSize
 		);
@@ -89,15 +84,12 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 				'%d selected — one confirmation, then it is queued.',
 				'%d selected — one confirmation, then they queue one by one.',
 				count,
-				'post-quality-manager'
+				'postquality'
 			),
 			count
 		);
 	} else {
-		hint = __(
-			'Select posts to review them in one go.',
-			'post-quality-manager'
-		);
+		hint = __( 'Select posts to review them in one go.', 'postquality' );
 	}
 
 	return (
@@ -117,11 +109,11 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 									'Review selected (%d)',
 									'Review selected (%d)',
 									count,
-									'post-quality-manager'
+									'postquality'
 								),
 								count
 							)
-						: __( 'Review selected', 'post-quality-manager' ) }
+						: __( 'Review selected', 'postquality' ) }
 				</Button>
 				<span className="pqm-muted">{ hint }</span>
 			</div>
@@ -151,10 +143,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 
 			{ confirming && (
 				<Modal
-					title={ __(
-						'Review selected posts',
-						'post-quality-manager'
-					) }
+					title={ __( 'Review selected posts', 'postquality' ) }
 					onRequestClose={ () => setConfirming( false ) }
 				>
 					<p>
@@ -164,7 +153,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 								'%d post will be queued for review, one after another.',
 								'%d posts will be queued for review, one after another.',
 								count,
-								'post-quality-manager'
+								'postquality'
 							),
 							count
 						) }
@@ -177,7 +166,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 									'%d AI action left this month. Posts past your limit are listed, not reviewed.',
 									'%d AI actions left this month. Posts past your limit are listed, not reviewed.',
 									quota.remaining,
-									'post-quality-manager'
+									'postquality'
 								),
 								quota.remaining
 							) }
@@ -188,7 +177,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 							variant="tertiary"
 							onClick={ () => setConfirming( false ) }
 						>
-							{ __( 'Cancel', 'post-quality-manager' ) }
+							{ __( 'Cancel', 'postquality' ) }
 						</Button>
 						<Button
 							variant="primary"
@@ -201,7 +190,7 @@ export default function BulkBar( { selection, viewer, startRun, onStart } ) {
 									'Review %d post',
 									'Review %d posts',
 									count,
-									'post-quality-manager'
+									'postquality'
 								),
 								count
 							) }

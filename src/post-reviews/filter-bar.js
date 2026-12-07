@@ -35,25 +35,25 @@ const SCORE_BANDS = [
 		value: '',
 		min: null,
 		max: null,
-		label: __( 'Any', 'post-quality-manager' ),
+		label: __( 'Any', 'postquality' ),
 	},
 	{
 		value: 'low',
 		min: 1,
 		max: 40,
-		label: __( 'Below 41', 'post-quality-manager' ),
+		label: __( 'Below 41', 'postquality' ),
 	},
 	{
 		value: 'mid',
 		min: 41,
 		max: 70,
-		label: __( '41–70', 'post-quality-manager' ),
+		label: __( '41–70', 'postquality' ),
 	},
 	{
 		value: 'high',
 		min: 71,
 		max: null,
-		label: __( '71+', 'post-quality-manager' ),
+		label: __( '71+', 'postquality' ),
 	},
 ];
 
@@ -69,7 +69,7 @@ function findBand( min, max ) {
 }
 
 function chipLabel( status ) {
-	return status ? statusLabel( status ) : __( 'All', 'post-quality-manager' );
+	return status ? statusLabel( status ) : __( 'All', 'postquality' );
 }
 
 export default function FilterBar( {
@@ -88,7 +88,7 @@ export default function FilterBar( {
 			<div
 				className="pqm-filter-chips"
 				role="group"
-				aria-label={ __( 'Filter by status', 'post-quality-manager' ) }
+				aria-label={ __( 'Filter by status', 'postquality' ) }
 			>
 				{ CHIP_STATUSES.map( ( chip ) => {
 					const pressed = chip === status;
@@ -113,7 +113,7 @@ export default function FilterBar( {
 			</div>
 			<SelectControl
 				className="pqm-filter-score"
-				label={ __( 'Score', 'post-quality-manager' ) }
+				label={ __( 'Score', 'postquality' ) }
 				labelPosition="side"
 				value={ band ? band.value : '' }
 				options={ SCORE_BANDS.map( ( { value, label } ) => ( {

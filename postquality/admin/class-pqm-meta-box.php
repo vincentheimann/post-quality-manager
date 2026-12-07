@@ -38,7 +38,7 @@ class PostQuality_Meta_Box
 
         add_meta_box(
             self::BOX_ID,
-            __('Post Quality', 'post-quality-manager'),
+            __('Post Quality', 'postquality'),
             [__CLASS__, 'render'],
             self::POST_TYPE,
             'normal',
@@ -99,7 +99,7 @@ class PostQuality_Meta_Box
             true
         );
         // No path: the JSON comes from the language packs in WP_LANG_DIR/plugins (story 95).
-        wp_set_script_translations('postquality-meta-box', 'post-quality-manager');
+        wp_set_script_translations('postquality-meta-box', 'postquality');
         PostQuality_Admin::add_command_labels('postquality-meta-box');
         wp_add_inline_script(
             'postquality-meta-box',

@@ -58,7 +58,7 @@ function gaveUpText( webhookUrl, restUrl ) {
 				/* translators: 1: n8n Webhook URL the review was sent to; 2: the site's REST address n8n sends the result back to */
 				__(
 					'No result came back within 3 minutes. The review was sent to %1$s; n8n sends the result back to %2$s, which it must be able to reach — a local, private or password-protected site cannot be called back.',
-					'post-quality-manager'
+					'postquality'
 				),
 				webhookUrl,
 				restUrl
@@ -67,13 +67,13 @@ function gaveUpText( webhookUrl, restUrl ) {
 				/* translators: %s: the site's REST address n8n sends the result back to */
 				__(
 					'No result came back within 3 minutes. n8n sends the result back to %s, which it must be able to reach — a local, private or password-protected site cannot be called back.',
-					'post-quality-manager'
+					'postquality'
 				),
 				restUrl
 			);
 	return `${ way } ${ __(
 		'Open Executions in n8n to see where the review stopped, or use Test again on the n8n Workflow page: it checks the way back in a few seconds.',
-		'post-quality-manager'
+		'postquality'
 	) }`;
 }
 
@@ -130,7 +130,7 @@ export default function FirstReview( {
 					( err && err.message ) ||
 						__(
 							'Could not load your posts. Reload the page and try again.',
-							'post-quality-manager'
+							'postquality'
 						)
 				);
 			}
@@ -156,7 +156,7 @@ export default function FirstReview( {
 			<Notice status="warning" isDismissible={ false }>
 				{ __(
 					'Save the production URL in step 6 first — the review is sent to it.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -179,7 +179,7 @@ export default function FirstReview( {
 			<Notice status="warning" isDismissible={ false }>
 				{ __(
 					'No published posts yet. Publish a post, then come back to run its first review.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</Notice>
 		);
@@ -202,12 +202,12 @@ export default function FirstReview( {
 			<p>
 				{ __(
 					'Pick a published post and run its review. It usually takes a minute or two; this dialog waits for the score.',
-					'post-quality-manager'
+					'postquality'
 				) }
 			</p>
 			<div className="pqm-setup-run">
 				<SelectControl
-					label={ __( 'Post', 'post-quality-manager' ) }
+					label={ __( 'Post', 'postquality' ) }
 					value={ String( postId ) }
 					options={ posts.map( ( item ) => ( {
 						value: String( item.post_id ),
@@ -223,14 +223,14 @@ export default function FirstReview( {
 					disabled={ running || ! postId }
 					isBusy={ running }
 				>
-					{ __( 'Run Review', 'post-quality-manager' ) }
+					{ __( 'Run Review', 'postquality' ) }
 				</Button>
 			</div>
 
 			{ running && (
 				<p className="pqm-setup-waiting" role="status">
 					<Spinner />
-					{ __( 'Review running in n8n…', 'post-quality-manager' ) }
+					{ __( 'Review running in n8n…', 'postquality' ) }
 				</p>
 			) }
 
@@ -247,7 +247,7 @@ export default function FirstReview( {
 						/* translators: 1: score 0–100; 2: status label, e.g. "Needs revision" */
 						__(
 							'Review complete — score %1$d, %2$s. The full result is in Post Reviews.',
-							'post-quality-manager'
+							'postquality'
 						),
 						row.overall_score,
 						statusLabel( row.status )
@@ -260,7 +260,7 @@ export default function FirstReview( {
 					{ failureText( row ) }
 					{ __(
 						'The review could not complete. Open Executions in n8n to see which node stopped, fix it, then run the review again.',
-						'post-quality-manager'
+						'postquality'
 					) }
 				</Notice>
 			) }
