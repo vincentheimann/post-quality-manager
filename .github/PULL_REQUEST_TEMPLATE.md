@@ -11,6 +11,6 @@
 - [ ] REST endpoints answer correctly and every route has a `permission_callback`
 - [ ] UI loading and error states handled
 - [ ] A change existing sites meet without being told adds one line to `docs/release-notes/unreleased.md`
-- [ ] A REST or payload change is mirrored in `post-quality-manager/templates/n8n-workflow.json`, placeholders only
+- [ ] A REST or payload change is mirrored in `postquality/templates/n8n-workflow.json`, placeholders only
 - [ ] Durable facts updated in `memory/`; significant decisions recorded in `docs/adr/`
 - [ ] The version was not bumped by hand (release-please owns it)

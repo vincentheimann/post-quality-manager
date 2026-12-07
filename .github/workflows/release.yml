@@ -5,14 +5,15 @@
 # PR tags v<version> and creates a *draft* GitHub Release. Events made with
 # GITHUB_TOKEN start no other workflow and drafts never fire `release`, so the
 # package job runs here, gated on release_created: it builds admin/build/ from
-# the tag and zips post-quality-manager/ as post-quality-manager-<version>.zip,
+# the tag and zips postquality/ as postquality-<version>.zip,
 # the full build, kept as a workflow artifact.
 #
 # Then (story 58, ADR 0014) that zip goes to Freemius as an unreleased
 # (pending) version through its product-scoped API, with the
 # FREEMIUS_API_TOKEN secret (product Settings → API & Keys). The Free and Pro
 # builds Freemius generates come back as artifacts <zip>-free.zip and
-# <zip>-pro.zip; the Free one is checked and diffed against bin/build-free.php.
+# <zip>-pro.zip; the Pro one's root must be postquality-premium/ (story 154),
+# and the Free one is checked and diffed against bin/build-free.php.
 # Releasing the version to customers stays an owner step.
 #
 # Last, once that check has passed (entry 8, ADR 0014 amended 2026-10-28), the
@@ -82,18 +83,18 @@ jobs:
 
       - name: Assert built assets exist
         run: |
-          test -f post-quality-manager/admin/build/index.js
-          test -f post-quality-manager/admin/build/index.asset.php
-          test -f post-quality-manager/admin/build/meta-box.js
-          test -f post-quality-manager/admin/build/meta-box.asset.php
+          test -f postquality/admin/build/index.js
+          test -f postquality/admin/build/index.asset.php
+          test -f postquality/admin/build/meta-box.js
+          test -f postquality/admin/build/meta-box.asset.php
 
       - name: Zip the plugin folder
         id: zip
         run: |
           V=$(node -p "require('./package.json').version")
-          zip -rq "post-quality-manager-$V.zip" post-quality-manager
+          zip -rq "postquality-$V.zip" postquality
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "file=post-quality-manager-$V.zip" >> "$GITHUB_OUTPUT"
+          echo "file=postquality-$V.zip" >> "$GITHUB_OUTPUT"
 
       - name: Upload zip artifact
         uses: actions/upload-artifact@v7
@@ -164,7 +165,7 @@ jobs:
           # hands to WordPress's update gate for Pro updates; Freemius reads it
           # from readme.txt (memory/delivery-pipeline.md). /release step 7 reads
           # this line and says what a warning calls for.
-          WANT=$(sed -n 's/^Requires PHP:[[:space:]]*//p' post-quality-manager/readme.txt | head -n 1 | tr -d '[:space:]')
+          WANT=$(sed -n 's/^Requires PHP:[[:space:]]*//p' postquality/readme.txt | head -n 1 | tr -d '[:space:]')
           GOT=$(jq -r '.requires_programming_language_version // empty' <<<"$TAG")
           if [ -z "$GOT" ]; then
             echo "::warning::Freemius's reply for $V carries no PHP requirement (readme.txt says ${WANT:-none}): read the Deployment page's Min PHP version column (/release step 7)"
@@ -188,6 +189,17 @@ jobs:
           get_zip false "$FREE"
           echo "free=$FREE" >> "$GITHUB_OUTPUT"
 
+          # Story 154: with both builds fetched, a Pro build whose single root
+          # is not postquality-premium/ holding postquality.php fails here,
+          # before anything is published (an unchanged Paid version slug).
+          # The list is read once: grep -q in a pipe would break pipefail.
+          PRO_FILES=$(unzip -Z1 "$PRO")
+          PRO_ROOTS=$(awk -F/ '{ print $1 }' <<<"$PRO_FILES" | sort -u)
+          if [ "$PRO_ROOTS" != postquality-premium ] || ! grep -qx 'postquality-premium/postquality.php' <<<"$PRO_FILES"; then
+            echo "::error::The Pro build's root must be postquality-premium/ holding postquality.php; its root holds: $(echo $PRO_ROOTS) (Freemius → Settings → Paid version slug)"
+            exit 1
+          fi
+
       # Kept even when the Free side fails, for the record.
       - name: Upload the Freemius Pro build
         if: always() && steps.freemius.outputs.pro != ''
@@ -208,9 +220,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/freemius-free"
           unzip -q "$FREE_ZIP" -d "$RUNNER_TEMP/freemius-free"
-          F="$RUNNER_TEMP/freemius-free/post-quality-manager"
-          if [ ! -f "$F/post-quality-manager.php" ]; then
-            echo "::error::The Free build has no post-quality-manager/post-quality-manager.php; its root holds: $(ls "$RUNNER_TEMP/freemius-free")"
+          F="$RUNNER_TEMP/freemius-free/postquality"
+          if [ ! -f "$F/postquality.php" ]; then
+            echo "::error::The Free build has no postquality/postquality.php; its root holds: $(ls "$RUNNER_TEMP/freemius-free")"
             exit 1
           fi
           FAIL=0
@@ -218,7 +230,7 @@ jobs:
             echo "::error::Premium code survived in the Free build (lines above)"
             FAIL=1
           fi
-          GOT=$(sed -n '/^[[:space:]]*\*[[:space:]]*Version:/{s/.*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p;q}' "$F/post-quality-manager.php")
+          GOT=$(sed -n '/^[[:space:]]*\*[[:space:]]*Version:/{s/.*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p;q}' "$F/postquality.php")
           if [ "$GOT" != "$V" ]; then
             echo "::error::The Free build's header Version is '$GOT', expected '$V'"
             FAIL=1
@@ -229,7 +241,7 @@ jobs:
             FAIL=1
           fi
           php bin/build-free.php "$RUNNER_TEMP/local-free"
-          L="$RUNNER_TEMP/local-free/post-quality-manager"
+          L="$RUNNER_TEMP/local-free/postquality"
           # Freemius re-prints every PHP file (story 54's diff, 2026-10-13), so
           # PHP is compared as token streams; everything else byte for byte,
           # except the readme's Contributors line: Freemius added `freemius`
