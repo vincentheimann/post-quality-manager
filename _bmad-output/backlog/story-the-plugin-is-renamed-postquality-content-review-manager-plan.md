@@ -218,6 +218,21 @@ The tasks are written for the recommended answers. A task marked (OQn) changes w
 
 Session runs from the workspace root; bmad-build applied by hand (workspace CLAUDE.md, owner rule 2026-10-16). Planner and implementer subagents on Opus 5.5 (owner delegation rule 2026-12-07); the session model (Fable 5.2) frames, decides, checks security and does the final check. Planned in a scratchpad worktree because the shared tree held bug 153's build.
 
+**Build session 1, PR A (2026-12-07):**
+- Built by the implementer subagent (Opus 5.5) in the same scratchpad worktree, on `fix/154-move-slug-pipeline` from `main` at 5715261 (153 merged) with this plan cherry-picked; that commit is the baseline. bmad-build rendered once from the worktree and step 03 followed by hand. Deviation from step 03 ("no push"): the coordinator's brief has the implementer push and open the draft PR at the end of step 03, under the project's commit rule (owner, 2026-10-29); the review (step 04) follows on that PR.
+- Commits: `chore(tickets)` (the owner's decisions, status, baseline), then the plan's four: `refactor(plugin)` (217 renames at 100 %, the SDK's CRLF files untouched, plus the `.gitattributes` and `.gitignore` lines), `fix(plugin)` (header, init slug, icon path, readme; the script replaced 421 PHP and 291 JS literals, all inside translation calls apart from the two `wp_set_script_translations` and the init slug), `build:`, `ci:`, `chore:` and `test:`.
+- Deviations from the plan, each small:
+  - The new `release-header-harness.php` row is Row 10, not Row 8: Rows 8 (story 118) and 9 (entry 8) exist. PR B's planned "Row 9" becomes Row 11.
+  - Row 10 adds one check beyond the plan: `release.yml` checks the Free root `postquality/postquality.php` and, in the Freemius step, the Pro root `postquality-premium/postquality.php`, so the I/O matrix's release row has a lasting check in the sweep.
+  - Commit 3 is three commits: `build:` (bin/, `package.json`, release-please config), `ci:` (the workflows and the PR template), `chore:` (the `release` and `lcm` skills and the two `_bmad/custom` paths).
+  - `/release` step 7 keeps one `post-quality-manager` on purpose: reading the previous release's readme needs the old folder up to v4.0.8.
+  - The shorter text domain let prettier join 42 wrapped calls in 16 `src/` files (whitespace only, one `{ ' ' }` before a JSX expression included); folded into the `fix(plugin)` commit so it lints clean.
+  - `directory-preview-harness.php` also passes the old slug, "postqualit" and "postquality content review managers" through, and drops "quality manager" and "post quality managers".
+- Found: the built bundles carry webpack's chunk-loading global `webpackChunkpost_quality_manager`, derived from the `package.json` name the plan keeps (Open Question 11). It has underscores, so neither AC 4's search nor Row 10 matches it, and no user sees it. Skipped: setting webpack's `output.uniqueName` — add if the reviewers flag it.
+- Left for PR B, as the plan assigns (Task 7): the records whose paths PR A makes stale (AGENTS.md, README, CONTRIBUTING, `docs/local-verification.md`, `docs/distribution.md`, `docs/brand.md`, `docs/cost-example.md`, `docs/policies/readme-external-services.md`, `n8n/workflow-diagram.md`, `memory/`), and `bug_report.yml` L21 (Task 5).
+- Matrix audit (step 03): rows 1–4 and 7 are walks W1–W4, PR B's Task 9, not run yet; row 5 is not tested by design. Row 6 (release run): Row 10 checks that `release.yml` names both roots, and the Pro root lines ran locally against four made-up zips (the right root passes; the old Paid slug, the old main file and a second root fail with the error line); only the release run proves what Freemius returns. Row 7's domain side runs in Rows 4 and 5 (both script registrations and the fixtures' strings in `postquality`).
+- The two replacement scripts stayed in the session scratchpad, not in the repository.
+
 ## Plan Change Log
 
 ## Review Triage Log
