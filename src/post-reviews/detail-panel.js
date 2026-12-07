@@ -15,7 +15,9 @@
  * above the tabs (ticket 32); while n8n is not connected the Run buttons
  * are disabled. The pieces it shares with the post editor's meta box (row
  * state, running and failed notes, meta line, meters, the Review result)
- * live in src/kit/review-summary.js (story 109).
+ * live in src/kit/review-summary.js (story 109). On a post the viewer
+ * cannot edit (no `editLink`), which POST /trigger-review refuses, no run
+ * button, locked button or quota note is offered (bug 153).
  */
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -82,18 +84,33 @@ function NotRunNote( { command, viewer } ) {
 }
 
 /**
+ * Whether the panel offers `command` on this post: the viewer gets its
+ * button (canRender()) and may edit the post, which POST /trigger-review
+ * requires (bug 153). The quota note follows the same rule.
+ *
+ * @param {Object|null} viewer   The list's `viewer` block.
+ * @param {string}      command  Command key.
+ * @param {string}      editLink Edit URL, '' when the viewer cannot edit.
+ * @return {boolean} Whether to render the command's button.
+ */
+function canRun( viewer, command, editLink ) {
+	return !! editLink && canRender( viewer, command );
+}
+
+/**
  * Trigger button for one command, gated like the viewer block says:
- * hidden → nothing; plan-gated → a locked button that stays focusable on
- * every supported WP version (`aria-disabled` + no-op, no `disabled`
- * attribute) with a lock icon, the LOCKED_TITLE tooltip and a
- * visually-hidden LOCKED_SUFFIX in its name; otherwise Run / Re-run,
- * disabled while the post is busy (busy-styled only while its start
- * request is pending) or while n8n is not connected (the page notice
- * says why).
+ * hidden, or a post the viewer cannot edit → nothing; plan-gated → a
+ * locked button that stays focusable on every supported WP version
+ * (`aria-disabled` + no-op, no `disabled` attribute) with a lock icon,
+ * the LOCKED_TITLE tooltip and a visually-hidden LOCKED_SUFFIX in its
+ * name; otherwise Run / Re-run, disabled while the post is busy
+ * (busy-styled only while its start request is pending) or while n8n is
+ * not connected (the page notice says why).
  *
  * @param {Object}                    props
  * @param {string}                    props.command   Command key.
  * @param {boolean}                   props.hasRun    Whether a stored row exists for the command.
+ * @param {string}                    props.editLink  Edit URL, '' when the viewer cannot edit.
  * @param {Object}                    props.viewer    The list's `viewer` block.
  * @param {boolean}                   props.disabled  True while the post is busy.
  * @param {boolean}                   props.starting  True while the post's start request is pending.
@@ -102,12 +119,13 @@ function NotRunNote( { command, viewer } ) {
 function CommandButton( {
 	command,
 	hasRun,
+	editLink,
 	viewer,
 	disabled,
 	starting,
 	onTrigger,
 } ) {
-	if ( ! canRender( viewer, command ) ) {
+	if ( ! canRun( viewer, command, editLink ) ) {
 		return null;
 	}
 
@@ -152,7 +170,8 @@ function ReviewTab( {
 } ) {
 	const state = rowState( row );
 	const anyButton =
-		canRender( viewer, 'review' ) || canRender( viewer, 'rewrite' );
+		canRun( viewer, 'review', editLink ) ||
+		canRun( viewer, 'rewrite', editLink );
 
 	return (
 		<>
@@ -173,6 +192,7 @@ function ReviewTab( {
 				<CommandButton
 					command="review"
 					hasRun={ !! row }
+					editLink={ editLink }
 					viewer={ viewer }
 					disabled={ disabled }
 					starting={ starting }
@@ -181,6 +201,7 @@ function ReviewTab( {
 				<CommandButton
 					command="rewrite"
 					hasRun={ !! latest.rewrite }
+					editLink={ editLink }
 					viewer={ viewer }
 					disabled={ disabled }
 					starting={ starting }
@@ -242,12 +263,13 @@ function AgentTab( {
 				<CommandButton
 					command={ command }
 					hasRun={ !! row }
+					editLink={ editLink }
 					viewer={ viewer }
 					disabled={ disabled }
 					starting={ starting }
 					onTrigger={ onTrigger }
 				/>
-				{ canRender( viewer, command ) && (
+				{ canRun( viewer, command, editLink ) && (
 					<QuotaNote viewer={ viewer } />
 				) }
 			</div>

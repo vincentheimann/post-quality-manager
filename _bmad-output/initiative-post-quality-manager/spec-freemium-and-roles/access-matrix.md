@@ -18,25 +18,24 @@ Defaults only: role editors remap any capability, per role or per user, and ever
 
 | Feature | Tier | Capability | Administrator | Editor | Author | Contributor |
 |---|---|---|---|---|---|---|
-| Dashboard, Post Reviews, read endpoints (`/posts`, `/reviews`, `/dashboard`, `/post-score`) | Free | `pqm_view_reviews` | ✓ | ✓ | ✓ | — |
-| Trigger Review / Key Takeaways | Free | `pqm_run_free_agents` | ✓ | ✓ | ✓ (quota) | — |
-| Trigger Score / Apply | Free | `pqm_run_free_agents` | ✓ | ✓ | ✓ (quota) | — |
-| Trigger Rewrite / Sources / SEO / Audit | Paid | `pqm_run_paid_agents` | ✓ | ✓ | — | — |
+| Dashboard, Post Reviews, read endpoints (`/posts`, `/reviews`, `/dashboard`, `/post-score`) | Free | `pqm_view_reviews`; `/reviews` and `/post-score` also `read_post` on the post, and `edit_post` when it has a password (bug 153) | ✓ | ✓ | ✓ (`/reviews`, `/post-score`: posts they may read, not other authors' pending or password-protected posts) | — |
+| Trigger Review / Key Takeaways | Free | `pqm_run_free_agents` + `edit_post` on the post (bug 153) | ✓ | ✓ | ✓ (quota, own posts) | — |
+| Trigger Score / Apply | Free | `pqm_run_free_agents` + `edit_post` on the post (bug 153) | ✓ | ✓ | ✓ (quota, own posts) | — |
+| Trigger Rewrite / Sources / SEO / Audit | Paid | `pqm_run_paid_agents` + `edit_post` on the post (bug 153) | ✓ | ✓ | — | — |
 | Insert into Post (Takeaways free, Sources paid) | per command | command's cap + `edit_post` on the post | ✓ | ✓ | Takeaways, own editable posts | — |
 | Settings page (open + save) | — | `pqm_manage_settings`, else `pqm_manage_agents` | ✓ | ✓ | — | — |
 | Settings: License, n8n Connection, AI Model, AI Prompts & Context, Monthly Quota | — | `pqm_manage_settings` | ✓ | — | — | — |
 | Settings: Agent-Specific Overrides, Automated Reviews (render + save) | Paid | `pqm_manage_agents` | ✓ | ✓ | — | — |
 | Dashboard cron nudge + dismiss | Paid | `pqm_manage_agents` | ✓ | ✓ | — | — |
 | n8n Workflow page, workflow download, webhook save, connection-test `ping` | — | `pqm_manage_settings` | ✓ | — | — | — |
-| `POST /save-review` (n8n callback) | — | `pqm_run_free_agents` (WP auth) or `X-PQM-Token` | ✓ | ✓ | ✓ | — |
+| `POST /save-review`, `POST /ping/{id}` (n8n callbacks) | — | `X-PQM-Token` only; no signed-in path since bug 153 | — | — | — | — |
 | `GET /workflow` (n8n import) | — | `pqm_manage_settings` (WP auth) or token | ✓ | — | — | — |
 
 ## Command rules
 
 - Registry = whitelist: `review`, `takeaways`, `score`, `apply` (free), `rewrite`, `sources`, `seo`, `audit` (paid). REST `command` enums are its keys (400 otherwise); an unknown command is refused for every caller, cron included. `apply_*` has no entry.
-- `POST /trigger-review` is the one trigger path; its route admits any registry capability, the exact decision runs in the callback.
+- `POST /trigger-review` is the one trigger path; its route admits any registry capability on a post the user may edit (core's `edit_post`, bug 153), the exact decision runs in the callback, which runs posts only.
 - Outside the gate by design: `ping` (runs no agent, `pqm_manage_settings` only); cron (plan half only — no user, no quota; a plan-gated stored `cron_command` skips the whole batch, no fallback).
-- The n8n credential user calling `GET /post-score` needs `pqm_view_reviews`.
 
 ## Quota
 

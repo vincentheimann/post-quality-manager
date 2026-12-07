@@ -8,6 +8,12 @@
  * argument nothing changes. The WordPress-provided externals (api-fetch,
  * components, url) are not installed here: they are mocked, the url one
  * with URLSearchParams so the address handling is real.
+ *
+ * Bug 153, the plan's two "Pages" rows: a row the viewer cannot edit
+ * (`edit_link` null) has no checkbox, is left out of Select all, and its
+ * Details offer no Run, Re-run, Rewrite, locked button or quota note; a
+ * row the viewer cannot read (`can_read` false) has no Details, and the
+ * meta box's link to it opens no panel.
  */
 import { act } from 'react';
 import { createRoot } from '@wordpress/element';
@@ -96,11 +102,12 @@ const PAGE = '/wp-admin/admin.php?page=postquality-posts';
 /**
  * One listed post with a done Review, as GET /posts lists it.
  *
- * @param {number} id    Post ID.
- * @param {string} title Post title.
+ * @param {number} id     Post ID.
+ * @param {string} title  Post title.
+ * @param {Object} values Fields to change (bug 153: `edit_link`, `can_read`).
  * @return {Object} List item.
  */
-const item = ( id, title ) => ( {
+const item = ( id, title, values = {} ) => ( {
 	post_id: id,
 	title,
 	edit_link: `/wp-admin/post.php?post=${ id }&action=edit`,
@@ -112,18 +119,34 @@ const item = ( id, title ) => ( {
 	in_flight: [],
 	wp_post_status: 'publish',
 	yoast: null,
+	can_read: true,
+	...values,
 } );
 const ITEMS = [ item( 3, 'First post' ), item( 9, 'Linked post' ) ];
+const VIEWER = {
+	can_trigger: true,
+	quota: null,
+	gated_commands: [],
+	hidden_commands: [],
+	connected: true,
+	can_manage_settings: true,
+};
 
 let root;
 
 /**
- * Open Post Reviews at `address`. GET /posts lists ITEMS, only the one
+ * Open Post Reviews at `address`. GET /posts lists `items`, only the one
  * `post_id` names when it is sent; GET /reviews/{id} answers one done Review.
  *
- * @param {string} address The page's address.
+ * @param {string} address     The page's address.
+ * @param {Object} list        What GET /posts answers.
+ * @param {Array}  list.items  Its items, ITEMS by default.
+ * @param {Object} list.viewer Its viewer block, VIEWER by default.
  */
-async function open( address ) {
+async function open(
+	address,
+	{ items: listed = ITEMS, viewer = VIEWER } = {}
+) {
 	window.history.replaceState( null, '', address );
 	document.body.innerHTML = '<div id="root"></div>';
 	apiFetch.mockReset();
@@ -131,8 +154,8 @@ async function open( address ) {
 		if ( path.startsWith( POSTS ) ) {
 			const postId = Number( listArgs( path ).post_id || 0 );
 			const items = postId
-				? ITEMS.filter( ( entry ) => entry.post_id === postId )
-				: ITEMS;
+				? listed.filter( ( entry ) => entry.post_id === postId )
+				: listed;
 			return Promise.resolve( {
 				items,
 				total: items.length,
@@ -144,14 +167,7 @@ async function open( address ) {
 					major_revision: 0,
 					none: 0,
 				},
-				viewer: {
-					can_trigger: true,
-					quota: null,
-					gated_commands: [],
-					hidden_commands: [],
-					connected: true,
-					can_manage_settings: true,
-				},
+				viewer,
 				yoast_active: false,
 			} );
 		}
@@ -286,4 +302,99 @@ test( 'a post the list does not hold (postquality_post=42): the empty state offe
 	expect( lastListArgs() ).not.toHaveProperty( 'post_id' );
 	expect( titles() ).toEqual( [ 'First post', 'Linked post' ] );
 	expect( window.location.search ).toBe( '?page=postquality-posts' );
+} );
+
+/* ─── Bug 153: the pages offer only what the routes allow ───────────── */
+
+const buttonTexts = ( scope ) =>
+	[ ...scope.querySelectorAll( 'button' ) ].map( ( b ) => b.textContent );
+const selectBoxes = () =>
+	[ ...document.querySelectorAll( '.pqm-cell-select input' ) ].map(
+		( input ) => input.getAttribute( 'aria-label' )
+	);
+
+test( 'a row the viewer cannot edit: no checkbox, left out of Select all', async () => {
+	await open( PAGE, {
+		items: [
+			item( 3, 'Own post' ),
+			item( 9, 'Other author post', { edit_link: null } ),
+		],
+	} );
+
+	expect( selectBoxes() ).toEqual( [ 'Select: Own post' ] );
+
+	await act( async () => {
+		document.querySelector( '.pqm-col-select input' ).click();
+	} );
+
+	expect( document.querySelector( '.pqm-col-select input' ).checked ).toBe(
+		true
+	);
+	expect( buttonTexts( document ) ).toContain( 'Review selected (1)' );
+} );
+
+test.each( [
+	[
+		'a post the viewer can edit offers them',
+		`/wp-admin/post.php?post=9&action=edit`,
+		true,
+	],
+	[ 'a post the viewer cannot edit offers none', null, false ],
+] )(
+	'Details: Run, Re-run, Rewrite, the locked button and the quota note: %s',
+	async ( _label, editLink, offered ) => {
+		await open( `${ PAGE }&postquality_post=9`, {
+			items: [ item( 9, 'Linked post', { edit_link: editLink } ) ],
+			viewer: {
+				...VIEWER,
+				quota: {
+					limit: 20,
+					used: 5,
+					remaining: 15,
+					resets: 'January 1, 2027',
+				},
+				gated_commands: [ 'rewrite' ],
+			},
+		} );
+
+		const panel = document.getElementById( 'pqm-detail-9' );
+		expect( panel.textContent ).toContain( 'Edit for post 9.' );
+		const runs = buttonTexts( panel ).filter( ( text ) =>
+			/^(Run|Re-run) /.test( text )
+		);
+		// Re-run Review (Rewrite is the locked one).
+		expect( runs ).toHaveLength( offered ? 1 : 0 );
+		expect( !! panel.querySelector( '.pqm-locked' ) ).toBe( offered );
+		expect( !! panel.querySelector( '.pqm-quota-note' ) ).toBe( offered );
+	}
+);
+
+test( 'a row the viewer cannot read: no Details, and the meta box link to it opens no panel', async () => {
+	const items = [
+		item( 3, 'First post' ),
+		item( 9, 'Other author pending post', {
+			edit_link: null,
+			can_read: false,
+			wp_post_status: 'pending',
+		} ),
+	];
+	await open( PAGE, { items } );
+
+	expect(
+		document.querySelector( '[aria-controls="pqm-detail-3"]' )
+	).not.toBeNull();
+	expect(
+		document.querySelector( '[aria-controls="pqm-detail-9"]' )
+	).toBeNull();
+
+	act( () => root.unmount() );
+	await open( `${ PAGE }&postquality_post=9`, { items } );
+
+	expect( lastListArgs().post_id ).toBe( '9' );
+	expect( document.querySelector( '.pqm-expanded-row' ) ).toBeNull();
+	expect(
+		apiFetch.mock.calls.some( ( [ { path } ] ) =>
+			path.includes( '/reviews/' )
+		)
+	).toBe( false );
 } );

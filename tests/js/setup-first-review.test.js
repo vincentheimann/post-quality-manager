@@ -53,8 +53,10 @@ function post( values = {} ) {
 	return {
 		post_id: 7,
 		title: 'Hello world',
+		edit_link: '/wp-admin/post.php?post=7&action=edit',
 		wp_post_status: 'publish',
 		in_flight: [],
+		can_read: true,
 		...values,
 	};
 }
@@ -304,6 +306,20 @@ test( 'missed poll: retried on the next tick, the limit still holds', async () =
 	await wait( GIVE_UP_AFTER );
 	expectGiveUpLine( warning() );
 	expect( runButton().disabled ).toBe( false );
+} );
+
+test( 'bug 153: a published post the viewer cannot edit is not offered; with no other, the empty notice and no Run Review', async () => {
+	await mount( {
+		[ `GET ${ POSTS }` ]: {
+			items: [ post( { edit_link: null } ) ],
+		},
+	} );
+
+	expect( warning().textContent ).toContain( 'No published posts yet.' );
+	expect( runButton() ).toBeUndefined();
+	expect(
+		apiFetch.mock.calls.some( ( [ { path } ] ) => path === TRIGGER )
+	).toBe( false );
 } );
 
 test( 'no URL in state: the sentence leaves out the URL clause, never a blank address', async () => {

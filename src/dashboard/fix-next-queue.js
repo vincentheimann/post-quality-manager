@@ -5,7 +5,8 @@
  * viewers who can run it) and Open in Editor. A running review shows
  * Processing from the server's `in_flight`, like the Post Reviews table;
  * a failed start shows as a dismissible warning Notice inside its row
- * (ticket 32).
+ * (ticket 32). Review needs the row's `edit_link`, as Open in Editor does:
+ * POST /trigger-review refuses a post the viewer cannot edit (bug 153).
  */
 import { Button, Notice } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
@@ -70,7 +71,7 @@ export default function FixNextQueue( {
 							}
 						/>
 						<span className="pqm-queue-actions">
-							{ canReview && (
+							{ canReview && item.edit_link && (
 								<Button
 									variant="secondary"
 									disabled={ busy }

@@ -55,7 +55,17 @@ $GLOBALS['pqm_routes'] = [];
 function plugin_dir_url($f) { return ''; }
 /* The site's options every row starts from (the bootstrap's store); a row replaces tw.options through this. */
 function site_options(array $extra = []): array { return $extra + ['date_format' => 'Y-m-d', 'time_format' => 'H:i', 'postquality_settings' => []]; }
-function current_user_can($cap) { return in_array($cap, $GLOBALS['tw']['caps'], true); }
+/* Bug 153: the list's can_read asks core's meta caps. Every post here is published, unprotected and someone
+   else's (get_post() below), so map_meta_cap() asks `read` for read_post and edit_others_posts + edit_published_posts
+   for edit_post (WordPress 7.1.4; the full mapping and its line numbers: post-rights-harness.php). */
+function current_user_can($cap, ...$args) {
+    $map = ['read_post' => ['read'], 'edit_post' => ['edit_others_posts', 'edit_published_posts']];
+    foreach ($map[$cap] ?? [$cap] as $need) {
+        if (!in_array($need, $GLOBALS['tw']['caps'], true)) { return false; }
+    }
+    return true;
+}
+function get_post($id) { return (object) ['ID' => (int) $id, 'post_author' => '1', 'post_type' => 'post', 'post_status' => 'publish', 'post_password' => '']; }
 function apply_filters($tag, $value) { return $value; }
 function sanitize_title($title, $fallback_title = '', $context = 'save') { return strtolower((string) $title); } // WP's real arity
 function is_admin() { return false; }
@@ -205,9 +215,10 @@ check('check_view_reviews passes with postquality_view_reviews', PostQuality_RES
 $GLOBALS['tw']['caps'] = ['edit_posts'];
 check('check_view_reviews refuses an edit_posts-only user', PostQuality_REST_API::check_view_reviews() === false);
 
-/* Ticket 12: the trigger route lets through any registry capability, nothing else */
+/* Ticket 12: check_can_trigger() (viewer.can_trigger) lets through any registry capability, nothing else.
+   Bug 153: the route itself also needs edit_post on the post, check_can_trigger_post(); its rows are post-rights-harness.php's. */
 echo "Trigger route permission\n";
-check('/trigger-review gated by check_can_trigger', ($routes[$ns . '/trigger-review']['permission_callback'] ?? null) === ['PostQuality_REST_API', 'check_can_trigger']);
+check('/trigger-review gated by check_can_trigger_post (bug 153)', ($routes[$ns . '/trigger-review']['permission_callback'] ?? null) === ['PostQuality_REST_API', 'check_can_trigger_post']);
 foreach ([
     'free cap [postquality_run_free_agents]' => [['postquality_run_free_agents'], true],
     'paid cap [postquality_run_paid_agents]' => [['postquality_run_paid_agents'], true],
@@ -217,7 +228,7 @@ foreach ([
     $GLOBALS['tw']['caps'] = $caps;
     check("check_can_trigger, $label → " . var_export($expected, true), PostQuality_REST_API::check_can_trigger() === $expected);
 }
-$GLOBALS['tw']['caps'] = ['postquality_view_reviews'];
+$GLOBALS['tw']['caps'] = ['postquality_view_reviews', 'read']; // read: the items' can_read (bug 153)
 
 /* Row: list happy path — 200 {items,total,pages}, full item shape + commands */
 echo "List happy path\n";
@@ -247,8 +258,9 @@ check('total 2, pages 1', $data['total'] === 2 && $data['pages'] === 1);
 check('counts reach the response after the in_flight query (ship 1, none 1)',
     $data['counts']['ship'] === 1 && $data['counts']['none'] === 1 && $data['counts']['all'] === 2);
 $item = $data['items'][0];
-check('item keys: 5.1–5.3 keys byte-identical, in_flight appended (5.4), wp_post_status + yoast appended (5.10)',
-    array_keys($item) === ['post_id', 'title', 'edit_link', 'latest_score', 'latest_status', 'latest_reviewed', 'latest_reviewed_display', 'commands', 'in_flight', 'wp_post_status', 'yoast']);
+check('item keys: 5.1–5.3 keys byte-identical, in_flight appended (5.4), wp_post_status + yoast appended (5.10), can_read appended (bug 153)',
+    array_keys($item) === ['post_id', 'title', 'edit_link', 'latest_score', 'latest_status', 'latest_reviewed', 'latest_reviewed_display', 'commands', 'in_flight', 'wp_post_status', 'yoast', 'can_read']);
+check('can_read: a published, unprotected post reads for a viewer holding read (bug 153)', $item['can_read'] === true && $data['items'][1]['can_read'] === true);
 check('item carries post_id/title/edit_link/latest_* /commands',
     $item['post_id'] === 7
     && $item['title'] === 'Hello World'

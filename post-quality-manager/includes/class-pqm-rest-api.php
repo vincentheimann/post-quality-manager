@@ -59,18 +59,18 @@ class PostQuality_REST_API {
             'permission_callback' => [ __CLASS__, 'check_ping_token' ],
         ] );
 
-        // Fetch stored reviews for a post.
+        // Fetch stored reviews for a post the user may read (bug 153).
         register_rest_route( POSTQUALITY_REST_NAMESPACE, '/reviews/(?P<post_id>\d+)', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [ __CLASS__, 'get_reviews_callback' ],
-            'permission_callback' => [ __CLASS__, 'check_view_reviews' ],
+            'permission_callback' => [ __CLASS__, 'check_read_reviews' ],
         ] );
 
-        // Trigger a review via n8n.
+        // Trigger a review via n8n, on a post the user may edit (bug 153).
         register_rest_route( POSTQUALITY_REST_NAMESPACE, '/trigger-review', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [ __CLASS__, 'trigger_review_callback' ],
-            'permission_callback' => [ __CLASS__, 'check_can_trigger' ],
+            'permission_callback' => [ __CLASS__, 'check_can_trigger_post' ],
             'args'                => self::trigger_review_args(),
         ] );
 
@@ -256,6 +256,31 @@ class PostQuality_REST_API {
     }
 
     /**
+     * GET /reviews/{post_id}: read access to reviews, and the right to
+     * read that post's content (bug 153): the stored rows quote it.
+     */
+    public static function check_read_reviews( WP_REST_Request $request ): bool {
+        return self::check_view_reviews() && self::can_read_content( (int) $request->get_param( 'post_id' ) );
+    }
+
+    /**
+     * May the current user see this post's content, and the reviews that
+     * quote it? The post exists, the user may `read_post` it and, when it
+     * has a password, `edit_post` it, the rule core's posts route applies
+     * to a protected post's content. Core's own checks alone fall short:
+     * `read_post` on a published post maps to `read`, password or not
+     * (bug 153; core's behaviour, read on WordPress 7.1.4:
+     * memory/freemium-and-roles.md).
+     */
+    private static function can_read_content( int $post_id ): bool {
+        $post = get_post( $post_id );
+
+        return $post
+            && current_user_can( 'read_post', $post_id )
+            && ( '' === $post->post_password || current_user_can( 'edit_post', $post_id ) );
+    }
+
+    /**
      * The setup dialog's routes (story 36): the n8n connection is the
      * Admin's, like the n8n Workflow page that hosts the dialog.
      */
@@ -264,9 +289,10 @@ class PostQuality_REST_API {
     }
 
     /**
-     * May the current user trigger any agent at all? Holding any registry
-     * capability gets past the route; the per-command decision (tier and
-     * exact capability) is PostQuality_Features::can() inside the callback of
+     * May the current user trigger any agent at all? Any registry
+     * capability; GET /posts reports it as `viewer.can_trigger`. The
+     * per-command decision (tier and exact capability) is
+     * PostQuality_Features::why_not() inside the callback of
      * POST /trigger-review.
      */
     public static function check_can_trigger(): bool {
@@ -279,6 +305,15 @@ class PostQuality_REST_API {
         }
 
         return false;
+    }
+
+    /**
+     * POST /trigger-review: check_can_trigger(), and the right to edit the
+     * post in the request (bug 153). A refusal here comes before the
+     * callback, so nothing is sent to n8n, stored or spent.
+     */
+    public static function check_can_trigger_post( WP_REST_Request $request ): bool {
+        return self::check_can_trigger() && current_user_can( 'edit_post', (int) $request->get_param( 'post_id' ) );
     }
 
     /**
@@ -322,15 +357,13 @@ class PostQuality_REST_API {
     }
 
     /**
-     * Token-based auth for the save-review webhook.
-     * Accepts either the X-PQM-Token header or standard WP auth.
+     * Token auth for n8n's callbacks, POST /save-review and, through
+     * check_ping_token(), POST /ping/{id}: the X-PQM-Token header only
+     * (ADR 0010). A signed-in user without it is refused (bug 153): no
+     * template ever signed in, and the path let any Author store a review
+     * row for any post.
      */
     public static function check_webhook_token( WP_REST_Request $request ): bool {
-        // Allow standard WP auth (Application Passwords).
-        if ( current_user_can( 'postquality_run_free_agents' ) ) {
-            return true;
-        }
-
         $settings       = postquality_get_settings();
         $expected_token  = $settings['webhook_token'];
         $provided_token  = $request->get_header( PostQuality_N8n::TOKEN_HEADER ) ?? '';
@@ -430,7 +463,8 @@ class PostQuality_REST_API {
         $queried_post = $query->posts[0];
         $id           = $queried_post->ID;
 
-        if ( ! current_user_can( 'read_post', $id ) ) {
+        // Before any content is read: a protected post's content only for its editors (bug 153).
+        if ( ! self::can_read_content( $id ) ) {
             return new WP_Error(
                 'pqm_forbidden',
                 __( 'You do not have permission to read this post.', 'post-quality-manager' ),
@@ -708,8 +742,9 @@ class PostQuality_REST_API {
             );
         }
 
+        // Posts only, as the lists, the meta box and the cron (bug 153).
         $post = get_post( $post_id );
-        if ( ! $post || ! in_array( $post->post_status, [ 'publish', 'pending' ], true ) ) {
+        if ( ! $post || 'post' !== $post->post_type || ! in_array( $post->post_status, [ 'publish', 'pending' ], true ) ) {
             return new WP_Error(
                 'pqm_invalid_post',
                 __( 'Post not found. Only published or pending posts can be run.', 'post-quality-manager' ),
@@ -938,6 +973,11 @@ class PostQuality_REST_API {
      * Story 109 adds the optional `post_id` filter (0 or absent = every
      * post): the meta box reads its `viewer` block through it, and Post
      * Reviews' `postquality_post` link narrows the list to that post.
+     *
+     * Bug 153 appends the item field `can_read` (GET /reviews/{id} answers
+     * this viewer); `edit_link` is already null when the viewer cannot edit
+     * the post, which POST /trigger-review now requires. The rows and counts
+     * stay every listable post's.
      */
     public static function list_posts_callback( WP_REST_Request $request ): WP_REST_Response {
         $per_page = absint( $request->get_param( 'per_page' ) );
@@ -1001,6 +1041,9 @@ class PostQuality_REST_API {
                     'seo'         => self::yoast_score( $post_id, '_yoast_wpseo_linkdex' ),
                     'readability' => self::yoast_score( $post_id, '_yoast_wpseo_content_score' ),
                 ] : null,
+                // Bug 153: whether GET /reviews/{id} answers this viewer, so
+                // the pages offer Details only then (Run follows edit_link).
+                'can_read'                => self::can_read_content( $post_id ),
             ];
         }
 

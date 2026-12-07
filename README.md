@@ -74,11 +74,11 @@ The routes n8n and integrations use. The admin app's own routes (`/posts`, `/das
 
 | Route | Method | Auth | Purpose |
 |---|---|---|---|
-| `/post-score` | GET | `postquality_view_reviews` | Post content, metadata, and SEO data for the workflow |
-| `/trigger-review` | POST | any `postquality_run_*` capability (per-command gate inside) | Fire the n8n workflow for a post |
+| `/post-score` | GET | `postquality_view_reviews` + `read_post` on the post (and `edit_post` when it has a password) | Post content, metadata, and SEO data for the workflow |
+| `/trigger-review` | POST | any `postquality_run_*` capability + `edit_post` on the post (per-command gate inside; posts only) | Fire the n8n workflow for a post |
 | `/insert-block` | POST | `edit_post` on the post + the agent's gate | Insert the latest Takeaways (first) or Sources (last) into the post, in the chosen pattern |
-| `/save-review` | POST | webhook token (`X-PQM-Token`), or a signed-in user with `postquality_run_free_agents` | Callback where n8n stores review results |
-| `/reviews/{post_id}` | GET | `postquality_view_reviews` | Stored review history for a post |
+| `/save-review` | POST | webhook token (`X-PQM-Token`) only | Callback where n8n stores review results |
+| `/reviews/{post_id}` | GET | `postquality_view_reviews` + `read_post` on the post (and `edit_post` when it has a password) | Stored review history for a post |
 | `/setup` | GET, POST | `postquality_manage_settings` | Setup guide state (progress, the n8n connection and path); tick a configuration step, mark the setup complete, or store the manual-path choice (`{manual: true}`) or remove it (`{manual: false}`) |
 | `/setup/connect` | POST | `postquality_manage_settings` | Save the n8n webhook URL and ping it |
 | `/setup/settings` | POST | `postquality_manage_settings` (+ `postquality_manage_agents` on a Pro site to turn on scheduled reviews) | Save the guide's Blog Profile, Editorial Standards or scheduled-reviews choice; only those settings |

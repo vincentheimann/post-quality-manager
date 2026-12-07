@@ -39,7 +39,7 @@ function wp_timezone() { return new DateTimeZone('Europe/Zurich'); }
 function apply_filters($tag, $value) { return $value; }
 function get_role($r) { return null; }
 function get_post($id) {
-    return (object)['ID' => $id, 'post_status' => 'publish', 'post_title' => 'Test Post'];
+    return (object)['ID' => $id, 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Test Post']; // bug 153: the trigger runs posts only
 }
 function postquality_n8n_payload($post, $command, $settings) { return ['command' => $command, 'post_id' => $post->ID]; }
 /* Same shape as the real helper (unit-tested in rest-reviews-harness.php, which loads the bootstrap). */
