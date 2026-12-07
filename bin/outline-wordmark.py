@@ -3,7 +3,7 @@
 
 Writes assets/lockup-b.svg (light: transparent, navy + grey text) and assets/lockup-b-dark.svg
 (the band #33496b behind, white + #c3ccd9 text). The icon is copied verbatim from assets/icon.svg;
-the wordmark "Post Quality" (Inter wght 600) and "Manager" (Inter wght 400) is outlined from the
+the wordmark "PostQuality" (Inter wght 600) and "Content Review Manager" (Inter wght 400) is outlined from the
 installed Inter variable font (SIL OFL 1.1), so the files carry no <text> and need no web font.
 
 Geometry (docs/brand.md § Lockup, in units of the tile side T = 32): wordmark set at 0.63 T, so its
@@ -39,8 +39,8 @@ OPSZ = 20  # Inter's optical size axis, at the wordmark's px size
 
 RUNS = [
     # text, wght, (light colour, dark colour)
-    ("Post Quality ", 600, ("#1b2a41", "#ffffff")),
-    ("Manager", 400, ("#50575e", "#c3ccd9")),
+    ("PostQuality ", 600, ("#1b2a41", "#ffffff")),
+    ("Content Review Manager", 400, ("#50575e", "#c3ccd9")),
 ]
 BAND = "#33496b"
 LICENCE = "<!-- Wordmark: Inter (SIL OFL 1.1), outlined; regenerate with bin/outline-wordmark.py -->"
@@ -180,7 +180,7 @@ def main():
     icon_group = '<g transform="translate(%s %s) scale(%s)">%s</g>' % (ntos(CLEAR), ntos(CLEAR), ntos(TILE / 20.0), icon)
 
     for variant, filename in ((0, "lockup-b.svg"), (1, "lockup-b-dark.svg")):
-        parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % view_box, "<title>Post Quality Manager</title>", LICENCE]
+        parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % view_box, "<title>PostQuality Content Review Manager</title>", LICENCE]
         if variant == 1:
             parts.append('<rect width="%s" height="%s" fill="%s"/>' % (ntos(width), ntos(height), BAND))
         parts.append(icon_group)
