@@ -3,7 +3,7 @@ title: 'Every REST route that takes a post checks the user''s rights on that pos
 type: 'bugfix'
 ticket: '153'
 created: '2026-12-07'
-status: 'built'
+status: done
 baseline_revision: 'd2dfc50150bfb78bf311e8d1e7fda77157caa604'
 route: 'full'
 route_source: 'pinned'
