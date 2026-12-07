@@ -6,9 +6,9 @@ created: '2026-12-07'
 status: 'in-progress'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/brand.md', '{project-root}/docs/local-verification.md']
 baseline_revision: 'd2d1e5d82453189764f9b808076db2d37afe4e44'
@@ -248,9 +248,39 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
   - The 4.0.x folder that `bin/zip.js`'s comment names.
 - Decision (coordinator, 2026-12-07): sessions 1 and 2 ship as one pull request, #57, and session 2 continues on this branch. Reason: `main` must never hold the moved folder while AGENTS.md, `memory/` and the release notes still describe the old one. The two sessions stay; the split into PR A and PR B is dropped. PR C for the artwork and the website's own story are unchanged. The owner is told.
 
+**Build session 2 (2026-12-07), on the same branch and pull request #57:**
+- Built by the implementer subagent (Opus 5.5) in the same scratchpad worktree, from 9bb19c9; bmad-build rendered once from the worktree and step 03 followed by hand for Tasks 5–8. The same deviation as session 1: the implementer pushes and updates the draft PR at the end of step 03.
+- Commits: `fix(admin)` (Task 5: the copy, the harness and JS expectations, Row 11), `docs:` (Task 6: the release notes), `chore:` (Task 8, the script part: the icon's title and the lockup SVGs), then `docs:` for Task 7 (ADR 0019 with the index and this ticket's References; brand.md, distribution.md and naming memory; local-verification.md and memory; README, AGENTS.md and the community files and policies; three more memory lines).
+- Deviations from the plan, each small:
+  - Row 11 (planned "Row 9") also scans `src/`, as Row 10 does. Its allowed strings are "Post Quality — ", "Post Quality webhook - " and L1410's whole phrase "remove the Post Quality workflow and credentials in n8n by hand"; the two translators comments pass through the second.
+  - The hook suffix WordPress derives from the menu title moves with it: `postquality_page_postquality-posts`, no longer `post-quality_page_…`. No code reads it (the enqueue gates capture the hook at registration; the notices match `postquality-`), so only `class-pqm-admin.php`'s comment and the stub ids in `render-matrix-harness.php` and `meta-box-harness.php` follow.
+  - `setup-harness.php`'s stand-in for the SDK's opt-in text names the new Plugin Name, as the SDK would.
+  - The release notes add one sentence the plan did not list: Settings → Privacy may report that the suggested policy text changed, since WordPress compares the plugin's name with its text.
+  - The policies' "Last updated" lines move to 2026-12-07 in the three files whose text changed (privacy, refund, terms); support.md changed nowhere but its GitHub addresses, which stay.
+  - `docs/user-paths.md`'s title follows the name too (not in the Code Map).
+  - The outliner ran with the user-site fontTools 4.68 (`python -E -P`, offline), not `uv run --no-cache --with fonttools`, which needs PyPI: the previous script reproduced the committed SVGs byte for byte in that environment first. Lockup B is 425.02 × 64 at T = 32 (about 345 px wide at a 28 px tile, the clear space aside).
+- Left on purpose:
+  - Task 8's banner part goes to PR C: `assets/src/banner.html` and both banner PNGs keep the 2026-11-10 lockup until the owner has looked at a draft (Decision 7); brand.md says so. Decision 7's wording ("before the scripts' output is committed") could also cover the lockup SVGs; they are one commit (`chore:`), easy to drop if the owner wants to see them first.
+  - Task 9, walks W1–W4, with the owner. Until W2 has run, nothing says the WP Admin delete was verified: the release notes' step 5 sentence ("With the new copy active, this removes the old copy's files and nothing else.") and local-verification step 4 ("Read in SDK 2.13.5's source, not walked yet") wait for it, and so does the delete fact in `memory/freemium-and-roles.md`.
+  - The `docs:` rename of `unreleased.md` and the version are the release's (`/release` step 3).
+- Kept `post-quality-manager` lines added this session, beyond Design Notes' list: the 4.0.x folder named in local-verification's "Installing a build" and "Switching from a 4.0.x build" (its WP-CLI commands target the old folder), CONTRIBUTING's switch sentence, brand.md's superseded mention, distribution.md's superseded values (slug, text domain, zip names, the Freemius slugs read today), and dated history in memory (3.0.0's and 4.0.0's assets, the 2026-10-28 SDK tag).
+- Matrix audit (step 03): as session 1 left it. This session adds no row's check; rows 1–4 and 7 stay walks W1–W4 (Task 9), and Row 1's names in the shipped files now have Rows 10 and 11.
+- Verification (2026-12-07, on the session's last commit): `php -l` clean on the 16 touched PHP files; 27 harness files green (26 harnesses plus `fs-stub.php`; release-header 43 passed); `npm run lint:js` clean; `npm run test:unit` 224 passed; `npm run build` writes `index.js` and `meta-box.js`; `bin/build-free.php` writes the single root `postquality/` with Plugin Name "PostQuality Content Review Manager" and Text Domain `postquality`; `npm run zip` gives `dist/postquality-fix-154-move-slug-pipeline.zip`, one root `postquality/`, 259 files, the same header. The built bundles carry no "Post Quality".
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Build session 1's review, 2026-12-07: lens quick, one pass; verdicts by the coordinator.
+
+| # | Finding | Severity | Verdict | Resolution |
+|---|---------|----------|---------|------------|
+| 1 | `.gitignore`'s moved line leaves the old build folder untracked in existing trees | medium | patch | fixed in bc1b031 |
+| 2 | `bin/zip.js`'s install advice is wrong for a 4.0.x site | low | patch | fixed in bc1b031 |
+| 3 | No documented way out after a failed Pro-root assertion; a re-run uploads nothing (unverified which way Freemius behaves) | medium | patch | the error line and `/release` step 7, b6b6cf9 |
+| 4 | The Free check did not require a single root | low | patch | fixed in b6b6cf9; Row 10 pins it |
+| 5 | Intentional `post-quality-manager` lines missing from Design Notes' list | low | rejected | its fix would edit this plan's criteria; listed in Implementation Notes instead, 9bb19c9 |
+| 6 | AGENTS.md, memory and the release notes left stale by session 1 | medium | resolved | sessions 1 and 2 ship as one pull request (coordinator decision); this session's Tasks 6–7 |
 
 ## Design Notes
 
