@@ -35,7 +35,7 @@ Report one finding per line as `<N>. <file>:L<line>: <tag> <what>. <fix>.` with 
 - `unwrapped:` a call to a `*__premium_only` function or method, direct or as a hook callback, outside a premium block or another `*__premium_only` function.
 - `else:` an `else` or `elseif` after a premium block; it survives in the Free build.
 - `shape:` a premium block in alternative syntax (`if (): endif;`) or split across `?>` and `<?php`; the strip needs braces inside one PHP block.
-- `two-guards:` a paid feature (a `tier: paid` command, Agent-Specific Overrides, Automated Reviews, the Roles tab, the Pro n8n branches) added or changed without both guards: the runtime gate (`PostQuality_Features::can()`, `why_not()`, `plan_allows()` or `is_pro()`) and the build marker (a premium block, a `*__premium_only` name, or the `@fs_premium_only` header list in `post-quality-manager/post-quality-manager.php`).
+- `two-guards:` a paid feature (a `tier: paid` command, Agent-Specific Overrides, Automated Reviews, the Roles tab, the Pro n8n branches) added or changed without both guards: the runtime gate (`PostQuality_Features::can()`, `why_not()`, `plan_allows()` or `is_pro()`) and the build marker (a premium block, a `*__premium_only` name, or the `@fs_premium_only` header list in `postquality/postquality.php`).
 - `copy:` text the Free build shows that names a paid agent or says "Pro" outside the License section's one "Get Pro" link.
 - `template:` a change to `templates/n8n-workflow.json` without the regenerated `templates/n8n-workflow-free.json` (`php bin/derive-free-template.php`).
 
