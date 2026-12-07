@@ -3,7 +3,7 @@ title: 'The plugin is renamed PostQuality Content Review Manager, with the slug 
 type: 'chore'
 ticket: '154'
 created: '2026-12-07'
-status: 'draft'
+status: 'in-progress'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -11,6 +11,7 @@ review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
 context: ['{project-root}/docs/brand.md', '{project-root}/docs/local-verification.md']
+baseline_revision: 'd2d1e5d82453189764f9b808076db2d37afe4e44'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -312,21 +313,21 @@ Session runs from the workspace root; bmad-build applied by hand (workspace CLAU
 
 ## Open Questions
 
-Each question's recommended answer is assumed in the tasks, marked (assumed).
+All sixteen were answered on 2026-12-07 when the owner approved the plan, each at its recommendation; the tasks above, written for those answers, stand. Items 5–9 and 12 are recorded here only: they are no build session's code (the owner's steps, PR B's or a later story's). The technical items 11, 15 and 16, and the `directory-preview.php` match fix in the Code Map (`$n >= 1`), were accepted by the coordinator on the owner's behalf within the approval: the owner's "all nine as recommended" covered the owner-facing questions.
 
-1. **Version and commit types.** (a) A patch, 4.0.9: `fix`, `refactor`, `build`, `ci`, `test` and `docs` only (assumed). This follows story 38's Q5 A and the freeze rule, and there is no directory user yet. (b) 4.1.0 with a `feat`. That costs a break with the patch-per-review-fix rule, for no functional reason. (c) 5.0.0, which is honest semver for a folder move. That costs a major version for a rename with no listed users.
-2. **The Application Password's name.** AC 3 gives it the full name; the brief recommends the short form. (a) `PostQuality (n8n) <date>` (assumed), which means amending AC 3. (b) `PostQuality Content Review Manager (n8n) <date>`, which costs nothing but a longer row on the user's profile.
-3. **The User-Agent.** (a) `PostQuality/<version>` (assumed). (b) `PostQualityContentReviewManager/<version>`, which costs a long token that nothing reads.
-4. **The n8n names.** (a) Unchanged, no template bump (assumed); a follow-up ticket if the owner wants n8n to show "PostQuality". That follow-up changes both templates and `credential_names()` together, runs `derive-free-template.php`, and still leaves set-up sites with their old names in n8n. (b) Change them now: a template change inside a freeze build, which the reviewers did not ask for.
-5. **The Freemius store title and sender name.** (a) "PostQuality", in step 2 (assumed). (b) Keep "Post Quality", so buyers' emails name the old spelling.
-6. **The WordPress.org account's display name.** (a) "PostQuality", the owner, before the reply (assumed). (b) Keep "Post Quality", which costs a "By" line the reviewers asked to check.
-7. **The lockup and banner layout.** (a) B: "PostQuality" 600 plus "Content Review Manager" 400 on one line, wrapping on narrow headers. C: stacked, "PostQuality" 0.46 T over "Content Review Manager" 0.31 T. D: the icon plus "PostQuality". The banners use C beside the 64 px tile, so both lines fit within the tile's height and the tagline and y 168 limit stay (assumed). The owner looks at the band and a banner draft before the scripts' output is committed. (b) B on one line in the banner at a smaller size: about 750 px at 40 px does not fit the 604 px beside the tile, so the text would drop below 32 px.
-8. **The screenshots.** (a) No recapture here: the zip and the reply carry none, and story 96 recaptures them before its first deploy (assumed). (b) Recapture now, which costs a showcase sitting in the critical path.
-9. **The website.** (a) A story of its own after 154 (assumed cleaner): story 38 then waits only for the plugin. The cost is one `bmad-ticket` file. (b) This story's last PR, as the ticket says: 154 stays open until the site merges.
-10. **A code guard for the switch-over.** (a) None: the procedure and a release-notes paragraph, with step 4 proven by W2 (assumed). This is safe only because the old build is deleted after the new one is active. (b) About 10 lines in `PostQuality_Activator::activate()` and on `admin_init` that unset the old basenames from `uninstall_plugins`, the SDK's own `unregister_uninstall_hook()` pattern, plus a harness row. Deletion is then safe whatever the SDK does. The cost is code in a freeze build. (b) becomes the answer if W2 fails.
-11. **The `package.json` name.** (a) Keep `post-quality-manager`, the repository's name; release-please's node type reads it as the component (assumed). (b) Rename it, which costs an untested change to release-please's input.
-12. **The Pro license on production.** (a) Deactivate it on the old build first, step 1 (assumed). (b) Activate it on the new build and free a slot in the Freemius dashboard if it is refused, which costs a possible failed activation mid-switch.
-13. **The split into sessions.** (a) Three sessions, A, B (optionally with C for the artwork) and the site (assumed). (b) One session, about 9,000 tokens of plan, which risks context rot in the implementer.
-14. **The timing.** (a) Build now with `postquality` (assumed, as the ticket recommends). (b) Wait for the reviewers' confirmation, which costs days in the queue.
-15. **A meta-box translation fixture.** (a) None: the harness proves the domain of its registration, and the app fixture proves the mechanism (assumed). (b) Add one, which costs one more file and walk line.
-16. **The Pro root assertion in `release.yml`.** (a) Add it (assumed): an unchanged Paid version slug fails before publishing. (b) Log only, as today, which costs a wrong Pro root seen only by reading.
+1. **Version and commit types.** Decision (owner, 2026-12-07): a patch, 4.0.9. Only `fix`, `refactor`, `build`, `ci`, `test`, `docs` and `chore` commits, and no "BREAKING CHANGE" text anywhere (commit messages, PR bodies). Not chosen: 4.1.0 with a `feat`; 5.0.0.
+2. **The Application Password's name.** Decision (owner, 2026-12-07): `PostQuality (n8n) <date>`. The ticket's AC 3 is amended accordingly (ticket Notes, Decision 2026-12-07). Not chosen: the full name.
+3. **The User-Agent.** Decision (owner, 2026-12-07): `PostQuality/<version>`. Not chosen: `PostQualityContentReviewManager/<version>`.
+4. **The n8n names.** Decision (owner, 2026-12-07): unchanged, no template bump; a follow-up ticket only if the owner wants n8n to show "PostQuality". Not chosen: change them in this freeze build.
+5. **The Freemius store title and sender name.** Decision (owner, 2026-12-07): "PostQuality", in release-order step 2 (owner's step, recorded only). Not chosen: keep "Post Quality".
+6. **The WordPress.org account's display name.** Decision (owner, 2026-12-07): "PostQuality", changed by the owner before the reply (recorded only). Not chosen: keep "Post Quality".
+7. **The lockup and banner layout.** Decision (owner, 2026-12-07): as recommended, B one line wrapping on narrow headers, C stacked in the banners beside the 64 px tile; the owner looks at a draft of the band and the banner before the scripts' output is committed, and Task 8 may be its own PR C (recorded only; not PR A). Not chosen: B on one line in the banner at a smaller size.
+8. **The screenshots.** Decision (owner, 2026-12-07): no recapture here; story 96 recaptures them before its first deploy (recorded only). Not chosen: recapture now.
+9. **The website.** Decision (owner, 2026-12-07): a story of its own after 154, filed through `bmad-ticket`; story 38 waits only for the plugin (recorded only). Not chosen: this story's last PR.
+10. **A code guard for the switch-over.** Decision (owner, 2026-12-07): no code guard; the switch-over procedure and a release-notes paragraph, with step 4 proven by walk W2. If W2 disproves step 4, the guard (b) becomes the answer. Not chosen now: the guard in `PostQuality_Activator::activate()` and on `admin_init`.
+11. **The `package.json` name.** Decision (owner, 2026-12-07; technical, accepted by the coordinator on the owner's behalf within the approval): keep `post-quality-manager`, the repository's name, which release-please's node type reads as the component. Not chosen: rename it.
+12. **The Pro license on production.** Decision (owner, 2026-12-07): deactivate it on the old build first, procedure step 1 (owner's step, recorded only). Not chosen: activate on the new build and free a slot if refused.
+13. **The split into sessions.** Decision (owner, 2026-12-07): three sessions, PR A, PR B (optionally with PR C for the artwork) and the site's story. Not chosen: one session.
+14. **The timing.** Decision (owner, 2026-12-07): build now with `postquality`. Not chosen: wait for the reviewers' confirmation.
+15. **A meta-box translation fixture.** Decision (owner, 2026-12-07; technical, accepted by the coordinator on the owner's behalf within the approval): none; the harness proves the domain of its registration and the app fixture proves the mechanism. Not chosen: add one.
+16. **The Pro root assertion in `release.yml`.** Decision (owner, 2026-12-07; technical, accepted by the coordinator on the owner's behalf within the approval): add it; an unchanged Paid version slug fails before anything is published. Not chosen: log only.
