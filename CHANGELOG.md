@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.9](https://github.com/vincentheimann/post-quality-manager/compare/v4.0.8...v4.0.9) (2026-12-07)
+
+
+### Bug Fixes
+
+* **admin:** no outcome toast or run invitation on posts the viewer cannot use ([53affbd](https://github.com/vincentheimann/post-quality-manager/commit/53affbdd6c6b0c45169260395da36799f2eb1396))
+* **admin:** the plugin names itself PostQuality in WP Admin ([b027ed1](https://github.com/vincentheimann/post-quality-manager/commit/b027ed1ce318a59179d05427234520ef3bdcedcd))
+* **admin:** the workflow download is named postquality-workflow-&lt;host&gt;.json ([e1c7e1b](https://github.com/vincentheimann/post-quality-manager/commit/e1c7e1b791d30a543b832f6353baa322ec236efa))
+* **plugin:** the plugin is PostQuality Content Review Manager, with the slug and text domain postquality ([2f0331f](https://github.com/vincentheimann/post-quality-manager/commit/2f0331fd407e738c0b74320b3bac507aab3d55da))
+* **rest:** every route that takes a post checks the user's rights on it ([1456d99](https://github.com/vincentheimann/post-quality-manager/commit/1456d99ec67f4a0041926103a8976b891114042d))
+
 ## [4.0.8](https://github.com/vincentheimann/post-quality-manager/compare/v4.0.7...v4.0.8) (2026-11-24)
 
 
