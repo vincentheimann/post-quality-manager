@@ -183,6 +183,19 @@ The owner approved the plan with every open question at its recommendation. The 
 
 ## Review Triage Log
 
+Review of 2026-12-07 (lenses: quick, edge-case-hunter; the second added by the coordinator because the change is a security fix). Verdicts by the coordinator.
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | quick, edge-case | A run settling on a listed post with `can_read` false fetches `GET /reviews/{id}` (403) and shows a toast pointing to Details the row lacks (`src/kit/use-single-run.js`) | medium | patch | Both lenses traced the same path through `usePolling` and `settledToast()`; fixed in d5f82c9, a Jest row fails on the old code |
+| 2 | quick, edge-case | Details on a post the viewer can read but not edit still invites a run or upsells Pro (`src/post-reviews/detail-panel.js`) | low | patch | `NotRunNote` and the History empty state rendered whatever `editLink` was; a direct correction, fixed in d5f82c9 with a Jest row |
+| 3 | quick | The harness lacks rows the ticket's AC7 names (`/post-score` A on A1, A2, E on P1, P2; `/reviews` A on A1) | low | patch | The five rows were absent; added in d5f82c9, all `[kept]`, 77 rows pass |
+| 4 | quick | AC3, the Local walk, has not run | medium | open | True: the showcase was stopped in Local. Not a code defect; the walk runs before the plan leaves review, once the owner starts the site |
+| 5 | quick | The harness asserts 401 where the frozen matrix row "Wrong or empty token" says 403 | false | rejected | The row reads "as on 4.0.8", and 4.0.8 answers 401 with no user (`rest_authorization_required_code()`); the behaviour is unchanged, the number in the row is a slip. Reported to the owner |
+| 6 | edge-case | The setup guide's first review misses an in-flight review, or says "No published posts yet", when the viewer cannot edit the posts (`src/setup/first-review.js`) | low | rejected | The setup guide needs `postquality_manage_settings`, held by Administrators, who can edit every post; reaching it takes a custom role, and the fix adds a branch and new copy |
+| 7 | edge-case | A `get_edit_post_link` filter returning an empty string hides Run although the route would accept; add a `can_run` field | low | rejected | Unlikely in everyday use, and the fix adds a response field; Decision 5 chose `edit_link` for Run |
+| 8 | edge-case | The 4.0.8 proof cannot make "every refusal row" fail: `[kept]` refusals pass there by design | low | rejected | A wording point whose fix edits this plan's criteria; the Implementation Notes now state the proof as "every `[fix]` row fails, every `[kept]` row passes" (44 passed, 33 failed on v4.0.8) |
+
 ## Design Notes
 
 - A refusal in the permission callback means WordPress never calls the route's callback. That is what keeps "nothing sent, stored or spent" true without a guard on every branch of the callback.
