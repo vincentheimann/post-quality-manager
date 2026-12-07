@@ -102,7 +102,7 @@ class PQM_Stub_WPDB {
 
 /* ─── Load the plugin bootstrap ──────────────────────────────────────── */
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 function fresh_wpdb(array $results_queue): PQM_Stub_WPDB {
@@ -290,14 +290,14 @@ foreach ([
     check("webhook path for home $home: $want", postquality_webhook_path() === $want);
 }
 unset($GLOBALS['tw']['home']);
-$admin_src = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/class-pqm-admin.php');
+$admin_src = file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/class-pqm-admin.php');
 check('Download forgets the report only once the template is found (after the not-found wp_die)',
     (bool) preg_match("/function download_workflow\(\).*?postquality_workflow_json\(\).*?wp_die\(.*?delete_option\('postquality_workflow_version_seen'\).*?echo \\\$json/s", $admin_src));
 $GLOBALS['tw']['options'] = site_options();
 
 /* ─── Template contract (static checks on templates/n8n-workflow.json) ── */
 echo "Template contract\n";
-$tpl   = json_decode(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow.json'), true);
+$tpl   = json_decode(file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow.json'), true);
 $nodes = array_column($tpl['nodes'], null, 'name');
 check('template parses', is_array($tpl) && isset($nodes['POST Result to WordPress']));
 check('POST body forwards error_message only for failure items',
@@ -390,7 +390,7 @@ check('a logged-in user who may run agents, without the header: refused, as on /
     $res === 'refused' && $GLOBALS['tw']['options']['postquality_ping'] === ['state' => 'refused'] + $pending);
 $GLOBALS['tw']['caps'] = ['postquality_view_reviews'];
 check('/ping/{id} ignores workflow_variant and every other field: no args schema', !isset($ping_route['args']));
-check('uninstall removes the pending ping option', str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-activator.php'), "'postquality_ping'") && str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-activator.php'), 'delete_option( $new );')); // story 91: every mapped option, new and old
+check('uninstall removes the pending ping option', str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-activator.php'), "'postquality_ping'") && str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-activator.php'), 'delete_option( $new );')); // story 91: every mapped option, new and old
 $GLOBALS['tw']['options'] = site_options();
 
 /* Payload: the post's own REST address, '' when its type is not in REST */
@@ -403,7 +403,7 @@ check('post type not in REST → post_rest_url \'\'', $payload['post_rest_url'] 
 /* Headers: one home for the token header, used by Run, cron and ping */
 check('postquality_n8n_headers(): JSON content type + X-PQM-Token = the webhook token',
     postquality_n8n_headers(['webhook_token' => 'tok-35']) === ['Content-Type' => 'application/json', 'X-PQM-Token' => 'tok-35']);
-$sources = implode('', array_map(static fn($f) => file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/' . $f),
+$sources = implode('', array_map(static fn($f) => file_get_contents(dirname(__DIR__, 2) . '/postquality/' . $f),
     ['includes/class-pqm-rest-api.php', 'includes/class-pqm-cron.php', 'admin/class-pqm-admin.php']));
 check('every wp_remote_post to n8n sends postquality_n8n_headers() (Run, cron, ping)',
     substr_count($sources, 'wp_remote_post(') === 3 && substr_count($sources, 'postquality_n8n_headers(') === 3

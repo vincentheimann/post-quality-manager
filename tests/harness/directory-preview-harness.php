@@ -13,7 +13,7 @@
  */
 
 define('ABSPATH', __DIR__ . '/');
-define('WP_PLUGIN_DIR', dirname(__DIR__, 2)); // holds post-quality-manager/readme.txt, so only the parser and the Markdown are missing
+define('WP_PLUGIN_DIR', dirname(__DIR__, 2)); // holds postquality/readme.txt, so only the parser and the Markdown are missing
 define('WPMU_PLUGIN_URL', 'https://example.test/wp-content/mu-plugins');
 
 /* add_filter records its registrations (the shared stub is a no-op). */
@@ -35,26 +35,31 @@ function log_lines(): array {
     return $lines;
 }
 
-$slug = 'post-quality-manager';
+$slug = 'postquality';
 
 echo "\nThe filter\n";
 check('registered on plugins_api, last (PHP_INT_MAX), with its three arguments',
     $GLOBALS['pqm_filters'] === [['plugins_api', 'postquality_directory_preview_answer', PHP_INT_MAX, 3]]);
 
 echo "\nRow 1: a search for the plugin gets its card\n";
-// post%20… is the AJAX search's form: updates.js sends encodeURIComponent( value ) and the list table reads `s` as it came.
-foreach (['Post Quality Manager', 'post quality', 'post%20quality', 'post%20quality%20manager', $slug, 'Post-Quality-Manager', 'post-quality', '  POST   Quality '] as $term) {
+// postquality%20… is the AJAX search's form: updates.js sends encodeURIComponent( value ) and the list table reads `s` as it came.
+// Story 154: the one-word slug and the name's first word alone match, and so does the fallback slug.
+foreach (['PostQuality Content Review Manager', 'PostQuality', 'postquality content', 'postquality%20content%20review', 'postquality%20content%20review%20manager', $slug, 'PostQuality-Content-Review-Manager', 'postquality-content-review-manager', '  POSTQUALITY   Content '] as $term) {
     check("search '$term' → search", postquality_directory_preview_route('query_plugins', (object) ['search' => $term, 'page' => 1, 'per_page' => 36]) === 'search');
 }
 
 echo "\nRow 2: any other list keeps its incoming result\n";
 $other_lists = [
     "search 'post'"                  => ['search' => 'post'],
-    "search 'quality manager'"       => ['search' => 'quality manager'],
-    "search 'post quality managers'" => ['search' => 'post quality managers'],
+    "search 'post quality'"          => ['search' => 'post quality'],
+    "search 'post%20quality'"        => ['search' => 'post%20quality'],
+    "search 'post-quality-manager'"  => ['search' => 'post-quality-manager'],
+    "search 'content review manager'" => ['search' => 'content review manager'],
+    "search 'postquality content review managers'" => ['search' => 'postquality content review managers'],
+    "search 'postqualit'"            => ['search' => 'postqualit'],
     "search 'seo'"                   => ['search' => 'seo'],
     "search ''"                      => ['search' => ''],
-    'search not a string'            => ['search' => ['post quality']],
+    'search not a string'            => ['search' => ['postquality']],
     "tag '$slug'"                    => ['tag' => $slug],
     "author 'postquality'"           => ['author' => 'postquality'],
     "browse 'popular'"               => ['browse' => 'popular'],
@@ -71,11 +76,12 @@ check("plugin_information '$slug' (array) → details", postquality_directory_pr
 echo "\nRow 4: anything else keeps its incoming result\n";
 $elsewhere = [
     "plugin_information 'plugin-check'"   => ['plugin_information', ['slug' => 'plugin-check']],
-    "plugin_information 'Post Quality Manager'" => ['plugin_information', ['slug' => 'Post Quality Manager']],
+    "plugin_information 'PostQuality Content Review Manager'" => ['plugin_information', ['slug' => 'PostQuality Content Review Manager']],
+    "plugin_information 'post-quality-manager' (the old slug)" => ['plugin_information', ['slug' => 'post-quality-manager']],
     'plugin_information without a slug'   => ['plugin_information', []],
     "hot_tags"                            => ['hot_tags', ['number' => 10]],
     "query_plugins with the slug only"    => ['query_plugins', ['slug' => $slug]],
-    "an unknown action with the search"   => ['other_action', ['search' => 'post quality', 'slug' => $slug]],
+    "an unknown action with the search"   => ['other_action', ['search' => 'postquality', 'slug' => $slug]],
 ];
 foreach ($elsewhere as $label => [$action, $args]) {
     check("$label → passes", postquality_directory_preview_route($action, (object) $args) === '');
@@ -104,12 +110,12 @@ echo "\nRow 5: the preview not set up keeps the incoming result, with one error_
 // Plugin Check's parser is not loaded here, and bin/ holds no postquality-directory-preview/ folder.
 check('bin/postquality-directory-preview/ does not exist (the harness relies on it)', !file_exists(dirname(__DIR__, 2) . '/bin/postquality-directory-preview'));
 $sentinel = (object) ['from' => 'an earlier filter'];
-foreach (['the search' => ['query_plugins', (object) ['search' => 'post quality']], 'the details' => ['plugin_information', (object) ['slug' => $slug]]] as $label => [$action, $args]) {
+foreach (['the search' => ['query_plugins', (object) ['search' => 'postquality']], 'the details' => ['plugin_information', (object) ['slug' => $slug]]] as $label => [$action, $args]) {
     check("Plugin Check inactive and no Markdown: $label keeps the incoming object", postquality_directory_preview_answer($sentinel, $action, $args) === $sentinel);
     check("… and false stays false", postquality_directory_preview_answer(false, $action, $args) === false);
     $lines = log_lines();
     check('… one line per request, naming Plugin Check and the Markdown, not the readme', count($lines) === 2
-        && str_contains($lines[0], 'Post Quality directory preview: missing') && str_contains($lines[0], 'Plugin Check')
+        && str_contains($lines[0], 'PostQuality directory preview: missing') && str_contains($lines[0], 'Plugin Check')
         && str_contains($lines[0], "directory's Markdown") && !str_contains($lines[0], "plugin's readme") && $lines[0] === $lines[1]);
 }
 check('… and the Markdown line names all five files', isset($lines[0]) && count(array_filter(POSTQUALITY_PREVIEW_MARKDOWN, static fn($f) => str_contains($lines[0], $f))) === 5);

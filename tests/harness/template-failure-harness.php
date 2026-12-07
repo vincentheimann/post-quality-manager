@@ -2,7 +2,7 @@
 /**
  * Template failure harness for bug 31 — every row of the plan's I/O &
  * Edge-Case Matrix proven by running the real node code of
- * post-quality-manager/templates/n8n-workflow.json through `node`:
+ * postquality/templates/n8n-workflow.json through `node`:
  * each Code node's jsCode runs with stubbed `$input.first().json` and
  * `$('<Node>').first().json`, then the POST Result to WordPress body
  * expression is evaluated on the resulting item. Needs Node.js on PATH;
@@ -20,7 +20,7 @@
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
 
-$tpl = json_decode(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow.json'), true);
+$tpl = json_decode(file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow.json'), true);
 if (!is_array($tpl)) { fwrite(STDERR, "FATAL: template is not valid JSON\n"); exit(1); }
 $NODES = array_column($tpl['nodes'], null, 'name');
 
@@ -370,7 +370,7 @@ check('the items under test: two reports with a chat_message, three errors witho
     && !isset($no_post['chat_message']) && !isset($api_failed['chat_message']) && !isset($bad_json['chat_message'])
     && $fallback['chat_message'] === '❌ ' . $fallback['message'] && $no_address['notification_url'] === '');
 
-$variants = ['Pro' => $tpl, 'Free' => json_decode(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow-free.json'), true)];
+$variants = ['Pro' => $tpl, 'Free' => json_decode(file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow-free.json'), true)];
 foreach ($variants as $variant => $t) {
     echo "Notification ($variant template)\n";
     $nodes = array_column($t['nodes'], null, 'name');

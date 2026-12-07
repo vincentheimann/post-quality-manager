@@ -80,7 +80,7 @@ $wpdb = new PQM_Stub_WPDB();
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
 
 /* ─── Load plugin classes ────────────────────────────────────────────── */
-$base = dirname(__DIR__, 2) . '/post-quality-manager';
+$base = dirname(__DIR__, 2) . '/postquality';
 require $base . '/includes/class-pqm-license.php'; // is_pro() delegates to it (story 3)
 require $base . '/includes/class-pqm-features.php';
 require $base . '/includes/class-pqm-n8n.php'; // the trigger route's 2xx test is PostQuality_N8n::is_2xx() (story 77)

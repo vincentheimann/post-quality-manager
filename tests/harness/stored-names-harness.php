@@ -174,7 +174,7 @@ function wp_date($format, $ts = null) { return gmdate($format, $ts ?? time()); }
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
 
-$base = dirname(__DIR__, 2) . '/post-quality-manager';
+$base = dirname(__DIR__, 2) . '/postquality';
 require $base . '/includes/class-pqm-license.php';
 require $base . '/includes/class-pqm-features.php';
 require $base . '/includes/class-pqm-activator.php';

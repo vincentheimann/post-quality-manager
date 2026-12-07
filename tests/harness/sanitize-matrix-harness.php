@@ -12,7 +12,7 @@ $GLOBALS['pqm_test_caps'] = [];
 $GLOBALS['pqm_test_pro']  = false;
 $GLOBALS['tw'] = ['options' => []];
 
-function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/post-quality-manager/'; }
+function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/postquality/'; }
 function is_admin() { return false; }
 function apply_filters($tag, $value, ...$a) {
     if ($tag === 'postquality_is_pro') {
@@ -63,7 +63,7 @@ function wp_roles() { return (object) ['role_objects' => $GLOBALS['pqm_test_role
 function get_users($args = []) { $GLOBALS['pqm_test_user_queries'][] = $args; return []; }
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Fixtures ───────────────────────────────────────────────────────── */
 // Stored values differ from every default so default-leakage is detectable.

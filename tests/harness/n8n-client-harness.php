@@ -375,19 +375,19 @@ check('a stored refusal: connected() false; public_state().connected false; post
     PostQuality_N8n::connected() === false && PostQuality_N8n::public_state()['connected'] === false && postquality_manual_reason() === null
     && state_of(PostQuality_Admin::render_workflow_body()) === 'not-set-up' && PostQuality_REST_API::get_setup_callback()->get_data()['steps']['n8n'] === false);
 $sources = ['includes/class-pqm-rest-api.php', 'includes/pqm-functions.php', 'admin/class-pqm-admin.php'];
-check('every reader asks PostQuality_N8n::connected(): the stored probe\'s `ok` is read in connected() only (source)', substr_count($src_n8n = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-n8n.php'), "['probe']['ok']") === 1
-    && !array_filter($sources, static fn($f) => str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/' . $f), "['probe']['ok']")));
+check('every reader asks PostQuality_N8n::connected(): the stored probe\'s `ok` is read in connected() only (source)', substr_count($src_n8n = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-n8n.php'), "['probe']['ok']") === 1
+    && !array_filter($sources, static fn($f) => str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/' . $f), "['probe']['ok']")));
 check('story 77: is_2xx() = 200, 204, 299 pass; 300 and 199 fail; origin_of() = scheme://host[:port] lower-cased, empty without scheme or host',
     PostQuality_N8n::is_2xx(200) && PostQuality_N8n::is_2xx(204) && PostQuality_N8n::is_2xx(299) && !PostQuality_N8n::is_2xx(300) && !PostQuality_N8n::is_2xx(199)
     && PostQuality_N8n::origin_of('HTTP://Host.Example:5678/webhook/x') === 'http://host.example:5678' && PostQuality_N8n::origin_of('host.example/webhook/x') === '' && PostQuality_N8n::origin_of('ftp://host.example') === '');
 check('story 77: the token header, the Anthropic credential name and the 2xx test are spelled once each, in the client; the REST class, functions and admin read them',
     substr_count($src_n8n, "'X-PQM-Token'") === 1 && substr_count($src_n8n, "'Anthropic - Claude'") === 1 && substr_count($src_n8n, '>= 200 &&') === 1
-    && !array_filter($sources, static fn($f) => preg_match("/'X-PQM-Token'|'Anthropic - Claude'|>= 200 &&/", file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/' . $f))));
+    && !array_filter($sources, static fn($f) => preg_match("/'X-PQM-Token'|'Anthropic - Claude'|>= 200 &&/", file_get_contents(dirname(__DIR__, 2) . '/postquality/' . $f))));
 
 key_leak_scan($replies);
 /* The two source pins of the old file's last section, once: the client is the one place that calls n8n. */
-$src  = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-n8n.php');
-$rest = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-rest-api.php');
+$src  = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-n8n.php');
+$rest = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-rest-api.php');
 check('the client and the REST class log nothing (no error_log, print_r, var_dump)', !preg_match('/\b(error_log|print_r|var_dump|var_export)\s*\(/', $src . $rest));
 check('the client sends to n8n through wp_remote_request() in one place; its one wp_remote_get() goes to Anthropic', substr_count($src, 'wp_remote_request(') === 1
     && !str_contains($src, 'wp_remote_post(') && substr_count($src, 'wp_remote_get(') === 1 && str_contains($src, "wp_remote_get( 'https://api.anthropic.com/v1/models?limit=1'"));

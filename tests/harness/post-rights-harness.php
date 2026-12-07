@@ -201,7 +201,7 @@ class PQM_Stub_WPDB {
 
 /* ─── Load the plugin bootstrap ─────────────────────────────────────── */
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 foreach (PostQuality_Features::capabilities() as $cap => $roles) {
     foreach ($roles as $role) { $GLOBALS['role_caps'][$role][] = $cap; }

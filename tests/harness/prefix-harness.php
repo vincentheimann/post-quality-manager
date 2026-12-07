@@ -72,7 +72,7 @@ const PERMANENT_LITERALS = [
 ];
 
 $root   = dirname(__DIR__, 2);
-$plugin = $root . '/post-quality-manager';
+$plugin = $root . '/postquality';
 
 /** Plugin PHP files outside vendor/ and the git-ignored build. */
 $php_files = [];
@@ -326,7 +326,7 @@ echo "Row 6 — script and style handles, the localized object, window globals (
 check(count($handles) . ' handles start with ' . PREFIX_SLUG . describe($o = offenders($handles, PREFIX_SLUG)), !$o && count($handles) >= 2);
 check(count($js_globals) . ' JS globals start with ' . PREFIX_JS . describe($o = offenders($js_globals, PREFIX_JS)), !$o && count($js_globals) >= 2);
 check('the admin script reads the localized object by the name PHP localizes (' . implode(', ', $localized) . ')',
-    $localized !== [] && !array_filter($localized, static fn(string $name) => !str_contains($js_files['post-quality-manager/admin/js/pqm-admin.js'] ?? '', $name . '.')));
+    $localized !== [] && !array_filter($localized, static fn(string $name) => !str_contains($js_files['postquality/admin/js/pqm-admin.js'] ?? '', $name . '.')));
 
 echo "Row 7 — admin page slugs (menu pages, the Freemius menu slug, every admin.php?page= link in PHP and JS)\n";
 check(count($slugs) . ' page slugs start with ' . PREFIX_SLUG . describe($o = offenders($slugs, PREFIX_SLUG)), !$o && count($slugs) >= 4);

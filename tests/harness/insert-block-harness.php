@@ -158,7 +158,7 @@ class PQM_Stub_WPDB {
 $wpdb = new PQM_Stub_WPDB();
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Fixtures ───────────────────────────────────────────────────────── */
 /** A parsed block as WP_Block_Parser returns it. */

@@ -215,7 +215,7 @@ $wpdb = new class {
 require __DIR__ . '/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
 
 /* ─── Load the plugin bootstrap ──────────────────────────────────────── */
-require dirname(__DIR__, 3) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 3) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 const KEY    = 'n8n_api_key-SECRET-0123456789';
@@ -712,7 +712,7 @@ function refusal_stored(string $cause): bool {
 
 /* ─── The key never leaves the server ────────────────────────────────── */
 // The client's source text, read once for the source pins (adoption, rotation, update, start over; story 74 reads it again).
-$src_n8n = file_get_contents(dirname(__DIR__, 3) . '/post-quality-manager/includes/class-pqm-n8n.php');
+$src_n8n = file_get_contents(dirname(__DIR__, 3) . '/postquality/includes/class-pqm-n8n.php');
 /** The replies scan every n8n file runs last (owner decision 2026-10-21: one scan per file); the two source pins run once, in the client harness. */
 function key_leak_scan(array $replies): void {
     echo "The key never leaves the server\n";

@@ -124,7 +124,7 @@ class PQM_Stub_WPDB {
 
 /* ─── Load the plugin bootstrap ──────────────────────────────────────── */
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 
@@ -172,7 +172,7 @@ foreach (['/trigger-review', '/save-review'] as $route) {
 }
 /* The n8n template keeps its own list (Parse Input's validCommands): a registry-only
    addition would pass WP and be rejected by n8n, so the two sets must match too. */
-$template = json_decode(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow.json'), true);
+$template = json_decode(file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow.json'), true);
 $template_commands = null;
 foreach ($template['nodes'] ?? [] as $node) {
     if (($node['name'] ?? '') === 'Parse Input'
@@ -695,7 +695,7 @@ $r = dashboard_with(['postquality_view_reviews', 'postquality_run_free_agents', 
 check('editor (postquality_manage_agents, no postquality_manage_settings) on pro → cron_nudge true + dismiss url',
     $r['data']['cron_nudge'] === true && isset($r['data']['cron_nudge_dismiss_url']));
 check('…while can_manage_settings stays the settings cap (false)', $r['data']['can_manage_settings'] === false);
-$src = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/class-pqm-admin.php');
+$src = file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/class-pqm-admin.php');
 check('dismiss handler persists only for postquality_manage_agents (static)',
     (bool) preg_match("/'postquality_dismiss_cron_nudge'\\)\\s*&& current_user_can\\('postquality_manage_agents'\\)/", $src));
 $cases = [
@@ -782,7 +782,7 @@ $GLOBALS['tw']['user_meta'] = [];
 $GLOBALS['tw']['options'] = site_options();
 
 /* Row: Uninstall — the meta goes for every user */
-$activator = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-activator.php');
+$activator = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-activator.php');
 check('uninstall deletes postquality_feedback_dismissed for all users (static)',
     str_contains($activator, "'postquality_feedback_dismissed'") && str_contains($activator, 'delete_metadata( \'user\', 0, $new, \'\', true );')); // story 91: every mapped meta key, new and old
 
