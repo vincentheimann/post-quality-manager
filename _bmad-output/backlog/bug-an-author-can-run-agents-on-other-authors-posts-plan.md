@@ -3,7 +3,8 @@ title: 'Every REST route that takes a post checks the user''s rights on that pos
 type: 'bugfix'
 ticket: '153'
 created: '2026-12-07'
-status: 'draft'
+status: 'in-progress'
+baseline_revision: 'd2dfc50150bfb78bf311e8d1e7fda77157caa604'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -146,42 +147,36 @@ The test world:
 - Given both templates, when the branch is compared with its base, then `git diff --stat` shows nothing under `post-quality-manager/templates/`, and the template-contract rows of `rest-reviews-harness.php` stay green.
 - Given the Local walk below, when one REST call runs per role and per route, then each status code matches the matrix and is recorded in Implementation Notes; the site is then restored.
 
-## Open Questions
+## Decisions (owner, 2026-12-07)
 
-Each entry is assumed at its recommendation in the plan above, and the owner rules on it at the checkpoint.
+The owner approved the plan with every open question at its recommendation. The numbers stay, because the frozen block above names them (OQ1 to OQ7).
 
-1. **Does `/save-review` keep a signed-in path?**
-   - Recommended: (a) the token only. Nothing in README, readme.txt, `docs/`, `n8n/` or either template tells anyone to authenticate this route with an Application Password. README L80 and the memory line only say that the path exists, and no template version ever used it.
-   - What (a) costs: an unknown integration that posts while signed in would get 403. `/ping/{id}` shares the helper, so its signed-in path goes too; it has no caller.
-   - (b) Keep the path and require `edit_post` on `post_id`. What it costs: an Author can still store an invented "Ready to ship" 95 on their own post, and Editors see it. `/ping` has no `post_id`, so it needs its own branch to keep its signed-in path; otherwise it loses that path anyway.
-2. **Does `/trigger-review` refuse post types other than `post`?**
-   - Recommended: yes, refuse them. The lists, the meta box and the cron are all post-only. Story 35's type-agnostic `post_rest_url` makes the payload robust; it does not make pages a run target. The `post_type` argument of `/post-score` belongs to a read route.
-   - What allowing them costs: an Editor can run an agent by id on any type they can edit, outside every screen.
-3. **What does `/post-score` answer a non-editor for a protected post?**
-   - Recommended: 403. It takes one check, and the route has no use without the content.
-   - The other choice: 200 without `content`, `content_html` and `excerpt`. That gives the route a second response shape.
-4. **Does `/reviews` apply the same password rule?**
-   - Recommended: yes, because the stored rows quote the content (edits, takeaways, the rewrite).
-   - What `read_post` alone costs: a non-editor reads those quotes.
-5. **How does the page know when to hide Details?**
-   - Recommended: a `can_read` flag per item, computed by the route's own helper. That is one line on the server, it cannot drift from the route, and it covers the protected post.
-   - The other choice: the client rule "pending and no `edit_link`", plus a plain refusal inside the panel. That needs no new field, but a protected post's Details still opens and then refuses.
-6. **Does `GET /posts` still list other authors' pending posts?**
-   - Recommended: keep them listed (title, score and status, as core's Posts screen lists titles).
-   - Filtering them out is not a one-line change: three queries, the counts, and the Dashboard's tiles and trend would all have to change. It would be a ticket of its own.
-7. **What about a role that holds a run capability but cannot edit a post?** For example, a Contributor on their own published post, after a Roles-tab grant.
-   - Recommended: it loses Run on that post, and the release-notes line says so, because core decides who edits a post.
-   - The other choice: a special case, which contradicts AC1.
-8. **Scope**: this plan is about 4,500 tokens (between 4,200 and 5,000, measured), against the template's 1,600.
-   - Recommended: keep it whole. It has one goal; without the UI half (AC6), 4.0.9 would ship Run buttons that answer 403.
-   - The other choice: split the UI into a follow-up.
+1. Decision (owner, 2026-12-07): **`/save-review` and `/ping/{id}` accept the webhook token only (OQ1 a); the signed-in path is removed.** Nothing in README, readme.txt, `docs/`, `n8n/` or either template tells anyone to sign in on these routes, and no template version ever did. An unknown integration that posts while signed in now gets 403.
+2. Decision (owner, 2026-12-07): **`/trigger-review` refuses post types other than `post`** (OQ2), with the existing 404 copy. The lists, the meta box and the cron are post-only; the `post_type` argument of `/post-score` belongs to a read route.
+3. Decision (owner, 2026-12-07): **a password-protected post's content goes only to users who can edit it** (OQ3): `/post-score` answers 403 `pqm_forbidden` otherwise, with no content and no excerpt.
+4. Decision (owner, 2026-12-07): **`/reviews` applies the same password rule** (OQ4), because the stored rows quote the content (edits, takeaways, the rewrite).
+5. Decision (owner, 2026-12-07): **a `can_read` flag per `GET /posts` item drives Details** (OQ5), computed by the routes' own helper, so it cannot drift from them and covers the protected post.
+6. Decision (owner, 2026-12-07): **other authors' pending posts stay listed in `GET /posts`** (OQ6), with title, score and status, as core's Posts screen lists titles; Run and Details are hidden on them. Filtering them would be a ticket of its own.
+7. Decision (owner, 2026-12-07): **a role given a run capability that cannot edit a post loses Run on it** (OQ7), and the release notes say so; core decides who edits a post.
+8. Decision (owner, 2026-12-07): **the plan is kept whole** (about 4,500 tokens against the template's 1,600): without the UI half (AC6), 4.0.9 would ship Run buttons that answer 403.
 
 ## Implementation Notes
 
-- Planned 2026-12-07 on `fix/153-per-post-capability-checks`. The branch is cut from `chore/review-round-1-tickets` (draft PR #53, not merged), which carries the ticket, so this branch is stacked on PR #53 until the owner merges it. Rebase it on `main` after that merge.
+- Planned 2026-12-07. The branch is `fix/153-per-post-rights`, cut from `main` after PR #53 (the ticket) merged, so it is no longer stacked. The older local branch `fix/153-per-post-capability-checks` is obsolete and unused.
 - This session runs from the workspace root, so bmad-build was applied by hand (workspace CLAUDE.md, owner rule 2026-10-16). The planner and implementer subagents run on Opus 5.5 (owner delegation rule 2026-12-07). The session model (Fable 5.2) frames the work, decides, checks security and does the final check.
-- The ticket says `refined: false`. The plan follows the owner's brief of 2026-12-07, and the Open Questions above stand in for the refinement.
+- The ticket says `refined: false`. The plan follows the owner's brief of 2026-12-07, and the Decisions above (the open questions the owner settled at the checkpoint) stand in for the refinement.
 - The core facts in the Code Map come from a read-only look at the showcase's core files: function excerpts and the WordPress version only.
+- Built 2026-12-07 (step 03, the implementer subagent on Opus 5.5, from the rendered `bmad-build` full route; commit, push and the draft PR on the coordinator's instruction, ahead of step 04's review). The six tasks as planned:
+  - `class-pqm-rest-api.php`: `can_read_content()` (private), `check_read_reviews()`, `check_can_trigger_post()` registered on `/reviews/{post_id}` and `/trigger-review`; `/post-score` calls `can_read_content()` before any content is read; the trigger callback refuses `'post' !== $post->post_type` with the existing 404 copy; list items append `can_read` after `yoast`; `check_webhook_token()` lost its signed-in branch. `check_can_trigger()` is kept for `viewer.can_trigger`.
+  - `tests/harness/post-rights-harness.php` (new, 72 rows): the matrix world plus C1 (the Contributor's own published post, for Decision 7). Its `current_user_can()` maps `edit_post` and `read_post` as WordPress 7.1.4's `map_meta_cap()` does, with core's line numbers; each row dispatches through the registered route (argument defaults, permission, callback). Rows are labelled `[fix]` (hold only with this fix) or `[kept]` (hold on both).
+  - 4.0.8 proof: the harness copied into a temporary worktree at tag `v4.0.8` (`daf330f`) gave `39 passed, 33 failed`; the 33 failures are exactly the `[fix]` rows (runs on P1/P2 for all eight commands, the page, the missing post, C on C1, `/reviews` on P2 and P3, `/post-score` on P3, the signed-in `/save-review` and `/ping`, every `can_read` row) and every `[kept]` row passed. The worktree was removed by its path afterwards.
+  - Existing harnesses: `rest-posts-harness.php` pins `check_can_trigger_post`, gains a `get_post()` stub and the `read_post` / `edit_post` mapping, and asserts `can_read` in the item keys; `rest-reviews-harness.php` pins `check_read_reviews` and turns the signed-in `/ping` row into a refusal; `quota-harness.php`'s `get_post()` stub gains `post_type`.
+  - Pages: `src/post-reviews-table.js` (checkbox and Select all only on rows with `edit_link`, Details and the `postquality_post` auto-open only where `can_read`), `src/post-reviews/detail-panel.js` (one `canRun()` rule: no Run, Re-run, Rewrite, locked button or quota note without `editLink`), `src/dashboard/fix-next-queue.js` (Review needs `edit_link`), `src/dashboard.js` (the first-review notice only when a queued post offers Review), `src/setup/first-review.js` (published posts with `edit_link` only). JS tests: five new tests over the two "Pages" rows, plus a control row; the five fail on the old `src/` (checked by stashing `src/`).
+  - Records: README route rows, the access matrix (L21–24, L31, L37; L39 removed), `memory/freemium-and-roles.md` (capabilities line, the gate line, a dated "Per-post rights" bullet with core's facts and line numbers), `memory/MEMORY.md`'s index line, `docs/release-notes/unreleased.md` (new). The ticket's Notes gained one Decision line pointing here.
+- Matrix note, not a code change: the row "Wrong or empty token" says 403, while WordPress answers a refused `permission_callback` with `rest_authorization_required_code()`, 401 when no user is signed in (`rest-api.php` L1438), as on 4.0.8. The harness asserts 401 `rest_forbidden`, which is the row's "as on 4.0.8"; nothing in the plugin decides that status.
+- Found while building, outside this fix: `POST /save-review` with the token and no `result` parameter passes `null` to `PostQuality_DB::save_review( array $result )` and fails with a PHP TypeError (500). Every template sends `result`, so no site meets it; worth a backlog ticket.
+- `node --check`: no plain JS file was touched (the five `src/` files are JSX, covered by `npm run lint:js`, `npm run test:unit` and `npm run build`).
+- The Local walk did not run: the showcase answered `core version` (7.1.4) but every command that loads WordPress answered "Error establishing a database connection", so the site is stopped in Local. Nothing on the site was changed (no backup was needed: only read-only file reads of core for the line numbers). The coordinator runs the walk once the owner starts the site.
 
 ## Plan Change Log
 
