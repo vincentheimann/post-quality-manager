@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Post Quality directory preview (development only)
- * Description: Answers the Add Plugins screen for Post Quality Manager as the WordPress.org directory would, before the plugin is listed. Development only.
+ * Plugin Name: PostQuality directory preview (development only)
+ * Description: Answers the Add Plugins screen for PostQuality Content Review Manager as the WordPress.org directory would, before the plugin is listed. Development only.
  *
  * Story 70. The WordPress.org directory builds the plugin's Add Plugins card
  * and its More Details view from the readme, the plugin header and the
@@ -26,8 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const POSTQUALITY_PREVIEW_SLUG = 'post-quality-manager';
-const POSTQUALITY_PREVIEW_NAME = 'Post Quality Manager';
+const POSTQUALITY_PREVIEW_SLUG = 'postquality';
+const POSTQUALITY_PREVIEW_NAME = 'PostQuality Content Review Manager';
 // The directory's Markdown class and the four Michelf files it loads, in the layout it includes them from.
 const POSTQUALITY_PREVIEW_MARKDOWN = array(
 	'class-markdown.php',
@@ -43,7 +43,8 @@ const POSTQUALITY_PREVIEW_MARKDOWN = array(
  *
  * A search term counts when, decoded (the AJAX search passes `s` still
  * percent-encoded), lowercased and with `-` read as a space, it is the name
- * or the name's first two or more words; the slug reads as the name.
+ * or the name's first one or more words, so the one-word slug `postquality`
+ * and the fallback slug `postquality-content-review-manager` count too.
  *
  * @param string       $action The API action.
  * @param object|array $args   The API arguments.
@@ -59,7 +60,7 @@ function postquality_directory_preview_route( $action, $args ) {
 	}
 	$term  = trim( preg_replace( '/[\s-]+/', ' ', strtolower( rawurldecode( $args['search'] ) ) ) );
 	$words = explode( ' ', strtolower( POSTQUALITY_PREVIEW_NAME ) );
-	for ( $n = count( $words ); $n >= 2; $n-- ) {
+	for ( $n = count( $words ); $n >= 1; $n-- ) {
 		if ( implode( ' ', array_slice( $words, 0, $n ) ) === $term ) {
 			return 'search';
 		}
@@ -126,7 +127,7 @@ function postquality_directory_preview_record( $dir, $url ) {
 		$missing[] = "the plugin's readme in $plugin_dir";
 	}
 	if ( $missing ) {
-		error_log( 'Post Quality directory preview: missing ' . implode( '; ', $missing ) . '. The request keeps its own answer.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- development-only tool, the recipe reads debug.log
+		error_log( 'PostQuality directory preview: missing ' . implode( '; ', $missing ) . '. The request keeps its own answer.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- development-only tool, the recipe reads debug.log
 		return null;
 	}
 

@@ -9,11 +9,11 @@
       "extra-files": [
         {
           "type": "generic",
-          "path": "post-quality-manager/post-quality-manager.php"
+          "path": "postquality/postquality.php"
         },
         {
           "type": "generic",
-          "path": "post-quality-manager/readme.txt"
+          "path": "postquality/readme.txt"
         }
       ]
     }

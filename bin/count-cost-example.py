@@ -13,7 +13,7 @@ Anthropic's free token-count endpoint and prints the input token counts.
 
 The prompt text is transcribed from the template. At start-up the script
 checks that each transcribed segment is still in the two nodes' code
-(post-quality-manager/templates/n8n-workflow.json) and stops with a message
+(postquality/templates/n8n-workflow.json) and stops with a message
 when it is not: update the transcription, then re-measure.
 
 The key comes from $ANTHROPIC_API_KEY or, failing that, from the private
@@ -47,7 +47,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / "docs" / "cost-example"
-TEMPLATE = REPO / "post-quality-manager" / "templates" / "n8n-workflow.json"
+TEMPLATE = REPO / "postquality" / "templates" / "n8n-workflow.json"
 ORDER = ("short", "average", "long")
 ENDPOINT = "https://api.anthropic.com/v1/messages/count_tokens"
 DEFAULT_MODEL = "claude-sonnet-5-5"  # postquality_default_settings()['default_model']

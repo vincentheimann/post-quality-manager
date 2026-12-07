@@ -5,10 +5,10 @@
  *   npm run zip
  *
  * refuses a working tree with uncommitted or untracked changes, or git-ignored
- * files inside post-quality-manager/ other than the build (the zip then
+ * files inside postquality/ other than the build (the zip then
  * matches a commit), runs `npm run build` into an emptied admin/build/ (not
- * in git), checks the bundle exists, and zips the post-quality-manager/ folder,
- * root folder kept, as dist/post-quality-manager-<branch>.zip. Install it in
+ * in git), checks the bundle exists, and zips the postquality/ folder,
+ * root folder kept, as dist/postquality-<branch>.zip. Install it in
  * wp-admin with Plugins → Add New → Upload Plugin → Replace current with
  * uploaded. Windows zips with its own tar.exe (Git Bash's GNU tar writes no
  * zip; PowerShell's Compress-Archive can write backslash paths); elsewhere
@@ -35,9 +35,9 @@ if ( run( 'git status --porcelain --untracked-files=all' ) !== '' ) {
 }
 // Git-ignored files in the plugin folder would ship too (e.g. a .claude/
 // settings.local.json a global ignore hides): only the build folder may be there.
-const ignored = run( 'git status --porcelain --ignored --untracked-files=all -- post-quality-manager' )
+const ignored = run( 'git status --porcelain --ignored --untracked-files=all -- postquality' )
 	.split( '\n' )
-	.filter( ( line ) => line !== '' && ! line.startsWith( '!! post-quality-manager/admin/build/' ) );
+	.filter( ( line ) => line !== '' && ! line.startsWith( '!! postquality/admin/build/' ) );
 if ( ignored.length ) {
 	console.error( `Remove these git-ignored files from the plugin folder first:\n${ ignored.join( '\n' ) }` );
 	process.exit( 1 );
@@ -49,10 +49,10 @@ if ( branch === 'HEAD' ) {
 }
 
 // From empty: wp-scripts' clean keeps fonts/ and images/ an older build left.
-fs.rmSync( path.join( root, 'post-quality-manager/admin/build' ), { recursive: true, force: true } );
+fs.rmSync( path.join( root, 'postquality/admin/build' ), { recursive: true, force: true } );
 execSync( 'npm run build', { cwd: root, stdio: 'inherit' } );
 for ( const file of [ 'index.js', 'index.asset.php', 'meta-box.js', 'meta-box.asset.php' ] ) {
-	if ( ! fs.existsSync( path.join( root, 'post-quality-manager/admin/build', file ) ) ) {
+	if ( ! fs.existsSync( path.join( root, 'postquality/admin/build', file ) ) ) {
 		console.error( `The build did not write admin/build/${ file }.` );
 		process.exit( 1 );
 	}
@@ -60,15 +60,15 @@ for ( const file of [ 'index.js', 'index.asset.php', 'meta-box.js', 'meta-box.as
 
 const zip = path.join(
 	'dist',
-	`post-quality-manager-${ branch.replace( /[^A-Za-z0-9._-]+/g, '-' ) }.zip`
+	`postquality-${ branch.replace( /[^A-Za-z0-9._-]+/g, '-' ) }.zip`
 );
 fs.mkdirSync( path.join( root, 'dist' ), { recursive: true } );
 fs.rmSync( path.join( root, zip ), { force: true } ); // `zip -r` would add to an old one
 if ( process.platform === 'win32' ) {
 	const tar = path.join( process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe' );
-	execFileSync( tar, [ '-a', '-cf', zip, 'post-quality-manager' ], { cwd: root, stdio: 'inherit' } );
+	execFileSync( tar, [ '-a', '-cf', zip, 'postquality' ], { cwd: root, stdio: 'inherit' } );
 } else {
-	execFileSync( 'zip', [ '-rq', zip, 'post-quality-manager' ], { cwd: root, stdio: 'inherit' } );
+	execFileSync( 'zip', [ '-rq', zip, 'postquality' ], { cwd: root, stdio: 'inherit' } );
 }
 
 console.log( `\n${ path.join( root, zip ) }` );

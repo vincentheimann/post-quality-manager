@@ -4,7 +4,7 @@
  *
  *   php bin/derive-free-template.php
  *
- * writes post-quality-manager/templates/n8n-workflow-free.json from
+ * writes postquality/templates/n8n-workflow-free.json from
  * templates/n8n-workflow.json. Route Command loses the paid commands' rules
  * and outputs, and every node only those outputs reach goes with them (the
  * paid agents, the rewrite's WordPress save and its credential). Parse Input
@@ -99,7 +99,7 @@ function pqm_template_json(object $template): string {
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
-    $dir = dirname(__DIR__) . '/post-quality-manager/templates';
+    $dir = dirname(__DIR__) . '/postquality/templates';
     try {
         $free = pqm_derive_free_template(json_decode((string) file_get_contents("$dir/n8n-workflow.json"), false, 512, JSON_THROW_ON_ERROR));
     } catch (Throwable $e) {
