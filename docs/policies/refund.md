@@ -1,8 +1,8 @@
 # Refund policy
 
-_Last updated 2026-10-09. Published at https://postquality.com/refund._
+_Last updated 2026-12-07. Published at https://postquality.com/refund._
 
-If Post Quality Manager Pro is not what you needed, you get your money back.
+If PostQuality Content Review Manager Pro is not what you needed, you get your money back.
 
 - **14 days, no questions asked.** Ask within 14 days of your purchase and the full amount is refunded.
 - **How to ask.** Open the customer portal link in your purchase email and click Refund, or write to hello@postquality.com with your license email. Freemius, the seller of record, processes the refund to your original payment method, usually within a few business days.

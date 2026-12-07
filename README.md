@@ -1,6 +1,6 @@
-# Post Quality Manager
+# PostQuality Content Review Manager
 
-Post Quality Manager reviews your WordPress posts with AI and keeps the results in WP Admin: a score for every post, what to fix first, and the trend across your blog. The reviews run in your own n8n workflow with your own Anthropic API key, and a setup guide creates the workflow for you. Built for professional bloggers, in any niche.
+PostQuality Content Review Manager reviews your WordPress posts with AI and keeps the results in WP Admin: a score for every post, what to fix first, and the trend across your blog. The reviews run in your own n8n workflow with your own Anthropic API key, and a setup guide creates the workflow for you. Built for professional bloggers, in any niche.
 
 ## Free and Pro
 
@@ -10,7 +10,7 @@ The free version includes Review and Key Takeaways, the Dashboard, Post Reviews 
 
 As a blog grows, its back-catalog quietly ages: older posts drift out of date, quality varies from one article to the next, and manually re-reading everything doesn't scale. SEO plugins score keywords and metadata, but nothing tells you **which posts need editorial attention, and why**.
 
-Post Quality Manager closes that gap by making content review a routine: on demand in the free version, on a schedule in Pro. Every post is scored on four universal pillars — Structure, Readability, Engagement, Credibility — the results are stored as history, and the dashboard shows at a glance where to act next. Niche tailoring lives in Blog Profiles, Editorial Standards and editable prompts, never in code, so the same plugin serves a marketing blog, a technical IT blog, or a lifestyle site equally well.
+PostQuality closes that gap by making content review a routine: on demand in the free version, on a schedule in Pro. Every post is scored on four universal pillars — Structure, Readability, Engagement, Credibility — the results are stored as history, and the dashboard shows at a glance where to act next. Niche tailoring lives in Blog Profiles, Editorial Standards and editable prompts, never in code, so the same plugin serves a marketing blog, a technical IT blog, or a lifestyle site equally well.
 
 **Vision:** make automated quality control as standard for WordPress content as SEO plugins made keyword optimization — in any niche, with the blogger always in control of the criteria.
 
@@ -28,7 +28,7 @@ The free version runs Review and Key Takeaways when you ask; Rewrite, Sources, S
 
 ## Features
 
-- **Dashboard and Post Reviews** — your average score and its trend, the posts to fix next, and every post with its latest score, status and top edits; a Post Quality box on the post edit screen shows the post's review
+- **Dashboard and Post Reviews** — your average score and its trend, the posts to fix next, and every post with its latest score, status and top edits; a PostQuality box on the post edit screen shows the post's review
 - **Guided n8n setup** — the setup guide connects to your n8n with an n8n API key and creates the workflow and its credentials for you, or walks you through importing the workflow file by hand. When a plugin update needs a newer workflow, the n8n Workflow page says so and offers **Update workflow** (or the re-import steps for a workflow set up by hand)
 - **Claude model choice** — pick the model globally (the current Opus 5.5, Sonnet 5.5, the default, and Haiku 5.5; the earlier Opus 4.8, Sonnet 5, Sonnet 4.6 and Haiku 4.5; or any custom model ID) and *(Pro)* override it per agent; the plugin sends each model only the parameters it supports, so switching models never breaks a request
 - **Blog profiles and Editorial Standards** — choose a Blog Profile (Marketing, Technical/IT, Lifestyle, Food & Recipes, Travel, Health & Wellness) for the Website Context and a tone preset (Professional, Casual, Direct) for the Editorial Standards every post follows (Review, and Rewrite on Pro); Settings → AI shows the exact text each agent sends to Claude, and Custom opens a text field for your own
@@ -41,14 +41,14 @@ The free version runs Review and Key Takeaways when you ask; Rewrite, Sources, S
 ## Requirements
 
 - WordPress 6.6+, PHP 8.1+
-- Your own n8n instance (self-hosted or cloud) and an Anthropic API key. Both bill you directly; a review costs about 3 to 4 cents on the default model (`post-quality-manager/readme.txt`, "What does it cost me in AI calls?")
+- Your own n8n instance (self-hosted or cloud) and an Anthropic API key. Both bill you directly; a review costs about 3 to 4 cents on the default model (`postquality/readme.txt`, "What does it cost me in AI calls?")
 - WordPress and n8n must reach each other over the network: the plugin calls the n8n webhook, and n8n calls back the site's REST API (results, rewrites). A local or password-protected site cannot be reached from n8n Cloud. Rewrite *(Pro)* also needs HTTPS (or a WordPress environment type of `local`): it signs in with an Application Password, which WordPress core offers only there.
 - Yoast SEO (optional — its metadata enriches the review payload, and while it is active the Post Reviews screen shows its SEO and readability scores in a Yoast SEO column)
 
 ## Installation
 
-1. Download `post-quality-manager-<version>.zip` from the [latest release](https://github.com/vincentheimann/post-quality-manager/releases/latest), upload it under **Plugins → Add New Plugin → Upload Plugin** and activate it. This is the free version; Pro is the zip you download from [postquality.com](https://postquality.com) after checkout.
-2. Click **Set up the workflow** in the welcome notice, or open **Post Quality → n8n Workflow** and click **Set up n8n**. The setup guide asks for three values: your n8n address and an n8n API key (create one for this site alone, with an expiration date, under Settings → n8n API in n8n) in **Connect your n8n**, then your Anthropic API key once in **Set up the workflow**. The plugin checks the key with Anthropic and passes it into an n8n credential without storing it, creates the credentials and the workflow in n8n, publishes the workflow, saves its webhook URL and pings it; then you run your first review from the guide. Until the setup is finished, the same page reopens the guide at the next open step (**Run your first review**, **Finish setting up: …**).
+1. Download `postquality-<version>.zip` from the [latest release](https://github.com/vincentheimann/post-quality-manager/releases/latest), upload it under **Plugins → Add New Plugin → Upload Plugin** and activate it. This is the free version; Pro is the zip you download from [postquality.com](https://postquality.com) after checkout. A site running 4.0.8 or earlier switches once by hand: the release notes of the release that renamed the plugin give the steps and their order.
+2. Click **Set up the workflow** in the welcome notice, or open **PostQuality → n8n Workflow** and click **Set up n8n**. The setup guide asks for three values: your n8n address and an n8n API key (create one for this site alone, with an expiration date, under Settings → n8n API in n8n) in **Connect your n8n**, then your Anthropic API key once in **Set up the workflow**. The plugin checks the key with Anthropic and passes it into an n8n credential without storing it, creates the credentials and the workflow in n8n, publishes the workflow, saves its webhook URL and pings it; then you run your first review from the guide. Until the setup is finished, the same page reopens the guide at the next open step (**Run your first review**, **Finish setting up: …**).
    - **By hand instead:** for an n8n whose public API is off or out of reach, or if you prefer not to hand over a key, choose **Set up by hand instead**. The page opens its **Set up by hand** section with four steps (import the workflow, create the credentials, check the credential in each node, publish and connect); paste the production webhook URL (`/webhook/`, not `/webhook-test/`) in step 4 and click **Save and test**, then run your first review.
 3. After the first review, the guide offers your **Blog Profile** and your **Editorial Standards** (or Custom to write your own), and on Pro scheduled reviews, each skippable. Change them any time in Settings: the **AI** tab, under **AI Prompts & Context**, and on Pro the **Automation** tab.
 
@@ -61,16 +61,16 @@ The free version runs Review and Key Takeaways when you ask; Rewrite, Sources, S
 
 ## Build from source
 
-The admin app (the Dashboard, Post Reviews and the n8n Workflow page's setup guide) is React, compiled from `src/` into `post-quality-manager/admin/build/`, which the plugin zip ships and git does not track. A [post-quality-manager/](post-quality-manager/) folder copied from this repository is the full build: build the admin app first (without `admin/build/` the Dashboard and Post Reviews pages show a build notice), and it asks for a license key at activation ([ADR 0014](docs/adr/0014-two-builds-from-one-source.md)). With Node 22.22.2+, 24.15+ or 26+, from the repository root:
+The admin app (the Dashboard, Post Reviews and the n8n Workflow page's setup guide) is React, compiled from `src/` into `postquality/admin/build/`, which the plugin zip ships and git does not track. A [postquality/](postquality/) folder copied from this repository is the full build: build the admin app first (without `admin/build/` the Dashboard and Post Reviews pages show a build notice), and it asks for a license key at activation ([ADR 0014](docs/adr/0014-two-builds-from-one-source.md)). With Node 22.22.2+, 24.15+ or 26+, from the repository root:
 
 1. `npm ci` installs the build tools (`@wordpress/scripts`).
-2. `npm run build` writes `post-quality-manager/admin/build/` from `src/`.
+2. `npm run build` writes `postquality/admin/build/` from `src/`.
 3. `npm run zip` builds the Pro zip into `dist/` (it needs a clean working tree and runs the build itself).
-4. `php bin/build-free.php <dir>` writes the Free build (the free version's code, as in the zip on GitHub Releases) to `<dir>/post-quality-manager/` (run step 2 first; `<dir>` must not hold a build already).
+4. `php bin/build-free.php <dir>` writes the Free build (the free version's code, as in the zip on GitHub Releases) to `<dir>/postquality/` (run step 2 first; `<dir>` must not hold a build already).
 
 ## REST API (`post-quality/v1`)
 
-The routes n8n and integrations use. The admin app's own routes (`/posts`, `/dashboard`, `/workflow`, `/ping/{id}`, `/n8n/*`) are in `post-quality-manager/includes/class-pqm-rest-api.php`.
+The routes n8n and integrations use. The admin app's own routes (`/posts`, `/dashboard`, `/workflow`, `/ping/{id}`, `/n8n/*`) are in `postquality/includes/class-pqm-rest-api.php`.
 
 | Route | Method | Auth | Purpose |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Access is driven entirely by five `postquality_*` capabilities, remappable on th
 
 ## Repository layout
 
-- `post-quality-manager/` — the distributable plugin (`admin/`, `includes/`, `templates/` with the n8n workflow template, entry point, `vendor/freemius/` with the licensing SDK)
+- `postquality/` — the distributable plugin (`admin/`, `includes/`, `templates/` with the n8n workflow template, the entry point `postquality.php`, `vendor/freemius/` with the licensing SDK)
 - `n8n/` — Mermaid diagram of the workflow
 - `docs/adr/` — Architecture Decision Records (why significant decisions were made)
 - `docs/brand.md` — brand voice and copy rules for admin UI text

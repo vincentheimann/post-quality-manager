@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes go into the latest release of Post Quality Manager. Older releases are not patched; update to the latest version from the WordPress.org directory or from GitHub Releases.
+Security fixes go into the latest release of PostQuality Content Review Manager. Older releases are not patched; update to the latest version from the WordPress.org directory or from GitHub Releases.
 
 ## Reporting a vulnerability
 

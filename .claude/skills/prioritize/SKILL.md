@@ -1,6 +1,6 @@
 ---
 name: prioritize
-description: EBM-based product grooming for the Post Quality Manager — rank what to build next from the user paths' Unrealized Value and the BMad ticket tree. Use when the user asks "what next", wants to groom the backlog, pick the next epic or ticket, or re-assess priorities after a release.
+description: EBM-based product grooming for PostQuality Content Review Manager — rank what to build next from the user paths' Unrealized Value and the BMad ticket tree. Use when the user asks "what next", wants to groom the backlog, pick the next epic or ticket, or re-assess priorities after a release.
 ---
 
 # Prioritize Checklist (EBM)
