@@ -126,12 +126,12 @@ function stored_row(int $id, string $command, string $score, string $status, str
     ];
 }
 
-/* Row: registration — /reviews/{id} unchanged: GET, view-reviews gate */
+/* Row: registration — /reviews/{id}: GET, the view-reviews gate plus the right to read the post (bug 153, post-rights-harness.php holds its rows) */
 echo "Route registration\n";
 PostQuality_REST_API::register_routes();
 $route = $GLOBALS['pqm_routes'][POSTQUALITY_REST_NAMESPACE . '/reviews/(?P<post_id>\d+)'] ?? null;
 check('/reviews/{id} registered as GET', $route !== null && $route['methods'] === WP_REST_Server::READABLE);
-check('/reviews/{id} gated by check_view_reviews', ($route['permission_callback'] ?? null) === ['PostQuality_REST_API', 'check_view_reviews']);
+check('/reviews/{id} gated by check_read_reviews (bug 153)', ($route['permission_callback'] ?? null) === ['PostQuality_REST_API', 'check_read_reviews']);
 
 /* Row: detail shape — same array as today plus int overall_score + reviewed_at_display */
 echo "Detail shape\n";
@@ -386,7 +386,8 @@ check('no pending ping at all: 404, nothing written', $res instanceof WP_Error &
 $GLOBALS['tw']['options']['postquality_ping'] = $pending;
 $GLOBALS['tw']['caps'][] = 'postquality_run_free_agents';
 $res = $callback($ping_id, '');
-check('a logged-in user who may run agents passes without the header, as on /save-review', $res instanceof WP_REST_Response && $res->get_status() === 200);
+check('a logged-in user who may run agents, without the header: refused, as on /save-review (bug 153: the token only), the pending ping marked refused',
+    $res === 'refused' && $GLOBALS['tw']['options']['postquality_ping'] === ['state' => 'refused'] + $pending);
 $GLOBALS['tw']['caps'] = ['postquality_view_reviews'];
 check('/ping/{id} ignores workflow_variant and every other field: no args schema', !isset($ping_route['args']));
 check('uninstall removes the pending ping option', str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-activator.php'), "'postquality_ping'") && str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-activator.php'), 'delete_option( $new );')); // story 91: every mapped option, new and old

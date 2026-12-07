@@ -198,6 +198,9 @@ export default function Dashboard() {
 	const queue = list.items.filter(
 		( item ) => item.latest_status !== 'ship'
 	);
+	// The notice says to click Review below: only when a queued post offers it (bug 153).
+	const canReviewQueued =
+		canReview && queue.some( ( item ) => item.edit_link );
 	const total = counts ? counts.all : 0;
 	const analyzed = counts ? counts.all - counts.none : 0;
 
@@ -216,7 +219,7 @@ export default function Dashboard() {
 
 	return (
 		<div className="pqm-dashboard">
-			{ total > 0 && analyzed === 0 && canReview && (
+			{ total > 0 && analyzed === 0 && canReviewQueued && (
 				<Notice
 					status="info"
 					isDismissible={ false }

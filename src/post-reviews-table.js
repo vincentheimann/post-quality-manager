@@ -38,6 +38,12 @@
  * Story 109: the Post Quality meta box links here with `postquality_post`
  * (POST_PARAM): the list narrows to that post (`post_id` on GET /posts)
  * with its detail panel open; "Show all posts" clears it like any filter.
+ *
+ * Bug 153: the page offers only what the routes allow. A row the viewer
+ * cannot edit (no `edit_link`, core's `edit_post` answer, which
+ * POST /trigger-review requires) has no selection checkbox and no run
+ * button in its panel; a row the viewer cannot read (`can_read` false,
+ * the rule of GET /reviews/{id}) has no Details and never opens.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { Button, Notice, Spinner } from '@wordpress/components';
@@ -225,18 +231,21 @@ function PostRow( {
 		<tr className="pqm-post-row">
 			{ canSelect && (
 				<td className="pqm-cell-select">
-					{ /* A post whose review is in flight cannot be selected. */ }
-					<input
-						type="checkbox"
-						aria-label={ sprintf(
-							/* translators: %s: post title */
-							__( 'Select: %s', 'post-quality-manager' ),
-							item.title
-						) }
-						checked={ isSelected }
-						disabled={ inFlight( item ) }
-						onChange={ onSelect }
-					/>
+					{ /* A post whose review is in flight cannot be selected;
+					     one the viewer cannot edit is never offered (bug 153). */ }
+					{ item.edit_link && (
+						<input
+							type="checkbox"
+							aria-label={ sprintf(
+								/* translators: %s: post title */
+								__( 'Select: %s', 'post-quality-manager' ),
+								item.title
+							) }
+							checked={ isSelected }
+							disabled={ inFlight( item ) }
+							onChange={ onSelect }
+						/>
+					) }
 				</td>
 			) }
 			<td className="pqm-cell-title">
@@ -285,19 +294,22 @@ function PostRow( {
 			<td className="pqm-cell-actions">
 				{ /* Closed + actively awaited: wait for the result (mockup);
 				     an open panel can always be hidden again. After the
-				     3-minute give-up the toggle returns. */ }
-				<Button
-					variant="secondary"
-					className="pqm-details-toggle"
-					aria-expanded={ isOpen }
-					aria-controls={ detailId }
-					disabled={ ! isOpen && isAwaited }
-					onClick={ onToggle }
-				>
-					{ isOpen
-						? __( 'Hide details', 'post-quality-manager' )
-						: __( 'Details', 'post-quality-manager' ) }
-				</Button>
+				     3-minute give-up the toggle returns. No Details for a
+				     post the viewer cannot read (bug 153). */ }
+				{ item.can_read && (
+					<Button
+						variant="secondary"
+						className="pqm-details-toggle"
+						aria-expanded={ isOpen }
+						aria-controls={ detailId }
+						disabled={ ! isOpen && isAwaited }
+						onClick={ onToggle }
+					>
+						{ isOpen
+							? __( 'Hide details', 'post-quality-manager' )
+							: __( 'Details', 'post-quality-manager' ) }
+					</Button>
+				) }
 			</td>
 		</tr>
 	);
@@ -456,7 +468,9 @@ export default function PostReviewsTable() {
 	// Bulk Review (5.5): same rule as the panel's Review button.
 	const canBulk = canRender( viewer, 'review' );
 	const columns = 6 + ( canBulk ? 1 : 0 ) + ( yoastActive ? 1 : 0 );
-	const selectable = items.filter( ( item ) => ! inFlight( item ) );
+	const selectable = items.filter(
+		( item ) => item.edit_link && ! inFlight( item )
+	);
 	const selection = selectable.filter( ( item ) =>
 		selected.has( item.post_id )
 	);
@@ -604,7 +618,10 @@ export default function PostReviewsTable() {
 					<tbody>
 						{ items.length > 0 &&
 							items.map( ( item ) => {
-								const isOpen = openPostId === item.post_id;
+								// The meta box's link included (bug 153).
+								const isOpen =
+									openPostId === item.post_id &&
+									!! item.can_read;
 								const isAwaited = awaited.has( item.post_id );
 								return (
 									<Fragment key={ item.post_id }>

@@ -105,8 +105,10 @@ export default function FirstReview( {
 		}
 		apiFetch( { path: PICK_PATH } ).then(
 			( data ) => {
+				// Only posts the viewer may edit: POST /trigger-review refuses the others (bug 153).
 				const published = ( data.items || [] ).filter(
-					( item ) => item.wp_post_status === 'publish'
+					( item ) =>
+						item.wp_post_status === 'publish' && item.edit_link
 				);
 				setPosts( published );
 				// A review already running (started before the dialog was
