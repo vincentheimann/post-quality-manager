@@ -42,6 +42,18 @@ export default function useSingleRun( items, listKey, callbacks = {} ) {
 	const latest = useRef( callbacks );
 	latest.current = callbacks;
 
+	// Posts the viewer cannot read (bug 153): GET /reviews/{id} refuses them,
+	// so a run settling there (someone else's) gets no outcome toast. Kept
+	// across lists, so a post that left the list as it settled is still known.
+	const unreadable = useRef( new Set() );
+	( items || [] ).forEach( ( item ) => {
+		if ( item.can_read === false ) {
+			unreadable.current.add( item.post_id );
+		} else {
+			unreadable.current.delete( item.post_id );
+		}
+	} );
+
 	/** Refetch the list; returns the refreshKey that request carries. */
 	const refetch = useCallback( () => {
 		refreshCounter.current += 1;
@@ -67,6 +79,9 @@ export default function useSingleRun( items, listKey, callbacks = {} ) {
 		( postId, command ) => {
 			if ( latest.current.onSettled ) {
 				latest.current.onSettled( postId, command );
+			}
+			if ( unreadable.current.has( postId ) ) {
+				return;
 			}
 			settledToast( postId, command ).then(
 				( toast ) => toast && addToast( toast.content, toast.status )

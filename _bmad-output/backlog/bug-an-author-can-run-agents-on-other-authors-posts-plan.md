@@ -3,13 +3,13 @@ title: 'Every REST route that takes a post checks the user''s rights on that pos
 type: 'bugfix'
 ticket: '153'
 created: '2026-12-07'
-status: 'in-progress'
+status: 'in-review'
 baseline_revision: 'd2dfc50150bfb78bf311e8d1e7fda77157caa604'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick', 'edge-case-hunter']
 review_loop_iteration: 0
 context: ['{project-root}/docs/local-verification.md']
 ---
@@ -169,7 +169,8 @@ The owner approved the plan with every open question at its recommendation. The 
 - Built 2026-12-07 (step 03, the implementer subagent on Opus 5.5, from the rendered `bmad-build` full route; commit, push and the draft PR on the coordinator's instruction, ahead of step 04's review). The six tasks as planned:
   - `class-pqm-rest-api.php`: `can_read_content()` (private), `check_read_reviews()`, `check_can_trigger_post()` registered on `/reviews/{post_id}` and `/trigger-review`; `/post-score` calls `can_read_content()` before any content is read; the trigger callback refuses `'post' !== $post->post_type` with the existing 404 copy; list items append `can_read` after `yoast`; `check_webhook_token()` lost its signed-in branch. `check_can_trigger()` is kept for `viewer.can_trigger`.
   - `tests/harness/post-rights-harness.php` (new, 72 rows): the matrix world plus C1 (the Contributor's own published post, for Decision 7). Its `current_user_can()` maps `edit_post` and `read_post` as WordPress 7.1.4's `map_meta_cap()` does, with core's line numbers; each row dispatches through the registered route (argument defaults, permission, callback). Rows are labelled `[fix]` (hold only with this fix) or `[kept]` (hold on both).
-  - 4.0.8 proof: the harness copied into a temporary worktree at tag `v4.0.8` (`daf330f`) gave `39 passed, 33 failed`; the 33 failures are exactly the `[fix]` rows (runs on P1/P2 for all eight commands, the page, the missing post, C on C1, `/reviews` on P2 and P3, `/post-score` on P3, the signed-in `/save-review` and `/ping`, every `can_read` row) and every `[kept]` row passed. The worktree was removed by its path afterwards.
+  - 4.0.8 proof: the harness copied into a temporary worktree at tag `v4.0.8` (`daf330f`) gave `39 passed, 33 failed`; the 33 failures are exactly the `[fix]` rows (runs on P1/P2 for all eight commands, the page, the missing post, C on C1, `/reviews` on P2 and P3, `/post-score` on P3, the signed-in `/save-review` and `/ping`, every `can_read` row) and every `[kept]` row passed. The worktree was removed by its path afterwards. The `[kept]` refusal rows (the Contributor's four routes, A's `/post-score` on P2, a wrong or empty token) pass on 4.0.8 by design, because 4.0.8 already refused them, so the proof reads "every `[fix]` row fails, every `[kept]` row passes".
+- Review loop fixes (2026-12-07): a run that settles on a listed post the viewer cannot read (`can_read` false) no longer fetches `GET /reviews/{id}` or shows an outcome toast (`src/kit/use-single-run.js`, so on Post Reviews and the Dashboard); on a post the viewer can read but not edit, the panel's empty tabs read the existing "Not run yet." with no invitation or upsell (`src/post-reviews/detail-panel.js`); the harness gained the ticket's AC7 rows `/post-score` for A on A1 and A2 and for E on P1 and P2, and `/reviews` for A on A1, all `[kept]` (now 77 rows; on 4.0.8 `44 passed, 33 failed`, the 33 still exactly the `[fix]` rows). Two Jest tests in `tests/js/post-reviews-table.test.js` cover the first two fixes, each with a control row; both fix rows fail on the code before the fix.
   - Existing harnesses: `rest-posts-harness.php` pins `check_can_trigger_post`, gains a `get_post()` stub and the `read_post` / `edit_post` mapping, and asserts `can_read` in the item keys; `rest-reviews-harness.php` pins `check_read_reviews` and turns the signed-in `/ping` row into a refusal; `quota-harness.php`'s `get_post()` stub gains `post_type`.
   - Pages: `src/post-reviews-table.js` (checkbox and Select all only on rows with `edit_link`, Details and the `postquality_post` auto-open only where `can_read`), `src/post-reviews/detail-panel.js` (one `canRun()` rule: no Run, Re-run, Rewrite, locked button or quota note without `editLink`), `src/dashboard/fix-next-queue.js` (Review needs `edit_link`), `src/dashboard.js` (the first-review notice only when a queued post offers Review), `src/setup/first-review.js` (published posts with `edit_link` only). JS tests: five new tests over the two "Pages" rows, plus a control row; the five fail on the old `src/` (checked by stashing `src/`).
   - Records: README route rows, the access matrix (L21–24, L31, L37; L39 removed), `memory/freemium-and-roles.md` (capabilities line, the gate line, a dated "Per-post rights" bullet with core's facts and line numbers), `memory/MEMORY.md`'s index line, `docs/release-notes/unreleased.md` (new). The ticket's Notes gained one Decision line pointing here.
