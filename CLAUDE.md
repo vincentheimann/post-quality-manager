@@ -1,4 +1,4 @@
-# Post Quality Manager — Claude Code entry point
+# PostQuality Content Review Manager — Claude Code entry point
 
 @AGENTS.md
 

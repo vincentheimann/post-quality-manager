@@ -1,4 +1,4 @@
-# User Paths — Post Quality Manager
+# User Paths — PostQuality Content Review Manager
 
 _A Product Owner tool: the two journeys a solo professional blogger takes through the product, with the Current Value (CV) delivered and the Unrealized Value (UV) still on the table at each stage, following the Evidence-Based Management (EBM) approach. Agents: read this before any product or UX decision — effort goes where UV is highest, not where code is easiest._
 

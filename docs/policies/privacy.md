@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Post Quality Manager, a WordPress plugin by Vincent Heimann. Last updated 2026-11-04. Published at https://postquality.com/privacy; questions to hello@postquality.com._
+_PostQuality Content Review Manager, a WordPress plugin by Vincent Heimann. Last updated 2026-12-07. Published at https://postquality.com/privacy; questions to hello@postquality.com._
 
 This policy covers three things: the plugin running on your WordPress site, the Pro licensing service, and the website postquality.com. Short version: the plugin sends your post text to **your own** n8n instance and the AI provider **you** configured; the plugin's author receives nothing from your site unless you opt in to usage data or buy a Pro license, not even when you deactivate or delete the plugin. After an opt-out, Freemius may still receive the technical updates described under Optional usage data.
 
