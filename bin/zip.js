@@ -8,9 +8,12 @@
  * files inside postquality/ other than the build (the zip then
  * matches a commit), runs `npm run build` into an emptied admin/build/ (not
  * in git), checks the bundle exists, and zips the postquality/ folder,
- * root folder kept, as dist/postquality-<branch>.zip. Install it in
- * wp-admin with Plugins → Add New → Upload Plugin → Replace current with
- * uploaded. Windows zips with its own tar.exe (Git Bash's GNU tar writes no
+ * root folder kept, as dist/postquality-<branch>.zip. On a site already on
+ * postquality/, install it in wp-admin with Plugins → Add New → Upload
+ * Plugin → Replace current with uploaded. A site on a 4.0.x build
+ * (post-quality-manager/) switches by the procedure in
+ * docs/local-verification.md, "Switching from a 4.0.x build" (story 154):
+ * uploading there adds a second plugin. Windows zips with its own tar.exe (Git Bash's GNU tar writes no
  * zip; PowerShell's Compress-Archive can write backslash paths); elsewhere
  * with `zip -r`, as the release does. The version stays the header's: the
  * file name says which branch it was built from.
@@ -72,4 +75,6 @@ if ( process.platform === 'win32' ) {
 }
 
 console.log( `\n${ path.join( root, zip ) }` );
-console.log( 'Install it with Plugins → Add New → Upload Plugin → Replace current with uploaded.' );
+console.log(
+	'On a site already on postquality/, install it with Plugins → Add New → Upload Plugin → Replace current with uploaded; a 4.0.x site switches by docs/local-verification.md, "Switching from a 4.0.x build".'
+);

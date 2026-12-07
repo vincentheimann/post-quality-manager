@@ -14,6 +14,8 @@ _bmad/render/
 # out of git — CI builds them and ships the artifact.
 node_modules/
 postquality/admin/build/
+# Transitional (story 154): a tree checked out before the move keeps its old build folder; drop once none does.
+post-quality-manager/admin/build/
 
 # Local plugin zips written by `npm run zip` (bin/zip.js)
 /dist/
