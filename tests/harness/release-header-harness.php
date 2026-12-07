@@ -215,8 +215,9 @@ foreach ([$plugin_dir, $root . '/src'] as $dir) {
 check('no file in postquality/ (vendor/ aside) or src/ names post-quality-manager outside the GitHub address'
     . ($old_slug ? ' (found in ' . implode(', ', $old_slug) . ')' : ''), $old_slug === []);
 $freemius_at = strpos($release, '- name: Deploy to Freemius (unreleased) and fetch its builds');
-check('release.yml checks the Free root postquality/postquality.php and, in the Freemius step, the Pro root postquality-premium/postquality.php',
-    str_contains($release, 'F="$RUNNER_TEMP/freemius-free/postquality"') && str_contains($release, 'if [ ! -f "$F/postquality.php" ]; then')
+check('release.yml checks the Free build\'s single root postquality/ holding postquality.php and, in the Freemius step, the Pro root postquality-premium/postquality.php',
+    str_contains($release, 'F="$RUNNER_TEMP/freemius-free/postquality"')
+    && str_contains($release, 'if [ "$FREE_ROOTS" != postquality ] || [ ! -f "$F/postquality.php" ]; then')
     && $freemius_at !== false && $free_check_at !== false
     && str_contains(substr($release, $freemius_at, $free_check_at - $freemius_at), "grep -qx 'postquality-premium/postquality.php'"));
 
