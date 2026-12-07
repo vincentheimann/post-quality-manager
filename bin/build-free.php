@@ -6,8 +6,8 @@
  *
  *   php bin/build-free.php <out-dir> [<plugin-dir>]
  *
- * Copies <plugin-dir> (default: post-quality-manager/) to
- * <out-dir>/post-quality-manager/, then:
+ * Copies <plugin-dir> (default: postquality/) to
+ * <out-dir>/postquality/, then:
  *  - leaves out the paths of the main file's `@fs_premium_only` header list
  *    and every file named `*__premium_only.*`;
  *  - removes, outside vendor/, every function or method named
@@ -156,16 +156,16 @@ function pqm_strip_php(string $code): string {
 /* ─── Main ───────────────────────────────────────────────────────────── */
 
 $out = $argv[1] ?? '';
-$src = rtrim(str_replace('\\', '/', $argv[2] ?? dirname(__DIR__) . '/post-quality-manager'), '/');
-if ($out === '' || !is_file($src . '/post-quality-manager.php')) {
+$src = rtrim(str_replace('\\', '/', $argv[2] ?? dirname(__DIR__) . '/postquality'), '/');
+if ($out === '' || !is_file($src . '/postquality.php')) {
     pqm_fail('Usage: php bin/build-free.php <out-dir> [<plugin-dir>]');
 }
-$dest = rtrim(str_replace('\\', '/', $out), '/') . '/post-quality-manager';
+$dest = rtrim(str_replace('\\', '/', $out), '/') . '/postquality';
 if (file_exists($dest)) {
     pqm_fail("$dest already exists; choose an empty output folder.");
 }
 
-$premium_paths = pqm_premium_paths($src . '/post-quality-manager.php');
+$premium_paths = pqm_premium_paths($src . '/postquality.php');
 $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
 mkdir($dest, 0777, true);
 foreach ($items as $item) {
@@ -182,10 +182,10 @@ foreach ($items as $item) {
     }
 }
 
-$main = "$dest/post-quality-manager.php";
+$main = "$dest/postquality.php";
 $code = preg_replace("/('is_premium'\\s*=>\\s*)true\\b/", '${1}false', (string) file_get_contents($main), -1, $flipped);
 if ($flipped !== 1) {
-    pqm_fail("post-quality-manager.php: expected one 'is_premium' => true, found $flipped.");
+    pqm_fail("postquality.php: expected one 'is_premium' => true, found $flipped.");
 }
 file_put_contents($main, $code);
 
