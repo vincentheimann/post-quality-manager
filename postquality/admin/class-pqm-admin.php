@@ -672,7 +672,7 @@ class PostQuality_Admin
             ),
         ];
 
-        wp_add_privacy_policy_content('PostQuality Content Review Manager','<p>' . implode('</p><p>', $paragraphs) . '</p>');
+        wp_add_privacy_policy_content('PostQuality Content Review Manager', '<p>' . implode('</p><p>', $paragraphs) . '</p>');
     }
 
     /* ─── React app pages (stories 5.1, 5.6) ─────────────────────────── */
@@ -2179,7 +2179,7 @@ class PostQuality_Admin
 
         nocache_headers();
         header('Content-Type: application/json; charset=utf-8');
-        header('Content-Disposition: attachment; filename="post-quality-workflow-' . sanitize_file_name($host) . '.json"');
+        header('Content-Disposition: attachment; filename="postquality-workflow-' . sanitize_file_name($host) . '.json"');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file body, not HTML
         echo $json;
         exit;
