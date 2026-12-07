@@ -1,4 +1,4 @@
-# CI for the Post Quality Manager repo (story 5.1 tracer bullet).
+# CI for the PostQuality Content Review Manager repo (story 5.1 tracer bullet).
 #
 # When it runs (2026-10-15; every PR since entry 8, 2026-11-11): every PR
 # runs every job, Plugin Check included, docs-only ones too, so each PR
@@ -15,7 +15,7 @@
 # Built assets never live in git: the build job builds them and uploads the
 # result as the admin-build artifact, which the plugin-check job consumes —
 # release.yml builds the released commit itself when zipping the
-# post-quality-manager/ subfolder. The build job lints src/ and tests/js/
+# postquality/ subfolder. The build job lints src/ and tests/js/
 # first (npm run lint:js) and runs the JS unit tests (npm run test:unit); the
 # php job lints every plugin PHP file and runs the full tests/harness sweep on
 # 8.1, the header's Requires PHP floor (ADR 0018: the floor runs the project's
@@ -23,7 +23,7 @@
 # setup-php steps).
 #
 # WordPress Plugin Check (stories 4.4, 4.5) runs on the built plugin folder —
-# the same post-quality-manager/ release.yml zips, with admin/build/ restored
+# the same postquality/ release.yml zips, with admin/build/ restored
 # from the artifact — in all categories. Blocking: any error fails the job;
 # warnings never do (the action fails on errors only). Accepted warnings are
 # triaged in the 4.5 plan. Since the readme exists (2026-10-13), its rules run
@@ -78,18 +78,18 @@ jobs:
 
       - name: Assert built assets exist
         run: |
-          test -f post-quality-manager/admin/build/index.js
-          test -f post-quality-manager/admin/build/index.asset.php
-          test -f post-quality-manager/admin/build/meta-box.js
-          test -f post-quality-manager/admin/build/meta-box.asset.php
+          test -f postquality/admin/build/index.js
+          test -f postquality/admin/build/index.asset.php
+          test -f postquality/admin/build/meta-box.js
+          test -f postquality/admin/build/meta-box.asset.php
           # The kit's rules both entries share land in style-index.css (story 109); the box loads it too.
-          grep -q 'pqm-pillars' post-quality-manager/admin/build/style-index.css
+          grep -q 'pqm-pillars' postquality/admin/build/style-index.css
 
       - name: Upload built assets
         uses: actions/upload-artifact@v7
         with:
           name: admin-build
-          path: post-quality-manager/admin/build/
+          path: postquality/admin/build/
 
   php:
     name: PHP lint and harness sweep
@@ -109,7 +109,7 @@ jobs:
       - name: Lint plugin PHP on 8.1
         run: |
           php -v | head -n 1
-          find post-quality-manager bin -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+          find postquality bin -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Harness sweep on 8.1
         run: |
@@ -129,7 +129,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           php -v | head -n 1
-          find post-quality-manager bin -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+          find postquality bin -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Harness sweep on 8.3
         if: ${{ !cancelled() }}
@@ -151,12 +151,12 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: admin-build
-          path: post-quality-manager/admin/build
+          path: postquality/admin/build
 
       - name: Plugin Check
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: ./post-quality-manager
+          build-dir: ./postquality
           # The vendored Freemius SDK (story 44) ships unmodified; Plugin Check
           # covers our own code only.
           exclude-directories: vendor
@@ -177,7 +177,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: admin-build
-          path: post-quality-manager/admin/build
+          path: postquality/admin/build
 
       - name: Build the Free tree
         run: php bin/build-free.php build/free
@@ -191,5 +191,5 @@ jobs:
       - name: Plugin Check
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: ./build/free/post-quality-manager
+          build-dir: ./build/free/postquality
           exclude-directories: vendor
