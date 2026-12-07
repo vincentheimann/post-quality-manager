@@ -13,7 +13,7 @@ _bmad/render/
 # JS build pipeline (@wordpress/scripts): dependencies and built assets stay
 # out of git — CI builds them and ships the artifact.
 node_modules/
-post-quality-manager/admin/build/
+postquality/admin/build/
 
 # Local plugin zips written by `npm run zip` (bin/zip.js)
 /dist/
