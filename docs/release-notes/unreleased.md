@@ -4,14 +4,14 @@
 
 1. Back up your site's database.
    - Pro: have the new zip in hand before step 2: the download of this version from your account or your purchase email, available once the version is released there.
-2. Pro only: open Post Quality → Account (the old copy's menu) and click Deactivate License, so your license is free for the new copy.
-3. In Plugins, deactivate the old copy, Post Quality Manager. If a feedback form opens, choose Skip.
+2. Pro only: open Post Quality → Account (the old copy's menu), click Deactivate License and confirm. When it asks "Cancel Subscription?", choose "Don't cancel subscription" and click Proceed: your license and its renewal stay yours, and only this site's activation is freed. The page then says "Your license was successfully deactivated, you are back to the Free plan."
+3. In Plugins, deactivate the old copy, Post Quality Manager. If a feedback form opens, click Skip & Deactivate.
    - Pro: the old copy is listed as Post Quality Manager Pro.
 4. In Plugins → Add New Plugin → Upload Plugin, upload the new zip, then click Activate. Free: the zip attached to this release, whose name starts with `postquality-`; it asks again whether to share usage data: answer as you did before.
-   - Pro: upload your Pro zip; it installs to `postquality-premium` and asks for your license key: enter it.
-5. Only now, in Plugins, delete the old copy. WordPress asks whether to delete the plugin "and its data": with the new copy active, it is safe to confirm, since only the old copy's files go (walked on a test site with the Free build).
+   - Pro: upload your Pro zip; it installs to `postquality-premium`, and after Activate its license screen opens by itself: enter your key there. Later, the notice that asks you to complete the activation leads back to it.
+5. Only now, in Plugins, delete the old copy. WordPress asks whether to delete the plugin "and its data": with the new copy active, it is safe to confirm, since only the old copy's files go (walked on a test site with the Free and the Pro build).
    - Pro: if the site also holds an inactive old Free copy, Post Quality Manager, delete it too.
-6. Pro, if you use Automated Reviews: open PostQuality → Settings → Automation, untick Enable and click Save Changes, then tick it and save again. Deactivating the old copy stopped the schedule; this starts it again, and the first scheduled run starts right away.
+6. Pro, if you use Automated Reviews: open PostQuality → Settings → Automation, untick Enable and click Save Changes, then tick it and save again. Deactivating the old copy stopped the schedule; this starts it again, and the first scheduled run starts right away. Scheduled reviews then run daily or weekly from that moment.
 
 Never delete the old copy before the new one is active: deleting the plugin while no copy of it is active removes its data from your site, your settings, reviews and role rights included. If your site has a privacy policy page, Settings → Privacy may say that the suggested policy text changed: the plugin's text now carries its new name.
 
