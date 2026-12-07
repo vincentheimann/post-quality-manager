@@ -278,7 +278,7 @@ check('a finding names the line', reprint_findings("<?php\n\n\$s = \$a\n    /* t
 
 /* ─── The plugin: every PHP file outside vendor/ and the git-ignored build ── */
 echo "The plugin's PHP\n";
-$plugin = dirname(__DIR__, 2) . '/post-quality-manager';
+$plugin = dirname(__DIR__, 2) . '/postquality';
 $files  = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($plugin, FilesystemIterator::SKIP_DOTS)) as $file) {
     $rel = str_replace('\\', '/', substr($file->getPathname(), strlen($plugin) + 1));

@@ -1,7 +1,7 @@
 <?php
 /**
  * Template guard harness for story 4.3 (CAP-4) — fails, naming the cause,
- * when post-quality-manager/templates/n8n-workflow.json is invalid JSON,
+ * when postquality/templates/n8n-workflow.json is invalid JSON,
  * carries a placeholder postquality_workflow_json() does not fill (or lacks one it
  * fills), contains a site-specific string or any literal URL but the Claude
  * API's, or has a Code node whose jsCode does not parse.
@@ -141,7 +141,7 @@ process.stdout.write(JSON.stringify(errors));
 JS);
 register_shutdown_function(fn() => @unlink($runner));
 
-$dir = dirname(__DIR__, 2) . '/post-quality-manager/templates';
+$dir = dirname(__DIR__, 2) . '/postquality/templates';
 $templates = [];
 foreach (['n8n-workflow.json' => 'Pro', 'n8n-workflow-free.json' => 'Free'] as $file => $variant) {
     echo "\n=== $variant template ($file) ===\n";

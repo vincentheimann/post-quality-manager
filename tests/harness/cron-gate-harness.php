@@ -70,7 +70,7 @@ class PostQuality_DB {
 
 /* ─── Load plugin classes ────────────────────────────────────────────── */
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-$base = dirname(__DIR__, 2) . '/post-quality-manager';
+$base = dirname(__DIR__, 2) . '/postquality';
 require $base . '/includes/class-pqm-license.php'; // is_pro() delegates to it (story 3)
 require $base . '/includes/class-pqm-features.php';
 require $base . '/includes/class-pqm-cron.php';

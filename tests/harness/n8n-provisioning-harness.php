@@ -36,7 +36,7 @@ check('/n8n/provision: POST, gated by check_manage_settings, anthropic_key requi
     && ($route['permission_callback'] ?? null) === $gate && ($route['args']['anthropic_key']['required'] ?? null) === true);
 check('the setup map has its own option, postquality_n8n_setup', PostQuality_N8n::SETUP_OPTION === 'postquality_n8n_setup');
 
-$raw_template   = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow.json'), true); // placeholders unfilled
+$raw_template   = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow.json'), true); // placeholders unfilled
 $template_names = array_values(array_unique(array_merge(...array_map(static fn($n) => array_column($n['credentials'] ?? [], 'name'), $raw_template['nodes']))));
 $expected_names = array_values(PostQuality_N8n::credential_names('__PQM_SITE_HOST__'));
 sort($template_names);
@@ -590,8 +590,8 @@ check('a late first callback, then one in time: 2 pings; provisioned, ping_ok, "
     && ($GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION]['steps']['connect'] ?? null) === true && str_contains($r['status_html'], 'data-state="set-up"')
     && calls() === [...CREATE_ALL, READ_WF] && $GLOBALS['tw']['queue'] === []);
 check('the retry wait is the filter postquality_provision_ping_retry_wait, 2 s by default, in the REST callbacks\' ping_after_activation() only, never in the Test button\'s ping (class-pqm-admin.php); which callbacks retry is n8n-managed\'s rows (bug 84)',
-    (bool) preg_match('/sleep\\( max\\( 0, \\(int\\) apply_filters\\( \'postquality_provision_ping_retry_wait\', 2 \\) \\) \\);/', file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-rest-api.php'))
-    && !preg_match('/postquality_provision_ping_retry_wait|(?<!u)sleep\\(/', file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/class-pqm-admin.php'))); // usleep() is the ping's callback wait (story 2), not a retry
+    (bool) preg_match('/sleep\\( max\\( 0, \\(int\\) apply_filters\\( \'postquality_provision_ping_retry_wait\', 2 \\) \\) \\);/', file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-rest-api.php'))
+    && !preg_match('/postquality_provision_ping_retry_wait|(?<!u)sleep\\(/', file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/class-pqm-admin.php'))); // usleep() is the ping's callback wait (story 2), not a retry
 
 echo "Provisioning: bugs 112 and 114 across every run, and in the source\n";
 check('after every run (' . count($provision_runs) . '): the workflow creation waited 30 s, every other n8n call 10 s',
@@ -600,7 +600,7 @@ check('... no run ever sent GET /credentials (no credential lookup by name)', !a
     static fn($run) => array_filter($run[1], static fn($c) => $c[1]['method'] === 'GET' && str_contains($c[0], '/api/v1/credentials'))));
 check('... no run sent a second POST /workflows (a create is never retried)', !array_filter($provision_runs,
     static fn($run) => count(array_filter($run[1], static fn($c) => $c[1]['method'] === 'POST' && str_ends_with($c[0], '/api/v1/workflows'))) > 1));
-$src = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-n8n.php');
+$src = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-n8n.php');
 preg_match('/function orphan_id\(.*?\n    }\n/s', $src, $lookup);
 preg_match('/function roll_back\(.*?\n    }\n/s', $src, $rollback);
 check('the lookup (source): one GET of /workflows?name=<the name sent>&limit=250&excludePinnedData=true through request(); a workflow counts by its exact name and a node\'s credential id, never the name alone',

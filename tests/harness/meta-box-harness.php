@@ -30,7 +30,7 @@ $GLOBALS['tw'] = [
 /* ─── Harness-specific WP stubs (the shared world is lib/wp-stubs.php) ── */
 function is_admin() { return true; } // the admin hooks register
 function add_action($tag, $cb, $priority = 10, $args = 1) { $GLOBALS['tw']['actions'][] = [$tag, $cb, $priority]; return true; }
-function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/post-quality-manager/'; }
+function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/postquality/'; }
 function current_user_can($cap) { return in_array($cap, $GLOBALS['tw']['caps'], true); }
 function add_meta_box($id, $title, $callback, $screen = null, $context = 'advanced', $priority = 'default', $callback_args = null) {
     $GLOBALS['tw']['boxes'][] = compact('id', 'title', 'callback', 'screen', 'context', 'priority');
@@ -50,7 +50,7 @@ function wp_set_script_translations(...$a) { return true; }
 function wp_style_add_data(...$a) { return true; }
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 
@@ -68,7 +68,7 @@ function enqueue_on(string $hook, array $caps, ?object $screen, ?object $post = 
     PostQuality_Meta_Box::enqueue($hook);
 }
 
-$plugin = dirname(__DIR__, 2) . '/post-quality-manager';
+$plugin = dirname(__DIR__, 2) . '/postquality';
 $built  = file_exists($plugin . '/admin/build/meta-box.asset.php');
 $view   = ['postquality_view_reviews'];
 $author = ['postquality_view_reviews', 'postquality_run_free_agents'];

@@ -20,7 +20,7 @@ $GLOBALS['pqm_site_locale'] = 'en_US';
 $GLOBALS['pqm_locale_stack'] = ['en_US']; // top = current locale
 $GLOBALS['pqm_locale_calls'] = ['switch' => 0, 'restore' => 0];
 
-function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/post-quality-manager/'; }
+function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/postquality/'; }
 function is_admin() { return false; }
 function current_locale() { return end($GLOBALS['pqm_locale_stack']); }
 function __($s, $d = null) { return current_locale() === 'en_US' ? $s : '[' . current_locale() . '] ' . $s; }
@@ -42,7 +42,7 @@ function current_user_can($cap) { return in_array($cap, $GLOBALS['pqm_test_caps'
 function add_settings_error(...$a) {}
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 function settings(array $stored): array { return array_merge(postquality_default_settings(), $stored); }

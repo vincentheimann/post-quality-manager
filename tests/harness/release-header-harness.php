@@ -26,11 +26,15 @@
  * Row 1 (bug 151): Plugin URI and Author URI are both set and differ, since
  * WordPress.org's upload form refuses equal values, and Plugin URI is not a
  * WordPress.org address (the header handbook forbids one there).
+ * Row 10 (story 154): the slug is postquality. The Text Domain names the
+ * plugin folder and the main file, no file in postquality/ (vendor/ aside) or
+ * src/ names the old slug post-quality-manager outside the GitHub repository's
+ * address, which keeps its name, and release.yml checks both builds' roots.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
 
-$file = dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+$file = dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* WordPress get_file_data(): first 8 KB, CR → LF, one regex per header. */
 function header_value($data, $name) {
@@ -44,7 +48,7 @@ $data = str_replace("\r", "\n", file_get_contents($file, false, null, 0, 8192));
 echo "Row 1 — the header parses as WordPress reads it\n";
 $version = header_value($data, 'Version');
 check("Version is a bare semver (got '$version')", is_string($version) && preg_match('/^\d+\.\d+\.\d+$/', $version) === 1);
-check('Plugin Name parses', header_value($data, 'Plugin Name') === 'Post Quality Manager');
+check('Plugin Name parses', header_value($data, 'Plugin Name') === 'PostQuality Content Review Manager');
 check('Requires at least parses', preg_match('/^\d+\.\d+$/', (string) header_value($data, 'Requires at least')) === 1);
 check('Requires PHP parses', preg_match('/^\d+\.\d+$/', (string) header_value($data, 'Requires PHP')) === 1);
 $plugin_uri = (string) header_value($data, 'Plugin URI');
@@ -91,20 +95,20 @@ check('no load_plugin_textdomain( in the plugin outside vendor/' . ($loaders ? '
 sort($script_translations);
 check("the build entries' script translations name the handle and the domain, no path (" . count($script_translations) . ' call(s))',
     count($script_translations) === 2
-    && preg_match("/^wp_set_script_translations\(\s*'postquality-app'\s*,\s*'post-quality-manager'\s*\);$/", $script_translations[0]) === 1
-    && preg_match("/^wp_set_script_translations\(\s*'postquality-meta-box'\s*,\s*'post-quality-manager'\s*\);$/", $script_translations[1]) === 1);
+    && preg_match("/^wp_set_script_translations\(\s*'postquality-app'\s*,\s*'postquality'\s*\);$/", $script_translations[0]) === 1
+    && preg_match("/^wp_set_script_translations\(\s*'postquality-meta-box'\s*,\s*'postquality'\s*\);$/", $script_translations[1]) === 1);
 check('no languages/ folder ships', !file_exists($plugin_dir . '/languages'));
 
 echo "Row 5 — the tests/i18n fixtures parse and name strings the plugin still uses\n";
 $root = dirname(__DIR__, 2);
-$php = include $root . '/tests/i18n/post-quality-manager-de_DE.l10n.php';
+$php = include $root . '/tests/i18n/postquality-de_DE.l10n.php';
 check('PHP fixture returns a messages array', is_array($php) && is_array($php['messages'] ?? null) && $php['messages'] !== []);
-$adminSrc = file_get_contents($root . '/post-quality-manager/admin/class-pqm-admin.php');
+$adminSrc = file_get_contents($root . '/postquality/admin/class-pqm-admin.php');
 foreach (array_keys($php['messages'] ?? []) as $msgid) {
     check("PHP msgid '$msgid' is still a string in class-pqm-admin.php",
-        str_contains($adminSrc, "__('" . $msgid . "', 'post-quality-manager')"));
+        str_contains($adminSrc, "__('" . $msgid . "', 'postquality')"));
 }
-$json = json_decode((string) file_get_contents($root . '/tests/i18n/post-quality-manager-de_DE-pqm-app.json'), true);
+$json = json_decode((string) file_get_contents($root . '/tests/i18n/postquality-de_DE-pqm-app.json'), true);
 $jsMessages = array_diff_key($json['locale_data']['messages'] ?? [], ['' => true]);
 check('script fixture is Jed JSON with messages', is_array($json) && $jsMessages !== []);
 $jsSrc = implode("\n", array_map('file_get_contents', array_merge(glob($root . '/src/*.js'), glob($root . '/src/*/*.js'))));
@@ -163,7 +167,7 @@ check('the marker lines sit inside the header block (no blank line around them),
     count($r_starts) === 1 && count($r_ends) === 1 && trim($readme_lines[$r_starts[0] - 1]) !== '' && trim($readme_lines[$r_ends[0] + 1]) !== '');
 $rp = json_decode((string) file_get_contents($root . '/release-please-config.json'), true);
 check('release-please-config.json lists readme.txt as a generic extra file', in_array(
-    ['type' => 'generic', 'path' => 'post-quality-manager/readme.txt'], $rp['packages']['.']['extra-files'] ?? [], true));
+    ['type' => 'generic', 'path' => 'postquality/readme.txt'], $rp['packages']['.']['extra-files'] ?? [], true));
 
 echo "Row 8 — CI runs the checks on the Requires PHP floor and on nothing below it (story 118, ADR 0018)\n";
 $floor = (string) header_value($data, 'Requires PHP');
@@ -189,5 +193,31 @@ check('release.yml: the publish step comes after "Check the Free build Freemius 
     $free_check_at !== false && $publish_at !== false && $publish_at > $free_check_at);
 check("release.yml: the publish step's env takes steps.freemius.outputs.free",
     preg_match('/^\s+[A-Z_]+:\s*\$\{\{\s*steps\.freemius\.outputs\.free\s*\}\}\s*$/m', $publish) === 1);
+
+echo "Row 10 — the slug is postquality: the Text Domain names the folder, and no old slug ships (story 154)\n";
+$text_domain = (string) header_value($data, 'Text Domain');
+check("Text Domain is postquality, the plugin folder's and the main file's name ('$text_domain')",
+    $text_domain === 'postquality' && basename($plugin_dir) === $text_domain && basename($file, '.php') === $text_domain);
+$old_slug = [];
+foreach ([$plugin_dir, $root . '/src'] as $dir) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $f) {
+        $rel = str_replace('\\', '/', substr((string) $f, strlen($root) + 1));
+        if (str_starts_with($rel, 'postquality/vendor/')) {
+            continue;
+        }
+        // The GitHub repository keeps its name: its address is the one mention allowed.
+        $text = str_replace('github.com/vincentheimann/post-quality-manager', '', (string) file_get_contents((string) $f));
+        if (str_contains($text, 'post-quality-manager')) {
+            $old_slug[] = $rel;
+        }
+    }
+}
+check('no file in postquality/ (vendor/ aside) or src/ names post-quality-manager outside the GitHub address'
+    . ($old_slug ? ' (found in ' . implode(', ', $old_slug) . ')' : ''), $old_slug === []);
+$freemius_at = strpos($release, '- name: Deploy to Freemius (unreleased) and fetch its builds');
+check('release.yml checks the Free root postquality/postquality.php and, in the Freemius step, the Pro root postquality-premium/postquality.php',
+    str_contains($release, 'F="$RUNNER_TEMP/freemius-free/postquality"') && str_contains($release, 'if [ ! -f "$F/postquality.php" ]; then')
+    && $freemius_at !== false && $free_check_at !== false
+    && str_contains(substr($release, $freemius_at, $free_check_at - $freemius_at), "grep -qx 'postquality-premium/postquality.php'"));
 
 harness_exit();

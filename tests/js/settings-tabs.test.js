@@ -4,7 +4,7 @@
  * that markup on the PHP side.
  */
 
-const SCRIPT = '../../post-quality-manager/admin/js/pqm-admin.js';
+const SCRIPT = '../../postquality/admin/js/pqm-admin.js';
 
 /**
  * The Settings page for these tab slugs: tab bar, the one form, a panel each.

@@ -100,7 +100,7 @@ function translate_user_role($name, $domain = 'default') { return "[$name]"; } /
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
 
 /* ─── Load the plugin bootstrap (defines postquality_* helpers, loads classes) ── */
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 function render_for(array $caps, bool $pro): string {
@@ -441,7 +441,7 @@ echo "Remap: author granted postquality_manage_agents\n";
 $html = render_for(['postquality_manage_agents', 'postquality_run_free_agents', 'postquality_view_reviews'], true);
 check('overrides visible after remap', strpos($html, 'Agent-Specific Overrides') !== false);
 check('admin sections still hidden', strpos($html, 'n8n Connection') === false);
-$src = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/class-pqm-admin.php');
+$src = file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/class-pqm-admin.php');
 check('render gates on capabilities, never on role names', strpos($src, "get_role('author'") === false && preg_match("/wp_get_current_user\\(\\)->roles/", $src) === 0);
 
 /* Row: Author / options.php — WP core enforces option_page_capability;
@@ -626,7 +626,7 @@ check('step 2 (Pro): three credential blocks, each with its type and node', subs
     && str_contains($section, 'Type: Header Auth. Goes in the Webhook Trigger only, so only this site can start the workflow.')
     && str_contains($section, 'Type: Header Auth. Goes in the six Claude nodes.') && str_contains($section, 'Type: Basic Auth. Goes in Update WP Post (Rewrite).'));
 /* The section names the credentialed nodes literally — keep it tied to the template. */
-$tpl = json_decode(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow.json'), true);
+$tpl = json_decode(file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow.json'), true);
 $cred = [];
 foreach ($tpl['nodes'] as $n) { if (!empty($n['credentials'])) { $cred[$n['name']] = array_key_first($n['credentials']); } }
 $claude = array_filter($cred, static fn($type, $name) => $type === 'httpHeaderAuth' && str_starts_with($name, 'Claude - '), ARRAY_FILTER_USE_BOTH);
@@ -659,7 +659,7 @@ $key_passing = [PostQuality_N8n::OPTION => ['base_url' => 'https://n8n.example',
 $no_url = ['n8n_webhook_url' => '', 'webhook_token' => 'tok-35'];
 $set_up_button = '<button type="button" class="button button-primary pqm-open-setup">Set up n8n</button>';
 // Unbuilt (no admin/build/, as on CI's PHP job), app_built() leaves the setup dialog's button out: where it is the primary, there is none.
-$built = file_exists(dirname(__DIR__, 2) . '/post-quality-manager/admin/build/index.asset.php');
+$built = file_exists(dirname(__DIR__, 2) . '/postquality/admin/build/index.asset.php');
 // The JSON body rides a data attribute through esc_attr() (identity here; `&quot;` on WordPress).
 $by_hand_link = '<p><a href="#pqm-by-hand" class="pqm-by-hand-link" data-pqm-post="setup" data-pqm-body="{"manual":true}" data-pqm-focus="pqm-by-hand">Set up by hand instead</a></p>';
 // Row 1: not set up
@@ -771,7 +771,7 @@ $page = $render_workflow([], $current);
 $wpdb->has_result = null;
 check('4 set up, results stored: primary Open Post Reviews', str_contains($block_of($page), '<a class="button button-primary" href="/wp-admin/admin.php?page=postquality-posts">Open Post Reviews</a>') && $primaries($page) === 1);
 // The configuration steps still open (story 55) as one secondary link; the wizard resumes at the first.
-$built_here = file_exists(dirname(__DIR__, 2) . '/post-quality-manager/admin/build/index.asset.php');
+$built_here = file_exists(dirname(__DIR__, 2) . '/postquality/admin/build/index.asset.php');
 $finish = static fn(string $steps): string => '<button type="button" class="button-link pqm-open-setup">Finish setting up: ' . $steps . '</button>';
 check('... ' . ($built_here ? 'built: "Finish setting up: Blog Profile, Editorial Standards, scheduled reviews" (Pro, none ticked) as a secondary, one primary' : 'unbuilt: no Finish setting up (no dialog to open)'),
     $built_here ? (str_contains($block_of($page), $finish('Blog Profile, Editorial Standards, scheduled reviews')) && $primaries($page) === 1) : !str_contains($page, 'Finish setting up'));
@@ -1183,7 +1183,7 @@ $r = $status_read();
 check('status read with a bad or expired nonce: dies (-1, 403) before any body', $r->ok === false && $r->data === -1 && $r->status === 403);
 unset($GLOBALS['tw_bad_nonce']);
 check('the status read is hooked as wp_ajax_postquality_workflow_status, beside the ping',
-    str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php'),
+    str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/postquality.php'),
         "add_action('wp_ajax_postquality_workflow_status', ['PostQuality_Admin', 'ajax_workflow_status']);"));
 
 /* Row: the webhook URL changes — the report described the old URL's workflow */
@@ -1198,7 +1198,7 @@ check('settings saved with the same webhook URL: report kept', $seen() === $repo
 PostQuality_Admin::on_settings_updated('blogname', 'a', 'b');
 check('another option updated: report untouched', $seen() === $report);
 check('updated_option is hooked with its three args (old and new value)',
-    str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php'),
+    str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/postquality.php'),
         "add_action('updated_option', ['PostQuality_Admin', 'on_settings_updated'], 10, 3);"));
 
 /* The setup dialog swaps the body after its connect and its provisioning; every close asks for a refresh (src/, tests/js/) */
@@ -1222,7 +1222,7 @@ $GLOBALS['tw_settings'] = [];
 
 /* Story 36: the setup dialog island — mount point, assets, welcome notice */
 echo "n8n Workflow page — setup dialog island (story 36)\n";
-$built = file_exists(dirname(__DIR__, 2) . '/post-quality-manager/admin/build/index.asset.php');
+$built = file_exists(dirname(__DIR__, 2) . '/postquality/admin/build/index.asset.php');
 foreach (['fresh site' => ['n8n_webhook_url' => ''], 'connected site' => []] as $label => $settings) {
     $html = $render_workflow($settings);
     check("$label: the island's root div (or, unbuilt, the build notice) sits under the title",
@@ -1259,7 +1259,7 @@ $url_import = '/from url|(?<!re-)import (url|link)|pqm-import-url/i'; // "Re-imp
 check('AC4 (story 111): the page script\'s strings name no URL import (the localized data, pqm-admin.js)',
     isset($GLOBALS['tw_localized']['postquality-admin']['i18n'])
     && !preg_match($url_import, (string) json_encode($GLOBALS['tw_localized']['postquality-admin'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))
-    && !preg_match($url_import, (string) file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/js/pqm-admin.js')));
+    && !preg_match($url_import, (string) file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/js/pqm-admin.js')));
 check('the inline wizard\'s i18n keys are gone', !isset($GLOBALS['tw_localized']['postquality-admin']['i18n']['saving'])
     && !isset($GLOBALS['tw_localized']['postquality-admin']['i18n']['savedPingFailed']));
 check('the REST actions (story 67): the REST root and a wp_rest nonce are localized; the busy labels ride the buttons (data-pqm-busy), the test\'s and the network line in i18n; no Settings-field line',
@@ -1466,7 +1466,7 @@ foreach ($tab_cases as $who => [$caps, $expect]) {
 check('tab labels: Connection, AI, Automation, Usage & Limits',
     preg_match_all('/class="nav-tab(?: nav-tab-active)?">([^<]+)<\/a>/', render_for($admin_caps, true), $m) === 4
     && $m[1] === ['Connection', 'AI', 'Automation', 'Usage & Limits']);
-$css = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/css/pqm-admin.css');
+$css = file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/css/pqm-admin.css');
 preg_match_all('/^([^{}\n]*\.pqm-tab-panel[^{]*)\{[^}]*display:\s*none/m', $css, $m);
 // .pqm-tabs-pending is set only by the inline script, so it is JS-only too.
 check('JS off: the tab bar hides (.no-js) and panels hide only under .js or .pqm-tabs-pending', str_contains($css, '.no-js .pqm-tabs { display: none; }')
@@ -1668,7 +1668,7 @@ $GLOBALS['tw_settings'] = [];
 echo "Hide class on phones (bug 107)\n";
 check('.pqm-hidden declares display: none !important, so it wins over core\'s phone rules for form-table fields',
     (bool) preg_match('/^\.pqm-hidden\s*\{\s*display:\s*none\s*!important;\s*\}/m',
-        (string) file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/css/pqm-admin.css')));
+        (string) file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/css/pqm-admin.css')));
 /** The Custom model ID input's class attribute. */
 function custom_model_class(string $html): string {
     preg_match('/<input type="text" id="pqm_custom_model".*?class="([^"]*)"/s', $html, $m);

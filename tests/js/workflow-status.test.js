@@ -10,7 +10,7 @@
  * PHP side (the states, status_html, the one primary).
  */
 
-const SCRIPT = '../../post-quality-manager/admin/js/pqm-admin.js';
+const SCRIPT = '../../postquality/admin/js/pqm-admin.js';
 
 /**
  * A body as render_workflow_body() renders it: the status block (an

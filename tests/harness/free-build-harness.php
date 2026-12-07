@@ -20,7 +20,7 @@ require __DIR__ . '/lib/wp-stubs.php';
 $root    = dirname(__DIR__, 2);
 $builder = $root . '/bin/build-free.php';
 $tmp     = sys_get_temp_dir() . '/pqm-free-build-' . getmypid() . '-' . bin2hex(random_bytes(4));
-$free    = $tmp . '/out/post-quality-manager';
+$free    = $tmp . '/out/postquality';
 const PAID_COMMANDS = ['rewrite', 'sources', 'seo', 'audit'];
 
 /** Runs the builder; [exit code, stdout + stderr]. */
@@ -45,7 +45,7 @@ function files_in(string $dir): array {
 /** Copy of the plugin source without vendor/ and admin/build/ (the leak tests need only our code). */
 function copy_source(string $to): void {
     global $root;
-    foreach (files_in($root . '/post-quality-manager') as $rel => $path) {
+    foreach (files_in($root . '/postquality') as $rel => $path) {
         if (str_starts_with($rel, 'vendor/') || str_starts_with($rel, 'admin/build/')) { continue; }
         @mkdir(dirname("$to/$rel"), 0777, true);
         copy($path, "$to/$rel");
@@ -68,16 +68,16 @@ echo "Row — php bin/build-free.php <out> builds a clean Free tree\n";
 check('exit 0' . ($code ? " — $output" : ''), $code === 0);
 $tree = is_dir($free) ? files_in($free) : [];
 $ours = array_filter($tree, static fn($rel) => !str_starts_with($rel, 'vendor/'), ARRAY_FILTER_USE_KEY);
-check('the plugin tree is there, SDK included', isset($tree['post-quality-manager.php'], $tree['vendor/freemius/start.php']));
+check('the plugin tree is there, SDK included', isset($tree['postquality.php'], $tree['vendor/freemius/start.php']));
 check('no __premium_only left in any file outside vendor/',
     !array_filter($ours, static fn($path) => str_contains((string) file_get_contents($path), '__premium_only')));
 check('readme.txt is in the Free build, as the source has it (Freemius\'s Contributors edit is not mimicked)',
-    isset($tree['readme.txt']) && file_get_contents($tree['readme.txt']) === file_get_contents($root . '/post-quality-manager/readme.txt'));
+    isset($tree['readme.txt']) && file_get_contents($tree['readme.txt']) === file_get_contents($root . '/postquality/readme.txt'));
 check("the SDK's README.md and composer.json are left out (as Freemius does)",
     !isset($tree['vendor/freemius/README.md'], $tree['vendor/freemius/composer.json']) && isset($tree['vendor/freemius/LICENSE.txt']));
 check('the @fs_premium_only files are absent (cron class, Pro template)',
     !isset($tree['includes/class-pqm-cron.php']) && !isset($tree['templates/n8n-workflow.json']));
-check("'is_premium' is false", (bool) preg_match("/'is_premium'\\s*=>\\s*false/", (string) @file_get_contents($free . '/post-quality-manager.php')));
+check("'is_premium' is false", (bool) preg_match("/'is_premium'\\s*=>\\s*false/", (string) @file_get_contents($free . '/postquality.php')));
 $broken = [];
 foreach ($ours as $rel => $path) {
     if (str_ends_with($rel, '.php')) {
@@ -115,7 +115,7 @@ $leaks = [
     'unwrapped call of a suffixed method' => ['includes/class-pqm-features.php',
         "    public static function label( string \$command ): string {\n",
         "    public static function label( string \$command ): string {\n        self::paid_registry__premium_only();\n"],
-    'inline condition with the premium check' => ['post-quality-manager.php',
+    'inline condition with the premium check' => ['postquality.php',
         "if ( postquality_fs()->is__premium_only() ) {\n    require_once",
         "if ( is_admin() && postquality_fs()->is__premium_only() ) {\n    require_once"],
     'assignment from a premium method' => ['includes/class-pqm-blocks.php',
@@ -197,7 +197,7 @@ check('... so it never joins two statements: `$a = 1` then `-$b;` differs from `
 $GLOBALS['tw'] = ['caps' => [], 'options' => []];
 $GLOBALS['pqm_routes'] = [];
 function register_setting(...$a) {}
-function plugin_dir_url($f) { return '/wp-content/plugins/post-quality-manager/'; }
+function plugin_dir_url($f) { return '/wp-content/plugins/postquality/'; }
 function plugin_basename($f) { return basename($f); }
 function load_plugin_textdomain(...$a) {}
 function is_admin() { return true; }
@@ -288,11 +288,11 @@ $wpdb = new class {
 };
 
 /* postquality_fs() is fs-stub.php's (loaded by the bootstrap at the top) without the SDK; no premium check is left to read it. */
-if (!is_file($free . '/post-quality-manager.php')) {
+if (!is_file($free . '/postquality.php')) {
     echo "\n$pass passed, " . ($fail + 1) . " failed (no Free tree to boot)\n";
     exit(1);
 }
-require $free . '/post-quality-manager.php';
+require $free . '/postquality.php';
 
 /* ─── Row: Free build registry and defaults ──────────────────────────── */
 echo "Row — the Free build's registry, defaults and insert keys are free only\n";
@@ -303,7 +303,7 @@ check('agent defaults = review, takeaways', array_keys(postquality_default_setti
 check('output budgets = review, takeaways', array_keys(postquality_agent_max_tokens()) === ['review', 'takeaways']);
 check('Insert into Post keys = takeaways', array_keys(PostQuality_Blocks::item_keys()) === ['takeaways']);
 check('no cron class is loaded, no cron hook registered (a stale schedule runs nothing)', !class_exists('PostQuality_Cron', false)
-    && !str_contains((string) file_get_contents($free . '/post-quality-manager.php'), 'PostQuality_Cron'));
+    && !str_contains((string) file_get_contents($free . '/postquality.php'), 'PostQuality_Cron'));
 $GLOBALS['tw']['caps'] = ['postquality_run_free_agents'];
 check('Post Reviews viewer: nothing locked, nothing paid hidden', PostQuality_Features::gated_commands() === []
     && !array_intersect(PostQuality_Features::hidden_commands(), PAID_COMMANDS));
@@ -682,8 +682,8 @@ postquality_fs()->removed_stickies = [];
 /* ─── Row: the activation guard is in the Free build (bug 135) ──────── */
 echo "Row — the Free build, the one where the SDK clears a Communication opt-out on reactivation, keeps both activation hooks (bug 135)\n";
 check('activate_<plugin file>: note_opt_out at priority 9 and keep_opt_out at 11, around the SDK\'s step at 10',
-    in_array(['activate_post-quality-manager.php', ['PostQuality_License', 'note_opt_out'], 9], $GLOBALS['free_actions'] ?? [], true)
-    && in_array(['activate_post-quality-manager.php', ['PostQuality_License', 'keep_opt_out'], 11], $GLOBALS['free_actions'] ?? [], true));
+    in_array(['activate_postquality.php', ['PostQuality_License', 'note_opt_out'], 9], $GLOBALS['free_actions'] ?? [], true)
+    && in_array(['activate_postquality.php', ['PostQuality_License', 'keep_opt_out'], 11], $GLOBALS['free_actions'] ?? [], true));
 
 /* ─── Row: the lapse record and the renew link are Pro code (bug 93) ─── */
 echo "Row — the Free build registers none of the three license hooks nor the notice filter (bug 93); its uninstall still knows the record's name\n";
@@ -714,15 +714,15 @@ $r = require $GLOBALS['argv'][1];
 echo json_encode(['calls' => postquality_fs()->calls, 'functions' => function_exists('postquality_default_settings'), 'returned' => $r]);
 PHP);
 foreach ([
-    'Free active, the Pro file loads'  => [$root . '/post-quality-manager/post-quality-manager.php', '0', true],
-    'Pro active, the Free file loads'  => [$free . '/post-quality-manager.php', '1', false],
+    'Free active, the Pro file loads'  => [$root . '/postquality/postquality.php', '0', true],
+    'Pro active, the Free file loads'  => [$free . '/postquality.php', '1', false],
 ] as $label => [$file, $loaded_is_premium, $want_premium]) {
     $proc = proc_open([PHP_BINARY, $probe, $file, $loaded_is_premium], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     $out = json_decode(stream_get_contents($pipes[1]), true);
     $err = stream_get_contents($pipes[2]);
     proc_close($proc);
     check("$label: set_basename(" . var_export($want_premium, true) . ", its file), no function declared, no output" . ($err ? " — $err" : ''),
-        is_array($out) && $out['calls'] === [[$want_premium, 'post-quality-manager.php']] && $out['functions'] === false && $err === '');
+        is_array($out) && $out['calls'] === [[$want_premium, 'postquality.php']] && $out['functions'] === false && $err === '');
 }
 
 harness_exit();

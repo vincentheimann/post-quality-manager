@@ -6,7 +6,7 @@
  * render-matrix-harness.php locks the PHP side (rows, labels, aria-live).
  */
 
-const SCRIPT = '../../post-quality-manager/admin/js/pqm-admin.js';
+const SCRIPT = '../../postquality/admin/js/pqm-admin.js';
 
 const I18N = {
 	copiedValue: 'Copied.',

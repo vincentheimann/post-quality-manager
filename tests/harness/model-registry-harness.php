@@ -18,14 +18,14 @@ define('ABSPATH', __DIR__ . '/');
 $GLOBALS['pqm_test_caps'] = [];
 $GLOBALS['tw'] = ['options' => []];
 
-function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/post-quality-manager/'; }
+function plugin_dir_url($file) { return 'https://example.test/wp-content/plugins/postquality/'; }
 function is_admin() { return false; }
 function apply_filters($tag, $value, ...$a) { return $value; }
 function current_user_can($cap) { return in_array($cap, $GLOBALS['pqm_test_caps'], true); }
 function add_settings_error(...$a) {}
 
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 $EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];

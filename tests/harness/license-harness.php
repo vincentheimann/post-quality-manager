@@ -38,7 +38,7 @@ function get_role($r) { return null; }
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
 
 /* ─── Load plugin classes ────────────────────────────────────────────── */
-$base = dirname(__DIR__, 2) . '/post-quality-manager';
+$base = dirname(__DIR__, 2) . '/postquality';
 require $base . '/includes/class-pqm-license.php';
 require $base . '/includes/class-pqm-features.php';
 

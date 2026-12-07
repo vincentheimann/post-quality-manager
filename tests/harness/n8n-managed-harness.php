@@ -303,7 +303,7 @@ echo "Update: Free → Pro (bug 113) — the WordPress credential created, then 
 $free_map    = [PostQuality_N8n::SETUP_OPTION => ['workflow_id' => 'wf1', 'credentials' => ['webhook' => 'c-webhook', 'anthropic' => 'c-anthropic'], 'path' => 'pqm-execute-example-com', 'base_url' => BASE, 'wizard_created' => true, 'at' => 1]];
 $free_report = ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => 1700000000, 'variant' => 'free']];
 $free_nodes  = json_decode(str_replace(['__PQM_SITE_HOST__', '__PQM_WEBHOOK_PATH__'], ['example.com', 'pqm-execute-example-com'],
-    (string) file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/templates/n8n-workflow-free.json')), true)['nodes'];
+    (string) file_get_contents(dirname(__DIR__, 2) . '/postquality/templates/n8n-workflow-free.json')), true)['nodes'];
 $free_read   = resp(200, stored_workflow('wf1', array_map(static function (array $n): array {
     foreach ($n['credentials'] ?? [] as $type => $ref) { $n['credentials'][$type] = WIRED[$ref['name']]; }
     return $n;
@@ -789,7 +789,7 @@ managed(array_merge([INACTIVE], STAYS_UNPUBLISHING), [PostQuality_N8n::SETUP_OPT
 $r = start_over(true);
 check('... over a record of the connected instance: replaced by the remainder, no prefix (the earlier remainder was for the same place; the record names what is there now)',
     $GLOBALS['tw']['queue'] === [] && array_diff_key($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION], ['at' => 0]) === ['base_url' => BASE, 'workflow_id' => 'wf1', 'credentials' => ['c-webhook', 'c-anthropic', 'c-wp']] && $r['message'] === REMOVED_LEFT);
-$src_n8n = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/includes/class-pqm-n8n.php');
+$src_n8n = file_get_contents(dirname(__DIR__, 2) . '/postquality/includes/class-pqm-n8n.php');
 check('the removal goes through roll_back() (one caller more than fail() and remove_leftovers()); the key is not forgotten (D1)', substr_count($src_n8n, 'self::roll_back(') === 3
     && preg_match('/function start_over\(.*?\n    }\n/s', $src_n8n, $m) && !str_contains($m[0], 'forget(') && !str_contains($m[0], 'self::OPTION'));
 

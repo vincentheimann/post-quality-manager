@@ -80,7 +80,7 @@ function wp_cache_delete($k, $group = '') { $GLOBALS['tw_cache_deletes'][$k] = (
 /* Bug 90: the main file's WP hooks are recorded (tag, callback, priority), so a row can prove the uninstall hook's registration. */
 function add_action($tag, $cb, $priority = 10, $accepted_args = 1) { $GLOBALS['tw']['actions'][] = [$tag, $cb, $priority]; }
 require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, fs-stub.php
-require dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php';
+require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
 /* Review rows for PostQuality_DB::has_result(): the stub answers its one get_var
@@ -677,9 +677,9 @@ check('... the three steps done, the setup still complete', $s['complete'] === t
 
 /* Row: one home — the AJAX handlers wrap the same two helpers */
 echo "One home for save + ping; the unused AJAX save removed\n";
-$src = file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/admin/class-pqm-admin.php');
+$src = file_get_contents(dirname(__DIR__, 2) . '/postquality/admin/class-pqm-admin.php');
 check('the unused AJAX save is gone (no handler, no hook)', !str_contains($src, 'ajax_save_webhook_url')
-    && !str_contains(file_get_contents(dirname(__DIR__, 2) . '/post-quality-manager/post-quality-manager.php'), 'pqm_save_webhook_url'));
+    && !str_contains(file_get_contents(dirname(__DIR__, 2) . '/postquality/postquality.php'), 'pqm_save_webhook_url'));
 check('ajax_test_connection() calls ping_webhook()', (bool) preg_match('/function ajax_test_connection\(\).*?self::ping_webhook\(/s', $src));
 check('wp_remote_post appears once in the admin class (the ping helper)', substr_count($src, 'wp_remote_post(') === 1);
 
@@ -732,7 +732,7 @@ check('licensed Pro site sharing usage data: still the form — the plan does no
  * SDK's own callback sits at 10) on the plugin's uninstall tag. */
 $uninstall_cb = null;
 foreach ($GLOBALS['tw']['actions'] as [$tag, $cb, $priority]) {
-    if ($tag === 'uninstall_post-quality-manager.php' && $priority === 9) { $uninstall_cb = $cb; }
+    if ($tag === 'uninstall_postquality.php' && $priority === 9) { $uninstall_cb = $cb; }
 }
 $forget = static function (bool $registered, bool $tracking) use ($form_shows, $uninstall_cb) {
     $form_shows($registered, $tracking, false);
@@ -748,7 +748,7 @@ check('deletion on a site not registered (a skipped site holding a pre-fix answe
 check('deletion on a site sharing usage data: the answer is kept and goes with the deletion update, as agreed',
     $forget(true, true) === []);
 check('the removal is hooked on uninstall_<plugin file> at priority 9, before the SDK\'s own uninstall step',
-    in_array(['uninstall_post-quality-manager.php', ['PostQuality_License', 'forget_feedback_unless_sharing'], 9], $GLOBALS['tw']['actions'], true));
+    in_array(['uninstall_postquality.php', ['PostQuality_License', 'forget_feedback_unless_sharing'], 9], $GLOBALS['tw']['actions'], true));
 $form_shows(false, false, false); // back to the harness default: a free site that never opted in
 
 /* Rows (bug 135): when the same version is activated again (a reactivation, or a deletion and reinstall), the SDK's
@@ -761,7 +761,7 @@ $form_shows(false, false, false); // back to the harness default: a free site th
 echo "An opted-out site stays opted out when the plugin is activated again (bug 135)\n";
 $activation_cb = static function (int $priority) {
     foreach ($GLOBALS['tw']['actions'] as [$tag, $cb, $p]) {
-        if ($tag === 'activate_post-quality-manager.php' && $p === $priority) { return $cb; }
+        if ($tag === 'activate_postquality.php' && $p === $priority) { return $cb; }
     }
     return null;
 };
@@ -783,8 +783,8 @@ $activate = static function (bool $account, bool $anonymous, bool $tracking, boo
         'sharing' => PostQuality_License::shares_usage_data(), 'tracking' => $fs->tracking];
 };
 check('the note is hooked on activate_<plugin file> at priority 9, the restore at 11, around the SDK\'s step at 10',
-    in_array(['activate_post-quality-manager.php', ['PostQuality_License', 'note_opt_out'], 9], $GLOBALS['tw']['actions'], true)
-    && in_array(['activate_post-quality-manager.php', ['PostQuality_License', 'keep_opt_out'], 11], $GLOBALS['tw']['actions'], true));
+    in_array(['activate_postquality.php', ['PostQuality_License', 'note_opt_out'], 9], $GLOBALS['tw']['actions'], true)
+    && in_array(['activate_postquality.php', ['PostQuality_License', 'keep_opt_out'], 11], $GLOBALS['tw']['actions'], true));
 check('Communication opted out (anonymous, account kept), reactivated or reinstalled: skip_connection() once, anonymous again, not registered, not sharing',
     $activate(true, true, true) === ['skipped' => 1, 'anonymous' => true, 'registered' => false, 'sharing' => false, 'tracking' => true]);
 check('Communication and Diagnostic Info opted out: restored the same way, the site permission stays off',
@@ -817,8 +817,8 @@ $notice = is_callable($notice_cb) ? $notice_cb($sdk_text) : null;
 check('Pro waiting for its license: the notice reads the approved copy, its bold link the SDK\'s activation URL (the license screen)',
     $notice === 'Pro is installed. Enter your license key to unlock it. <b><a href="' . postquality_fs()->get_activation_url() . '">Activate your license</a></b>');
 check('... both texts through esc_html__() in the plugin\'s text domain, the URL through esc_url()', $notice !== null
-    && in_array(['esc_html__', 'Pro is installed. Enter your license key to unlock it.', 'post-quality-manager'], $GLOBALS['tw_escaped'], true)
-    && in_array(['esc_html__', 'Activate your license', 'post-quality-manager'], $GLOBALS['tw_escaped'], true)
+    && in_array(['esc_html__', 'Pro is installed. Enter your license key to unlock it.', 'postquality'], $GLOBALS['tw_escaped'], true)
+    && in_array(['esc_html__', 'Activate your license', 'postquality'], $GLOBALS['tw_escaped'], true)
     && in_array(['esc_url', postquality_fs()->get_activation_url()], $GLOBALS['tw_escaped'], true));
 
 /* Rows (story 65): the SDK never removes its opt-in sticky on a license activation, so a closure on WordPress's
@@ -858,7 +858,7 @@ $expired = is_callable($expired_cb) ? $expired_cb($sdk_expired) : null;
 check('the SDK\'s expired-license notice: its own text, then a "Renew Pro" link to the pricing page',
     $expired === $sdk_expired . ' <a href="' . POSTQUALITY_PRICING_URL . '">Renew Pro</a>');
 check('... the link text through esc_html__() in the plugin\'s text domain, the URL through esc_url()', $expired !== null
-    && in_array(['esc_html__', 'Renew Pro', 'post-quality-manager'], $GLOBALS['tw_escaped'], true)
+    && in_array(['esc_html__', 'Renew Pro', 'postquality'], $GLOBALS['tw_escaped'], true)
     && in_array(['esc_url', POSTQUALITY_PRICING_URL], $GLOBALS['tw_escaped'], true));
 
 harness_exit();
