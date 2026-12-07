@@ -1,5 +1,5 @@
 /**
- * Post Quality meta box entry (story 109): the second build entry, loaded
+ * PostQuality meta box entry (story 109): the second build entry, loaded
  * only on the post edit screens (PostQuality_Meta_Box::enqueue()). Mounts
  * the box on the root div PostQuality_Meta_Box::render() prints, with the
  * data PHP prints before the script (window.postqualityMetaBox). The block

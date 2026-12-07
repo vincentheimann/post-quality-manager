@@ -1,7 +1,7 @@
 /**
  * Review summary (story 109, moved from src/post-reviews/detail-panel.js
  * and result-view.js) — the pieces that show a stored run, shared by Post
- * Reviews' detail panel and the post editor's Post Quality meta box: the
+ * Reviews' detail panel and the post editor's PostQuality meta box: the
  * row state, the running and failed notes, the status · score · date line,
  * the four pillar meters and the Review result (meta line, meters, top
  * edits). Markup and classes are the detail panel's (DESIGN.md D2, one

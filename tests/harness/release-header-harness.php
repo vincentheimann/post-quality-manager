@@ -30,6 +30,9 @@
  * plugin folder and the main file, no file in postquality/ (vendor/ aside) or
  * src/ names the old slug post-quality-manager outside the GitHub repository's
  * address, which keeps its name, and release.yml checks both builds' roots.
+ * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
+ * with a space ships only in the n8n names the story keeps: the workflow's and
+ * the webhook credential's, and the provisioning message naming that workflow.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
@@ -220,5 +223,26 @@ check('release.yml checks the Free build\'s single root postquality/ holding pos
     && str_contains($release, 'if [ "$FREE_ROOTS" != postquality ] || [ ! -f "$F/postquality.php" ]; then')
     && $freemius_at !== false && $free_check_at !== false
     && str_contains(substr($release, $freemius_at, $free_check_at - $freemius_at), "grep -qx 'postquality-premium/postquality.php'"));
+
+echo "Row 11 — the plugin names itself PostQuality: \"Post Quality\" ships only in the kept n8n names (story 154)\n";
+// Kept on purpose (story 154, Decision 4): the workflow's and the webhook credential's names in n8n, which
+// credential_names() and the templates share, and the provisioning message that names that workflow.
+$kept_n8n_names = ['Post Quality — ', 'Post Quality webhook - ', 'remove the Post Quality workflow and credentials in n8n by hand'];
+$spaced_name = [];
+foreach ([$plugin_dir, $root . '/src'] as $dir) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $f) {
+        $rel = str_replace('\\', '/', substr((string) $f, strlen($root) + 1));
+        if (str_starts_with($rel, 'postquality/vendor/')) {
+            continue;
+        }
+        foreach (explode("\n", str_replace($kept_n8n_names, '', (string) file_get_contents((string) $f))) as $i => $line) {
+            if (str_contains($line, 'Post Quality')) {
+                $spaced_name[] = $rel . ':' . ($i + 1);
+            }
+        }
+    }
+}
+check('no "Post Quality" in postquality/ (vendor/ aside) or src/ outside the kept n8n names'
+    . ($spaced_name ? ' (found at ' . implode(', ', $spaced_name) . ')' : ''), $spaced_name === []);
 
 harness_exit();

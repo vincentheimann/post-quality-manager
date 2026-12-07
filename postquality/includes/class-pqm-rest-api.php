@@ -1,6 +1,6 @@
 <?php
 /**
- * REST API endpoints for the Post Quality Manager plugin.
+ * REST API endpoints for the PostQuality Content Review Manager plugin.
  *
  * Endpoints:
  *  GET  /post-quality/v1/post-score      — expose post data + Yoast scores
@@ -707,7 +707,7 @@ class PostQuality_REST_API {
             return new WP_Error(
                 'pqm_not_configured',
                 $can_manage
-                    ? __( 'n8n is not connected yet. Set up the workflow on the Post Quality → n8n Workflow page, then try again.', 'postquality' )
+                    ? __( 'n8n is not connected yet. Set up the workflow on the PostQuality → n8n Workflow page, then try again.', 'postquality' )
                     : __( 'n8n is not connected yet. Ask an administrator to connect the n8n workflow, then try again.', 'postquality' ),
                 [ 'status' => 400 ]
             );
@@ -1188,7 +1188,7 @@ class PostQuality_REST_API {
         }
 
         return [
-            sprintf( 'Post Quality Manager %s (%s)', POSTQUALITY_VERSION, $build ),
+            sprintf( 'PostQuality Content Review Manager %s (%s)', POSTQUALITY_VERSION, $build ),
             'WordPress ' . get_bloginfo( 'version' ),
             'PHP ' . PHP_VERSION,
             $workflow,

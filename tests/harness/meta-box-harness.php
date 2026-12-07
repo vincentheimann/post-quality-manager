@@ -1,6 +1,6 @@
 <?php
 /**
- * CLI harness — story 109, the Post Quality meta box on the post edit
+ * CLI harness — story 109, the PostQuality meta box on the post edit
  * screen (PostQuality_Meta_Box). Rows of the plan's I/O matrix the server
  * decides: the box is registered for posts only (add_meta_boxes_post) and
  * only for users with postquality_view_reviews; its script loads only on
@@ -89,8 +89,8 @@ echo "Registration (capability)\n";
 $GLOBALS['tw']['caps'] = $author;
 PostQuality_Meta_Box::register();
 $box = $GLOBALS['tw']['boxes'][0] ?? [];
-check('with postquality_view_reviews: one box, id postquality-review, titled "Post Quality"',
-    count($GLOBALS['tw']['boxes']) === 1 && ($box['id'] ?? '') === 'postquality-review' && ($box['title'] ?? '') === 'Post Quality');
+check('with postquality_view_reviews: one box, id postquality-review, titled "PostQuality"',
+    count($GLOBALS['tw']['boxes']) === 1 && ($box['id'] ?? '') === 'postquality-review' && ($box['title'] ?? '') === 'PostQuality');
 check('…on posts, under the content (normal), default priority', ($box['screen'] ?? '') === 'post' && ($box['context'] ?? '') === 'normal' && ($box['priority'] ?? '') === 'default');
 check('…rendered by PostQuality_Meta_Box::render', ($box['callback'] ?? null) === ['PostQuality_Meta_Box', 'render']);
 foreach (['no capability' => [], 'edit_posts only' => ['edit_posts'], 'run without view' => ['postquality_run_free_agents']] as $label => $caps) {
@@ -121,7 +121,7 @@ foreach ([
     'post.php, a page'                  => ['post.php', $view, screen('page'), false],
     'post.php, a custom type'           => ['post.php', $view, screen('product'), false],
     'edit.php (the Posts list)'         => ['edit.php', $view, screen('post'), false],
-    'Post Reviews'                      => ['post-quality_page_postquality-posts', $view, screen(''), false],
+    'Post Reviews'                      => ['postquality_page_postquality-posts', $view, screen(''), false],
     'post.php, a post, no capability'   => ['post.php', [], screen('post'), false],
     'post.php, a post, edit_posts only' => ['post.php', ['edit_posts'], screen('post'), false],
     'post.php, no screen'               => ['post.php', $view, null, false],

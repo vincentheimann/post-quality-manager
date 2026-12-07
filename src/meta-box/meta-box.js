@@ -1,5 +1,5 @@
 /**
- * MetaBox (story 109) — the Post Quality box under the content of a post,
+ * MetaBox (story 109) — the PostQuality box under the content of a post,
  * in the block editor and the Classic Editor. Top to bottom: the latest
  * Review (or its running / failed note), the quota note, one action
  * (Review, Save and review, the not-connected notice or the sentence that

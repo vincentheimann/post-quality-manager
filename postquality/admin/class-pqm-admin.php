@@ -1,8 +1,8 @@
 <?php
 /**
- * Admin pages for the Post Quality Manager plugin.
+ * Admin pages for the PostQuality Content Review Manager plugin.
  *
- * Registers four sub-pages under a "Post Quality" top-level menu:
+ * Registers four sub-pages under a "PostQuality" top-level menu:
  * 1. Dashboard — React app: Fix-next queue, stat tiles, score sparkline, nudges
  * 2. Post Reviews — React app: post table with scores, filters, per-post actions
  * 3. n8n Workflow — one body rendered from the site's state (story 67):
@@ -27,7 +27,7 @@ class PostQuality_Admin
     /**
      * Hook suffix of the Post Reviews submenu page, captured at registration
      * so the enqueue gate never depends on the translated menu title
-     * (e.g. 'post-quality_page_postquality-posts' on an English site).
+     * (e.g. 'postquality_page_postquality-posts' on an English site).
      */
     private static ?string $posts_hook = null;
 
@@ -70,8 +70,8 @@ class PostQuality_Admin
     {
         // Story 5.6: the React shell renders the Dashboard.
         self::$dashboard_hook = add_menu_page(
-            __('Post Quality', 'postquality'),
-            __('Post Quality', 'postquality'),
+            __('PostQuality', 'postquality'),
+            __('PostQuality', 'postquality'),
             'postquality_view_reviews',
             'postquality-dashboard',
         [__CLASS__, 'render_dashboard_app'],
@@ -156,7 +156,7 @@ class PostQuality_Admin
             }
             printf(
                 '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
-                esc_html__('Welcome to Post Quality Manager! Your webhook URL is saved: run your first review next.', 'postquality'),
+                esc_html__('Welcome to PostQuality Content Review Manager! Your webhook URL is saved: run your first review next.', 'postquality'),
                 esc_url(admin_url('admin.php?page=postquality-dashboard')),
                 esc_html__('Open the Dashboard', 'postquality')
             );
@@ -165,7 +165,7 @@ class PostQuality_Admin
         if ($state === 'needs-attention') {
             printf(
                 '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-                esc_html__('Welcome to Post Quality Manager! Your n8n workflow needs attention before your first review.', 'postquality'),
+                esc_html__('Welcome to PostQuality Content Review Manager! Your n8n workflow needs attention before your first review.', 'postquality'),
                 esc_url(admin_url('admin.php?page=postquality-workflow')),
                 esc_html__('See what to fix', 'postquality')
             );
@@ -175,7 +175,7 @@ class PostQuality_Admin
         $setup_url = admin_url('admin.php?page=postquality-workflow&' . self::SETUP_QUERY_ARG . '=1');
         printf(
             '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-            esc_html__('Welcome to Post Quality Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it.', 'postquality'),
+            esc_html__('Welcome to PostQuality Content Review Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it.', 'postquality'),
             esc_url($setup_url),
             esc_html__('Set up the workflow', 'postquality')
         );
@@ -661,7 +661,7 @@ class PostQuality_Admin
     public static function privacy_policy_content(): void
     {
         $paragraphs = [
-            esc_html__("Post Quality Manager sends post content to services you configure. When a command runs on a post (Review or Key Takeaways; on Pro also the other agents, or a schedule you set), the post's title, excerpt, content and link, your Editorial Standards and Website Context text, and (if Yoast SEO is active) its SEO fields are sent to your own n8n instance, whose workflow sends them to Anthropic's API. The results are stored on this site in the plugin's reviews table until the plugin is deleted.", 'postquality'),
+            esc_html__("PostQuality Content Review Manager sends post content to services you configure. When a command runs on a post (Review or Key Takeaways; on Pro also the other agents, or a schedule you set), the post's title, excerpt, content and link, your Editorial Standards and Website Context text, and (if Yoast SEO is active) its SEO fields are sent to your own n8n instance, whose workflow sends them to Anthropic's API. The results are stored on this site in the plugin's reviews table until the plugin is deleted.", 'postquality'),
             esc_html__("If an administrator sets a notification address in the plugin's settings, the workflow posts a short report to it each time a command finishes: the post's title and link with the result, or the error. The service behind that address applies its own terms and privacy policy.", 'postquality'),
             esc_html__("If an administrator connects an n8n instance by API key, the instance address and the key are stored on this site, and the plugin calls that instance's API only when asked to check the connection, to test the webhook address (which also reads the workflow listening there, changing nothing), to set the workflow up (when n8n does not answer the workflow's creation in time, it lists the workflows of that name, changing nothing, to find and remove the one it made), to manage a workflow set up by hand (which it only reads), to rotate the webhook token, which writes the new token into the webhook credential in n8n with the same key, or to update the workflow to the plugin's newer template, which reads that workflow and writes the new template onto it with the same key. Setting it up sends the Anthropic API key once to Anthropic to check it and passes it into an n8n credential without storing it on this site; on Pro, setting it up, or updating a workflow that has no WordPress credential yet, also creates an Application Password for the administrator's account and a WordPress credential in n8n that holds it, so the workflow can save Rewrite results.", 'postquality'),
             esc_html__('The plugin keeps a monthly count of AI actions per user. It sets no cookies and collects nothing about site visitors.', 'postquality'),
@@ -672,7 +672,7 @@ class PostQuality_Admin
             ),
         ];
 
-        wp_add_privacy_policy_content('Post Quality Manager', '<p>' . implode('</p><p>', $paragraphs) . '</p>');
+        wp_add_privacy_policy_content('PostQuality Content Review Manager','<p>' . implode('</p><p>', $paragraphs) . '</p>');
     }
 
     /* ─── React app pages (stories 5.1, 5.6) ─────────────────────────── */

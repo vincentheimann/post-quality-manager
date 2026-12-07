@@ -1,6 +1,6 @@
 <?php
 /**
- * The Post Quality meta box on the post edit screen (story 109).
+ * The PostQuality meta box on the post edit screen (story 109).
  *
  * A classic meta box under the content of posts, in the block editor and
  * the Classic Editor, for users who may view reviews. PHP prints only the
@@ -38,7 +38,7 @@ class PostQuality_Meta_Box
 
         add_meta_box(
             self::BOX_ID,
-            __('Post Quality', 'postquality'),
+            __('PostQuality', 'postquality'),
             [__CLASS__, 'render'],
             self::POST_TYPE,
             'normal',

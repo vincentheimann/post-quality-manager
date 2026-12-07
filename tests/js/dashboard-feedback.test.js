@@ -110,7 +110,7 @@ Object.defineProperty( window.navigator, 'clipboard', {
 } );
 
 const ENV = [
-	'Post Quality Manager 3.9.0 (Pro)',
+	'PostQuality Content Review Manager 3.9.0 (Pro)',
 	'WordPress 6.8',
 	'PHP 8.3.12',
 	'Workflow version 7',
@@ -121,13 +121,13 @@ const ENV_TEXT = ENV.join( '\n' );
 describe( 'the pure builders', () => {
 	test( 'subject per kind; unknown kinds read as feedback', () => {
 		expect( mailText( 'feedback', 'x', ENV ).subject ).toBe(
-			'Post Quality Manager: feedback'
+			'PostQuality Content Review Manager: feedback'
 		);
 		expect( mailText( 'bug', 'x', ENV ).subject ).toBe(
-			'Post Quality Manager: bug report'
+			'PostQuality Content Review Manager: bug report'
 		);
 		expect( mailText( 'other', 'x', ENV ).subject ).toBe(
-			'Post Quality Manager: feedback'
+			'PostQuality Content Review Manager: feedback'
 		);
 	} );
 
@@ -140,7 +140,7 @@ describe( 'the pure builders', () => {
 
 	test( 'Feedback mail row: the matrix URL', () => {
 		expect( mailtoUrl( 'feedback', 'Love the queue', ENV ) ).toBe(
-			'mailto:hello@postquality.com?subject=Post%20Quality%20Manager%3A%20feedback&body=Love%20the%20queue%0A%0A---%0A' +
+			'mailto:hello@postquality.com?subject=PostQuality%20Content%20Review%20Manager%3A%20feedback&body=Love%20the%20queue%0A%0A---%0A' +
 				encodeURIComponent( ENV_TEXT )
 		);
 	} );
@@ -156,13 +156,13 @@ describe( 'the pure builders', () => {
 		expect( url ).toContain( 'a%26b%3Fc%23d%3De%2Bf%0A%C3%A9t%C3%A9' );
 		expect( params.get( 'body' ) ).toBe( 'a&b?c#d=e+f\nété\n\n---\nL1' );
 		expect( params.get( 'subject' ) ).toBe(
-			'Post Quality Manager: bug report'
+			'PostQuality Content Review Manager: bug report'
 		);
 	} );
 
 	test( 'Copy row: the Subject line, a blank line, the body as in the mailto', () => {
 		expect( copyText( 'feedback', 'Love the queue', ENV ) ).toBe(
-			'Subject: Post Quality Manager: feedback\n\nLove the queue\n\n---\n' +
+			'Subject: PostQuality Content Review Manager: feedback\n\nLove the queue\n\n---\n' +
 				ENV_TEXT
 		);
 	} );

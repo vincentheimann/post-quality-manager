@@ -725,7 +725,7 @@ check('feedback is the last key: {dismissed, environment}',
 check('not dismissed by default', $fb['dismissed'] === false);
 check('environment: plugin + build (Pro here), WordPress, PHP, workflow not seen yet, theme — five lines, nothing else',
     $fb['environment'] === [
-        'Post Quality Manager ' . POSTQUALITY_VERSION . ' (Pro)',
+        'PostQuality Content Review Manager ' . POSTQUALITY_VERSION . ' (Pro)',
         'WordPress 6.8',
         'PHP ' . PHP_VERSION,
         'Workflow version: not seen yet',

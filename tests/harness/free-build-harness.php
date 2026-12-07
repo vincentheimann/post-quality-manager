@@ -350,7 +350,7 @@ $stripped_rest = (string) file_get_contents($free . '/includes/class-pqm-rest-ap
 check('the feedback card: feedback_environment() and the /dashboard/feedback route survive the strip, the build word reads Free',
     str_contains($stripped_rest, 'function feedback_environment') && !str_contains($stripped_rest, "\$build = 'Pro'")
     && isset($GLOBALS['pqm_routes']['/dashboard/feedback'])
-    && ($dash['feedback']['environment'][0] ?? '') === 'Post Quality Manager ' . POSTQUALITY_VERSION . ' (Free)'
+    && ($dash['feedback']['environment'][0] ?? '') === 'PostQuality Content Review Manager ' . POSTQUALITY_VERSION . ' (Free)'
     && count($dash['feedback']['environment']) === 5 && $dash['feedback']['dismissed'] === false);
 
 /* ─── Row: the handshake on the Free build ───────────────────────────── */
