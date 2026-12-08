@@ -3,7 +3,8 @@ title: 'Bug 136 — a release publishes with its notes, or stays a draft'
 type: 'bugfix'
 ticket: '136'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-progress'
+baseline_revision: 'f5814550ad248c8a97bcc285290ae39e846cefe5'
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -80,10 +81,10 @@ context: ['{project-root}/memory/delivery-pipeline.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.github/workflows/release.yml` -- the publish step and the header paragraph -- criteria 1–4.
-- [ ] `tests/harness/release-header-harness.php` -- Row 9's new checks, each red on today's step -- criterion 5.
-- [ ] `.claude/skills/release/SKILL.md` -- steps 3 and 5 -- the ticket's handoff.
-- [ ] `memory/delivery-pipeline.md`, `memory/MEMORY.md` -- the rule and the facts -- durable facts.
+- [x] `.github/workflows/release.yml` -- the publish step and the header paragraph -- criteria 1–4.
+- [x] `tests/harness/release-header-harness.php` -- Row 9's new checks, each red on today's step -- criterion 5.
+- [x] `.claude/skills/release/SKILL.md` -- steps 3 and 5 -- the ticket's handoff.
+- [x] `memory/delivery-pipeline.md`, `memory/MEMORY.md` -- the rule and the facts -- durable facts.
 
 **Acceptance Criteria:**
 - Given this PR, when the harness sweep runs (CI's `php` job on 8.1 and 8.3, and locally on 8.3), then every harness is green. Each new Row 9 check goes red when its line on a copy of the file is put back as it is on `main`, one edit per check.
@@ -100,6 +101,23 @@ context: ['{project-root}/memory/delivery-pipeline.md']
 
 - The session runs from the workspace root, so the workflow is applied by hand, subagents in place of the skill's dispatches. An Opus subagent ran the plan phase in the worktree `wt-136-release-notes` and stopped at the checkpoint.
 - 2026-12-08, approval: the owner approved the plan through the coordinator, every Open Question at option A, the plan kept whole (Decisions 1–4 in the frozen block). An Opus subagent builds it in the same worktree, standing in for step 3's implementation dispatch, and stops before step 4's review. Step 3's rule "No push. No remote ops." is overridden by the coordinator's brief: the build is pushed and opened as a draft PR, as in stories 96 and 160.
+- 2026-12-08, build (baseline `f5814550ad248c8a97bcc285290ae39e846cefe5`), three commits: `ci(release)` (`release.yml`), `test(harness)` (Row 9), `docs:` (`/release`, memory).
+  - `release.yml`: the publish step's script now starts with `set -euo pipefail` and the settle block of the Design Notes sketch, written out one statement per line; the append is unconditional (`printf '\n'`, then `cat "$FILE"`). Final error wording: "::error::$NOTES was found neither in $TAG nor on main, so the release stays a draft: merge it to main, then re-run the failed job" ("found", so it also reads right after a 5xx, where `gh`'s own line above says why). Two comment lines above the step name bug 136 and `memory/delivery-pipeline.md`. The header paragraph (L19–28 now, 10 lines for 7) says the rule and the re-run. The step's name, `if` and `env` are unchanged; L1–18, the old L26–295 and the whole `wporg` job are byte-identical to `main` (`diff` of the slices). The word "secrets" still appears on 3 lines, as on `main`.
+  - Harness Row 9: `$publish` now ends at the next step or at the next two-space line (the job's end), whichever comes first, so it no longer holds the `wporg` job's head. Six checks (76 → 82 in this harness): `set -euo pipefail`; the tag test (`FILE="$NOTES"`, then `if [ -f "$FILE" ]; then`, then the "from $TAG" log line); main's read (the exact `elif gh api …` line, then `FILE="$RUNNER_TEMP/notes.md"`, the "from main" log line, `else`); the error line, then `exit 1`, `fi`; the error line before `gh release upload` and `gh release edit`; `cat "$FILE" >> "$BODY"` at the script's own indentation (inside no `if`) right after `printf '\n' >> "$BODY"`.
+  - Criterion 5's red runs (scratchpad, a copy of the tree, the harness run once per edit on `release.yml`): set -euo removed → its check red; the tag test put back to `main`'s `if [ -f "$NOTES" ]; then` → the tag check red (and main's read, which pins the order after it); main's read removed → its check red (and the error check, which pins the order after it); the error line removed → its check red (and the order check, which uses it); the upload block moved back above the settle block, as on `main` → the order check red alone; the append put back to `main`'s indented `cat "$NOTES"` → the append check red alone. `main`'s whole `release.yml` → exactly the six new checks red, every other check (the old Row 9 pair and Row 12 included) green.
+  - The stubbed run (second criterion; Decisions 1 and 2). The publish step's `run:` script was extracted from the committed `release.yml` (HEAD `831738d2699c709452ca68f85e9e0b2ebd3f3298`, 24 lines) and run as the runner runs it (`bash -e`), in Git Bash, from a fake tag checkout holding `release-please-config.json`, with `TAG=v9.9.9`, `NOTES=docs/release-notes/9.9.9.md`, a fresh `RUNNER_TEMP` per run, and a stub `gh` first on `PATH` (checked with `command -v`) that logs every call and keeps a fake draft (body, flags, assets). The stub answers main's read from a fake `main` folder, or as `gh` 2.95.0 does on a 404 (JSON on stdout, "gh: Not Found (HTTP 404)" on stderr, exit 1), or with a 502. `jq` is stubbed too (not installed in Git Bash here; it answers only the step's `.prerelease // false` call from the real config, `false`). The real API was never written to. 31 expectations, all ok:
+    1. Notes in the tag: exit 0, log "Release notes: docs/release-notes/9.9.9.md from v9.9.9", no main read, one upload, one edit, body = changelog + blank line + the tag's notes, `--draft=false --prerelease=false`, the Free build attached under the zip's name.
+    2. Notes in the tag and a newer copy on main: exit 0, log "from v9.9.9", the body holds the tag's file, not main's.
+    3. Notes on main only: exit 0, log "… from main (merged after the release PR)", one read of `repos/vincentheimann/postquality-plugin/contents/docs/release-notes/9.9.9.md?ref=main` with the raw media type, one upload, one edit, a body byte-identical to case 1's, published.
+    4. Notes nowhere: exit 1, "gh: Not Found (HTTP 404)" above the `::error::` line, no `gh release upload`, `view` or `edit` call, the draft untouched (no asset, body and flags unchanged).
+    5. Re-run of case 4 once the file is "on main" (same draft, same tag checkout, fresh `RUNNER_TEMP`): exit 0, log "from main", one upload, one edit, one asset (the Free build), the notes once in the body, byte-identical to case 1's, published.
+    6. Main unreadable (502): exit 1, `gh`'s "Server Error (HTTP 502)" line above the `::error::` line, no upload, view or edit, the draft untouched.
+    The same six cases on `main`'s step: 16 of 31 fail. Cases 1 and 2 lack only the log line; cases 3 to 6 publish with the changelog alone and exit 0 (the defect).
+  - A read-only check of the exact command against the public repository (the session's own token, not the job's): `docs/release-notes/4.0.9.md` → `gh` exit 0, bytes equal to `main`'s file; `docs/release-notes/9.9.9.md` → "gh: Not Found (HTTP 404)" on stderr, GitHub's JSON on stdout, exit 1. The job token's read on the runner stays unverified until a real run (Design Notes).
+  - Matrix audit. Covered by the stubbed run: the tag (case 1), main only (3), both (2), nowhere (4), the re-run (5) and main unreadable (6), with Row 9's pins on the lines behind each. Not covered by a test, by design: in the re-run row, Freemius's "already on Freemius" path and the `wporg` job running again are code this build does not touch (story 58's re-run of 3.10.2; Row 12, green and unchanged) and the latter is listed as unverified until a real run; "wporg is skipped" in the nowhere row is Row 12's pinned `if` (`needs.package.result == 'success'`); "No re-run possible" is an owner step, written in `/release` step 5; "Manual dispatch" is the step's unchanged `if`.
+  - Verification: the YAML parses (pyyaml); `actionlint` (actionlint-py, no shellcheck on `PATH`) reports nothing; `php -l` clean on every harness; the sweep (`for f in tests/harness/*.php; do php "$f" || break; done`, PHP 8.3.32) green in all 26 harnesses, `release-header-harness.php` 82 passed; `git diff --stat main -- postquality src bin` empty; `git diff main -- .github/workflows/release.yml` has hunks in the header (new L21–28) and the publish step only (new L302–330); `tickets.py status` exits 0; the six touched files hold no CR byte. `npm run test:unit` not run: no JavaScript changes.
+  - Memory: `delivery-pipeline.md` L13 and L20 lose "when present"; L14 gets the rule, the three releases (4.0.3 and 4.0.4 seconds after the release PR, 4.0.6 after it, from story 38's plan), the `gh` and re-run facts and the two unverified points; `MEMORY.md` L18 gets one clause. L55 is untouched (story 131).
+  - Nothing left incomplete. Risk: the first real proof is the next release (Manual checks); a release with no notes file now stays a draft until one is merged, by the owner's rule.
 
 ## Plan Change Log
 
