@@ -224,7 +224,7 @@ Four screenshots, in this order (owner, story 57 Q8):
 - Screenshot 1 takes the *Dashboard caption* and an alt true of both crops, figures from the final capture, e.g. "PostQuality Dashboard: average score 71; 3 Major revision, 9 Needs revision, 14 Not analyzed, 22 Ready to ship; Fix next led by a post scored 42."
 - Made once on the Local sandbox with fictional demo content, and reused for the WordPress.org listing, the README and Freemius. No video or click-through tour for now.
 - The site ships real images, each exported at the sizes it is shown, because GitHub Pages does no image processing. The HTML mocks in the direction file are placeholders until then.
-- Before use, check that the screens show today's labels: an earlier Dashboard mockup still read "Content Quality" (pre-naming drift), and a capture must read "PostQuality"; the home hero's Dashboard capture keeps the 4.0.8 menu label until story 96 recaptures it. No third-party logo in the frame, including the WordPress logo in the admin bar.
+- Before use, check that the screens show today's labels: an earlier Dashboard mockup still read "Content Quality" (pre-naming drift), and a capture must read "PostQuality"; story 160 recaptured the home hero's Dashboard capture (WordPress.org screenshot 3) from 4.0.9, so its menu reads "PostQuality". No third-party logo in the frame, including the WordPress logo in the admin bar.
 
 ## Content sources and drift checks
 
