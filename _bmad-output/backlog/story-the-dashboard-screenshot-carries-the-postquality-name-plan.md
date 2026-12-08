@@ -3,7 +3,8 @@ title: 'Story 160 — the Dashboard screenshot carries the PostQuality name'
 type: 'chore'
 ticket: '160'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-progress'
+baseline_revision: 'f0f7e57126c5690a9228db1b3675e2af4dab9244'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -89,10 +90,10 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] The walk, W0–W5 (Design Notes), after hitl step 1 -- the capture and the four "same" -- AC2.
-- [ ] Drafts in `<sp>/s160/draft/`, plus `look/index.html` with October's screenshot 3 and the new draft side by side (and Open Question 2's variant if made) -- AC1, AC3.
-- [ ] Plugin records: L58, L65, naming.md L17, the local-verification line, EXPERIENCE.md L227. Commit `docs: the screenshot records name story 160's recapture`, push, open a draft PR without pictures -- AC5.
-- [ ] Site: README L25. Commit `docs: the README names the Dashboard recapture (plugin story 160)`, push (`git push https://github.com/vincentheimann/postquality.com.git chore/160-dashboard-capture`), open a draft PR without pictures -- AC5.
+- [x] The walk, W0–W5 (Design Notes), after hitl step 1 -- the capture and the four "same" -- AC2.
+- [x] Drafts in `<sp>/s160/draft/`, plus `look/index.html` with October's screenshot 3 and the new draft side by side (and Open Question 2's variant if made) -- AC1, AC3.
+- [x] Plugin records: L58, L65, naming.md L17, the local-verification line, EXPERIENCE.md L227. Commit `docs: the screenshot records name story 160's recapture`, push, open a draft PR without pictures -- AC5.
+- [x] Site: README L25. Commit `docs: the README names the Dashboard recapture (plugin story 160)`, push (`git push https://github.com/vincentheimann/postquality.com.git chore/160-dashboard-capture`), open a draft PR without pictures -- AC5.
 - [ ] hitl step 3: the owner's look -- AC4.
 - [ ] After the approval -- AC1, AC3, AC4:
   - Site: copy in the two approved drafts and commit `chore(img): the Dashboard capture reads PostQuality, approved <date> (plugin story 160)`.
@@ -120,8 +121,26 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 - Skipped: a harness for the pictures, since no code reads them (story 122's precedent).
 - Owner, 2026-12-08: approved, kept whole; Open Questions 1 and 2 answered (A each), now Decisions 5 and 6.
 - Implementation by an Opus subagent in the worktree and the site clone; the coordinating session (Fable 5.2) set the frame, checked the plan and runs the final checks.
+- 2026-12-08, implementer: Execution tasks 1–4 done; stopped at hitl step 3, the owner's look. Main had moved (PR #70, `4c6b696`), so the work is on `feat/160-dashboard-screenshot-on-main` from `4c6b696`, the plan commit cherry-picked as `b3d1e39`; the first branch stays as pushed (Plan Change Log 1). Plugin commits `f0f7e57` (the approval; step 03's baseline), `bea8677` (the records), then the `memory/local-verification.md` line and this hand-over; site commit `c3204d3`. Draft PRs: plugin #73, site postquality.com#21, both without pictures. Deviations from the step files: step 03 says "No push", and tasks 3–4 and the coordinator's brief push and open the draft PRs; the plan's own records go in `chore(tickets):` commits. The records and PRs came before the walk (the coordinator's order); the `memory/local-verification.md` line came after it, since it records what the walk met.
+- The walk, 2026-12-08 on the showcase, every line as printed:
+  - W0: the `wp-config.php` copy equal to the live file (`cmp`); `AUTOMATIC_UPDATER_DISABLED` absent, then added; core 7.1.5. Port 8765 free, no `pq-smoke-*` users, no mu-plugins folder, no `postquality/` folder. Plugin list `plugin-check active 2.1.0`, `post-quality-manager active 3.9.0`. `pqm_fs()->is_registered()`: not registered (anonymous). No stop.
+  - W1: the plugin list; the state (13 tables, `wp_pqm_reviews` 30 rows, 1 user, no `debug.log`); the checksum list of the whole plugins folder (3,247 lines); the dump (13 `CREATE TABLE`, complete); the plugin zip (250 entries, root `post-quality-manager/`). All present and non-empty before the switch. `WP_DEBUG` updated, `WP_DEBUG_LOG` and `WP_DEBUG_DISPLAY` (false) added.
+  - W2: the zip 1,179,941 bytes, sha256 equal to the matrix and to the release asset's published digest, one root `postquality/`, `Version: 4.0.9`. 3.9.0 deactivated first, then 4.0.9 installed and activated: `postquality active 4.0.9`, `post-quality-manager inactive 3.9.0`; the two never active together. Skip: anonymous false → true, registered false throughout. URL saved. "Free build". `GET /dashboard`: 200, `connected` true, average 68, 8 trend points October 20 … December 8, all 68. The reviews table renamed to `wp_postquality_reviews` by the first load.
+  - W3: `playwright-core` 1.65.0 in the walk folder; `cookie: 2 written`. Capture 1 (Edge PID 20848, closed by itself): menu "PostQuality" over Dashboard, Post Reviews, n8n Workflow, Settings; tiles 68, 3, 7, 4, 12; Fix next 34, 38, 40, 52, 57; no admin bar or footer. But WordPress's own notice "You are using the auto-generated password for your account" (core's `default_password_nag`, set for user 1 in the pre-walk dump) sat above the tiles and pushed the trend card's bottom to y 804, below the frame: Plan Change Log 2. Capture 2 (Edge PID 23128, closed by itself): the same menu and figures, no notice in the frame; the stylesheet hid the notice and the menu's update badges ("1" twice, Plugin Check 2.2.0 available). Trend card bottom 720.8, the feedback card's top 736.8, inside the frame: draft B as well (Decision 6). First load 6.9 s, then 0.8 s; no SDK redirect.
+  - W4: draft A (as drawn) PNG 238,742 bytes, WebP 112,232; draft B (feedback card hidden) PNG 238,261, WebP 112,154. All 2048 × 1488 RGB; each WebP equals a `quality=90, method=6` encode of its PNG.
+  - W5: step 9 `212 lines, 212 of them from WP-CLI itself`, nothing after. `plugin delete postquality --skip-plugins`; the 3.9.0 zip back (`Plugin updated successfully.`); `Imported …: 13 tables dropped first, 13 tables now.`; the `wp-config.php` copy back; `debug.log deleted`. Then `plugin list: same`, `tables, reviews, users, log: same`, `plugin files: same`, `wp-config.php: same`; core 7.1.5, as at W0; the guard gone with the copy. The walk folder deleted.
+  - Outbound: a WP-CLI `--require` logger in the walk folder (method, host, path) saw only api.wordpress.org's update checks: W0's `plugin list` (plugins) and each `plugin install` (core, plugins, themes). Nothing to Freemius, n8n or Anthropic from WP-CLI. The server side of the two page loads could not be logged without writing to the site; the debug log held nothing from them. The browser asked secure.gravatar.com once per capture for the hidden admin bar's avatar (refused in capture 2).
+- Drafts for the look: `<sp>/s160/draft/a/` and `draft/b/` (`dashboard.png`, `dashboard.webp`); the look page `<sp>/s160/look/index.html` shows October's screenshot 3, A and B at exactly half size, each linked to its file, and capture 1 as a reference.
+- Verification so far: 1 pass. 2 pass (four "same", core unchanged). 3 pass on the drafts; the committed files at task 6. 4: since `4c6b696` the Code Map's files and this plan only, `postquality src` empty, the greps find nothing; the `cmp` waits for task 6. 5: the site branch holds `README.md` only until task 6; `check_cost_copy.py` prints `NO PROBLEMS`; the Jekyll build at task 6. 6: PR #73's four checks pass on `bea8677`.
+- Step 03's matrix audit: Release zip, Site busy, Old copy registered, Switch, Frame, Trend, Bottom edge, Export and Restore are covered by the walk's printed lines and Verification 1–3, all run; Merge by Plan Change Log 1; Look waits for the owner. No harness, by the plan's choice (Skipped above).
 
 ## Plan Change Log
+
+1. 2026-12-08, before the records (matrix row Merge): PR #70 merged first (main `4c6b696`). The branch starts from it with the plan commit cherry-picked; no force-push. The Code Map's lines were re-checked on `4c6b696` and sit where it says; `docs/distribution.md` L58 keeps story 96's clause, this story's goes before it. Verification 4's `2631e8e..HEAD` reads `4c6b696..HEAD`, else it lists PR #70's files.
+2. 2026-12-08, W3, capture 1 (matrix row Frame): WordPress's own default-password notice for user 1 showed in the frame and pushed the trend card out of it. The matrix stops on a plugin notice or other figures; this is neither, so no stop. Amended: the stylesheet's "only when shown" list also takes `.default-password-nag`, by the matrix's rule for WordPress's own nags. Dismissing it would write user meta and take a click, so nothing on the site changed. Capture 1 stays on the look page as a reference. Known-bad state avoided: a listing screenshot with a red account notice and a cut-off trend card.
+3. 2026-12-08, W0–W3, observation only, the frame unchanged: WP-CLI ran with a `--require` logger in the walk folder (method, host and path of each HTTP request); the plugin lists after W0 carry `--skip-update-check`; capture 2 refused the browser's requests to other hosts. Edge's PID was read as the Node process's own `msedge.exe` child with the exact profile path, since Playwright 1.65 gives none.
+4. 2026-12-08, W4: the drafts sit in `draft/a/` (as drawn) and `draft/b/` (feedback card hidden), each as `dashboard.png` and `dashboard.webp`, so task 6 copies the picked pair by name. `wp-config.php` was copied with `cp -p` both ways (`memory/local-verification.md`, 2026-11-03).
+5. 2026-12-08, the records before the walk: L65 and the site README give the capture date 2026-12-08, which the walk confirmed. `memory/naming.md` L17's "(2026-12-08, after the owner's look)" names the look's date ahead of it: task 6 corrects it if the approval falls on another day.
 
 ## Review Triage Log
 
