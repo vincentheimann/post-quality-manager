@@ -79,8 +79,16 @@ The WordPress.org listing is backlog story 38, and its SVN deploy is story 96 (b
   - the env bindings and every guard line of the plan script;
   - that the file names no secret but `FREEMIUS_API_TOKEN` and `SVN_PASSWORD`;
   - both step conditions, `ASSETS_DIR`, and the eight files with the four images' sizes.
-- **Why an environment (owner, 2026-12-08).** Repository secrets reach the workflow of a pull request from any branch of this repository, and agents push branches here; a `main`-only environment does not. The owner creates the environment before this build is merged, with no secret, because a run that names a missing environment creates it without rules (GitHub docs). The password is stored only once story 160 (the Dashboard screenshot's recapture) is done and Release Confirmations are on, because a stored password makes every release run live (story 96's hitl order, 2026-12-08). Two read-only `gh api` checks are made by an agent and recorded:
-  - (a) Before any password: the environment is read back, it exists, its deployment branch policy is exactly `main`, and it holds no secret.
+- **Why an environment (owner, 2026-12-08).** Repository secrets reach the workflow of a pull request from any branch of this repository, and agents push branches here; a `main`-only environment does not. The owner creates the environment before this build is merged, because a run that names a missing environment creates it without rules (GitHub docs). Its settings:
+  - deployment branches `main` only;
+  - required reviewer: the owner (owner, 2026-12-08, after the review: "required reviewer yes", amending Decision 3);
+  - "Prevent self-review" off, since the owner both merges the release PR and approves;
+  - "Allow administrators to bypass configured protection rules" off;
+  - no secret at first.
+- **Approval of every run.** Every `wporg` run waits for the owner's approval on the run's page, in every mode, `plan` included: the environment gates the job, not the mode. A release before the listing's approval also shows a waiting deploy job, and approving it there only runs the checks. A rejected or never-approved job leaves the release published and untouched. The job prints its mode line only after approval, so the owner checks the run's event, its version and, for a dispatch, the dry-run box before approving.
+  - Why: the adversarial review found that, with the password stored, anyone with write access could replace a release's zip or create a release and start a live deploy on `main`, a re-run of an earlier automatic run would go live, and nothing enforced a dry run before an automatic live run.
+- **The password.** It is stored only once story 160 (the Dashboard screenshot's recapture) is done and Release Confirmations are on, because a stored password makes every approved release run live (story 96's hitl order, 2026-12-08). Two read-only `gh api` checks are made by an agent and recorded:
+  - (a) Before any password: the environment is read back. It exists, its deployment branch policy is exactly `main`, its required reviewer is the owner, both switches are off, and it holds no secret.
   - (b) Before the first live deploy: the repository's secret names are read back. `SVN_PASSWORD` must never be a repository or organisation secret, because GitHub falls back to those and any branch's workflow file can read a repository secret.
 - **The action at 2.3.0** (the tag's commit above, released 2025-01-21; `action.yml` and `deploy.sh` read 2026-12-08):
   - Composite: one step runs `deploy.sh`, with no nested `uses:`.
