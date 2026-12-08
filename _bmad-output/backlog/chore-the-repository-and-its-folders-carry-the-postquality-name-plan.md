@@ -3,7 +3,7 @@ title: 'The GitHub repository, the workspace and the plugin''s clone carry the P
 type: 'chore'
 ticket: '156'
 created: '2026-12-08'
-status: built
+status: done
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -178,7 +178,7 @@ An Opus 5.5 subagent planned this for the coordinating session. At plan time, th
   - `git grep post-quality-manager` on it is empty.
   - The support page from L8 equals `docs/policies/support.md` from L3 on the plugin's `main` (40d391c): no diff, 17 lines each. Its three GitHub links (L12, L14, L24) name the new address.
   - The live buttons and links stay the coordinator's check.
-- Steps 5–7 are recorded below. What stays open is the owner's done word.
+- Steps 5–7 are recorded below. The owner said done on 2026-12-08.
 - Status `built` (bmad-build step 05, after the review), set with `tickets.py mark`, as story 154's plan was at 047a969 with its release-day steps still open. `done` stays the owner's.
 
 **Hitl steps 5–7 (2026-12-08):**
@@ -200,7 +200,7 @@ An Opus 5.5 subagent planned this for the coordinating session. At plan time, th
 - Step 7, AC6: in the site clone, `python -I _tools/check_cost_copy.py` with no arguments printed `NO PROBLEMS` (exit 0), so matrix row 3 is closed.
 - Deviation: the checks were run by the coordinating session by hand from the workspace root (sessions run from there; BMad skills are not registered); the records were written by a Sonnet subagent.
 - Left:
-  - The owner's done word for chore 156.
+  - The owner's done word for chore 156: given on 2026-12-08.
   - The owner deletes `C:\Git\rename-postquality-folders.ps1`.
   - The agent-local memory notes' relative folder mentions are tidied outside the repository.
 
