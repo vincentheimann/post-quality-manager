@@ -28,8 +28,9 @@
  * WordPress.org address (the header handbook forbids one there).
  * Row 10 (story 154): the slug is postquality. The Text Domain names the
  * plugin folder and the main file, no file in postquality/ (vendor/ aside) or
- * src/ names the old slug post-quality-manager outside the GitHub repository's
- * address, which keeps its name, and release.yml checks both builds' roots.
+ * src/ names the old slug post-quality-manager outside the old GitHub address,
+ * the one mention allowed because the 4.0.9 zip's links use it and GitHub
+ * redirects it since chore 156, and release.yml checks both builds' roots.
  * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
  * with a space ships only in the n8n names the story keeps: the workflow's and
  * the webhook credential's, and the provisioning message naming that workflow.
@@ -208,7 +209,7 @@ foreach ([$plugin_dir, $root . '/src'] as $dir) {
         if (str_starts_with($rel, 'postquality/vendor/')) {
             continue;
         }
-        // The GitHub repository keeps its name: its address is the one mention allowed.
+        // The old GitHub address is the one mention allowed: the 4.0.9 zip's links use it, and GitHub redirects it since chore 156.
         $text = str_replace('github.com/vincentheimann/post-quality-manager', '', (string) file_get_contents((string) $f));
         if (str_contains($text, 'post-quality-manager')) {
             $old_slug[] = $rel;
