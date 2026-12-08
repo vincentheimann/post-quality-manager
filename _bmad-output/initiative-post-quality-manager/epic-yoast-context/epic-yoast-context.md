@@ -33,7 +33,7 @@ The two agent prompts and the save-review path. Not the Review agent, not a Yoas
 ## References
 
 - parent — _bmad-output/initiative-post-quality-manager/initiative-post-quality-manager.md, Requirement O3
-- template — post-quality-manager/templates/n8n-workflow.json, Code nodes `Build SEO Body` and `Build Audit Body`
+- template — postquality/templates/n8n-workflow.json, Code nodes `Build SEO Body` and `Build Audit Body`
 - facts — memory/llm-options-architecture.md (payload-driven request params, template version handshake)
 
 ## Notes
