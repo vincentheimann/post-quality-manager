@@ -70,6 +70,8 @@ Banner and screenshot 2 approved 2026-11-10 (story 122): the owner reviewed the 
 
 Banners with lockup C approved 2026-12-08 (story 159): the owner looked at both drafts, a mock of More Details with the full name at device ratios 1 and 2, and the looser line spacing not chosen, and approved the drafts as rendered, with the cap-trimmed line spacing. In the mock (core's WordPress 7.1.5 rules), the name label's box runs from 26, 174 to 588, 224 (CSS px) on one line, and the banner's text ends at y 168 (169 in the 1544 file).
 
+Screenshot 3 approved 2026-12-08 (story 160): the owner looked at October's screenshot 3 beside the two drafts from the 4.0.9 Free build on the showcase (WordPress 7.1.5) and picked draft B, the feedback card hidden by the capture stylesheet, so the frame ends on the plain admin background, as in October. The owner also confirmed that the same stylesheet hides WordPress core's "You are using the auto-generated password for your account" notice for the showcase's user 1, like WordPress's other nags; nothing was written to the site. The frame is 2048 × 1488, the menu reads "PostQuality", the figures are October's (68; 3, 7, 4, 12; Fix next led by 34), and the file is the site's `dashboard.png`, byte for byte.
+
 ## Licensing provider: Freemius (story 44)
 
 | Field | Value | Source / owner |
