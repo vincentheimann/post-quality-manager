@@ -3,7 +3,7 @@ title: 'Story 160 — the Dashboard screenshot carries the PostQuality name'
 type: 'chore'
 ticket: '160'
 created: '2026-12-08'
-status: 'built'
+status: done
 baseline_revision: 'f0f7e57126c5690a9228db1b3675e2af4dab9244'
 route: 'full'
 route_source: 'pinned'
@@ -99,7 +99,7 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
   - Site: copy in the two approved drafts and commit `chore(img): the Dashboard capture reads PostQuality, approved <date> (plugin story 160)`.
   - Plugin: `cp` the site's new PNG to `assets/screenshot-3.png`, add the approval paragraph after L71, and commit `chore(directory): screenshot 3 from 4.0.9 reads PostQuality, approved <date> (story 160)`.
   - Push both, then run Verification.
-- [ ] hitl step 5: the owner merges the site PR first, or both together. If PR #70 merged first: a fresh branch from main, cherry-pick, keep both clauses on L58.
+- [x] hitl step 5: the owner merges the site PR first, or both together. If PR #70 merged first: a fresh branch from main, cherry-pick, keep both clauses on L58.
 
 **Acceptance Criteria:** the ticket's criteria 1–5 as written. Checks: AC1 the look and the frame row; AC2 the walk; AC3 Verification 3–5; AC4 the picture commits dated after the approval; AC5 Verification 4.
 
@@ -145,6 +145,12 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
   - 6: PR #73's checks on the pushed head, read after the push (hand-over).
 - Status `in-review`, not `built`: step 04's review has not run on this plan (`review` empty, `lenses_ran` empty); story 159 reached `built` only after its lens ran. The coordinator's review lenses come next, then `built`, then hitl step 5.
 - 2026-12-08, review: the Quick lens found nothing (Review Triage Log), so the plan is `built`. It waits for hitl step 5 (the owner merges site PR postquality.com#21 first, or both together, then #73) and the owner's done word.
+
+**Merges and live check (2026-12-08):**
+- The owner merged site PR postquality.com#21 first (site main 91d8584), then plugin PR #73 (main 67bca58).
+- Live check after the merges: `https://postquality.com/assets/img/dashboard.png` has sha256 `7f144c02850975cb38b4cd50a0f1225b7a1898aed8f3ca591358f3021ee34306`, equal to the approved draft B and to `assets/screenshot-3.png`; `dashboard.webp` has sha256 `6043eeccebc4f04326544e2cd15d7efc843964b53768f64f5da3ec99929844b3`; the home page serves the picture at width 2048, height 1488.
+- The worktree `wt-160-screenshot` is removed and the site clone is back on main.
+- Done on the owner's word, 2026-12-08.
 
 ## Plan Change Log
 
