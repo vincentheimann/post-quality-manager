@@ -1,0 +1,187 @@
+---
+title: 'The GitHub repository, the workspace and the plugin''s clone carry the PostQuality name'
+type: 'chore'
+ticket: '156'
+created: '2026-12-08'
+status: 'draft'
+route: 'full'
+route_source: 'auto'
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context: []
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** Story 154 renamed the plugin, but the GitHub repository and the folders on disk still say `post-quality-manager`. The owner renames the repository to `vincentheimann/postquality-plugin`, the clone to `postquality-plugin\` and the workspace to `C:\Git\PostQuality\`. Both repositories' records and agent commands must follow.
+
+**Approach:** This build is hitl step 1: two draft PRs, one per repository, each pushed before the rename. Every listed line gets the new address or folder. Steps 2–7 belong to the owner and the coordinating session (Design Notes).
+
+**Decisions (owner, 2026-12-08):**
+1. The coordinator removes the archive clone's three allow rules that name the old address, at step 3.
+2. The archive keeps its names: both the folder and the GitHub repository stay `post-quality-manager-archive`.
+3. The ignored leftover folder `post-quality-manager/` in the clone was deleted today by the coordinator. It is confirmed gone. `.gitignore` L18 stays.
+4. The website's own rename is a separate story, filed separately. This chore's site PR goes first.
+5. The three links the zip ships stay as they are, together with their test and the harness exemption. A separate follow-up ticket covers them.
+6. No new allow rules for read-only `gh` commands.
+
+## Boundaries & Constraints
+
+**Always:**
+- Edit only the lines in the Code Map, with the Edit tool.
+- Until step 3, push and open PRs at the current address: `git push https://github.com/vincentheimann/post-quality-manager.git <branch>` and `--repo vincentheimann/post-quality-manager`. The new address answers only after step 2, and the allow rules name only the old one until step 3.
+- Commit with `docs:`, `test:` or `chore:` only, so release-please cuts no release.
+
+**Never:**
+- Touch `postquality/`, `src/`, `tests/js/` or the code of `release-header-harness.php` (only its comments change).
+- Change anything Design Notes keeps, or anything outside the two repositories: allow rules, `origin`, folders, the project store, `.secrets\`, the root CLAUDE.md and README.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Old link after step 2 | One of the three links in the 4.0.9 zip (repository, releases, new issue) | 301 to the new address, then 200 | A 404 means a repository took the old name: stop and tell the owner |
+| Agent push after step 3 | `git push https://github.com/vincentheimann/postquality-plugin.git <b>`, then `gh pr create --repo vincentheimann/postquality-plugin` | No permission prompt | A prompt means a rule was not changed; the coordinator fixes it |
+| Cost-copy check with no arguments | The site clone beside `postquality-plugin\`, after step 5 | `NO PROBLEMS` | Before step 5 it reports `..\postquality-plugin\…` not found, which is expected. The build passes the paths explicitly |
+
+</frozen-after-approval>
+
+## Code Map
+
+Line numbers are checked against `091d420`; `<new>` = `vincentheimann/postquality-plugin`.
+
+**Plugin repository, the commands (criterion 2):**
+- `AGENTS.md`:
+  - L13: the push URL becomes `https://github.com/<new>.git`, and `gh pr create` takes `--repo <new>`.
+  - L40: `--repo <new>`.
+  - L4, the managed block's header: append "Hand edit 2026-12-08 (chore 156, approved in its plan): the push URL and the two `--repo` lines name `<new>`, replacing story 154's line that the GitHub addresses keep `post-quality-manager` (the initiative folder still does); keep them on the next refresh."
+- `_bmad/custom/bmad-build.toml` L22: the push URL and `--repo`.
+- `.claude/skills/lcm/SKILL.md` L17–18: `--repo <new>`.
+- `memory/local-verification.md` L24: `gh release download … --repo <new>`.
+
+**Plugin repository, the links and records (criterion 3):**
+- `README.md` L50 (releases/latest) and L58 (issues/new/choose).
+- `.github/ISSUE_TEMPLATE/config.yml` L4.
+- `docs/policies/support.md` L7, L9 and L19. Its "Last updated" date stays, because no term changes.
+- `docs/distribution.md` L118: `github.com/<new>` (`post-quality-manager` until chore 156).
+- `docs/brand.md` L133 becomes two rows:
+  - The GitHub repository and the clone's folder: `postquality-plugin`, `github.com/<new>`. Note: owner, 2026-12-08, chore 156; the old address redirects only while no repository on the account takes that name.
+  - The kept names: `package.json`, the initiative folder and `project_name` keep `post-quality-manager`; the archive keeps `post-quality-manager-archive` (owner, 2026-12-08).
+- `docs/adr/0019-…`:
+  - After L4, add `- Amended: 2026-12-08 (repository and clone folder renamed, see the Decision)`.
+  - Under L28, add an italic amendment in ADR 0014's form: the owner renamed the repository `<new>` and its clone's folder `postquality-plugin` (chore 156); the `package.json` name keeps the old name.
+- `memory/naming.md` L11:
+  - The repository leaves the kept list.
+  - Add: since chore 156 (owner, 2026-12-08) the repository is `<new>`, cloned as `postquality-plugin\`. GitHub redirects `vincentheimann/post-quality-manager`, which the 4.0.9 zip's links use, only while no repository on the account takes that name. Never give a repository that name again.
+- `memory/delivery-pipeline.md` L66: append "Renamed `<new>` in chore 156 (owner, 2026-12-08); the old address redirects (`memory/naming.md`)."
+- `memory/workspace-layout.md`:
+  - L3, L8 and L9: `C:\Git\PostQuality\` and `postquality-plugin\` (repository `<new>`), each marked once "until chore 156" with the old name, and the template path. Drop "which keeps its name".
+  - L13: `postquality-plugin\`, plus decisions 1 and 2.
+- `memory/bmad-setup.md` L8: `postquality-plugin\` (`post-quality-manager\` until chore 156).
+- `memory/MEMORY.md` L7: mirror workspace-layout's new description.
+- `tests/harness/release-header-harness.php` L31–32 and the L211 comment: the old address is the one mention allowed, because the 4.0.9 zip's links use it and GitHub redirects it since chore 156.
+
+**Site repository (`bebf262`):**
+- `_config.yml` L19: `github_release_url` becomes `https://github.com/<new>/releases/latest`. It drives the Download buttons in `docs.md` L44 and `index.html` L96.
+- `support.md` L12, L14 and L24: the same three links. Its body from L8 on equals `docs/policies/support.md` from L3 on (checked).
+- `README.md` L19, the drift note: `postquality/readme.txt` replaces `post-quality-manager/readme.txt`, and the defaults assume `../postquality-plugin/`.
+- `_tools/check_cost_copy.py`:
+  - L10, the docstring: the same paths as the README.
+  - L20: `PLUGIN = SITE.parent / "postquality-plugin"`.
+  - L24: `PLUGIN / "postquality" / "readme.txt"`. This default has been broken since story 154: today a run with no arguments fails, and a run with the right `--readme` prints `NO PROBLEMS`.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] Plugin repository, on this branch:
+  - `docs: agents push to and query vincentheimann/postquality-plugin` (the commands)
+  - `docs: links and records name the renamed repository and folders`
+  - `test: the release-header harness explains the old address it allows`
+  - Push, open the draft PR and wait for CI green. Criteria 2 and 3.
+- [ ] Site repository, branch `chore/plugin-repo-renamed` from `main` fetched by URL:
+  - One `chore:` commit.
+  - Push with `git push https://github.com/vincentheimann/postquality.com.git <b>`.
+  - Open with `gh pr create --repo vincentheimann/postquality.com --draft`. The body says it merges after the plugin PR. Criteria 5 and 6.
+- [ ] Record the commits, the PR links and the Verification results in Implementation Notes, then hand over.
+
+**Acceptance Criteria:** the ticket's criteria 1–6, Given/When/Then as written there. Each one's check, and who runs it:
+- AC1. Owner: step 2. Coordinator, at steps 3 and 7:
+  - `git ls-remote` on both addresses shows the same `main`.
+  - `gh repo view <new>` works.
+  - `gh api repos/<new>/rulesets` lists both rulesets.
+  - `gh release list --repo <new>` lists the releases.
+  - `curl -sI` on the three shipped links matches the matrix.
+- AC2:
+  - Build: the Verification greps.
+  - Coordinator: the rules and `git remote set-url` at step 3, then `git remote -v` and `git fetch origin`.
+  - The first push after step 3 shows no prompt.
+- AC3:
+  - Build: the greps, plus a read of the ADR amendment and the `naming.md` rule.
+  - Coordinator: `curl -sI` on the new links after step 2.
+- AC4: owner and coordinator at steps 6–7, outside this build.
+- AC5:
+  - Build: the site grep and the body diff.
+  - Coordinator: the live buttons and links after step 4.
+- AC6:
+  - Build: the check run with explicit paths, and the docstring and README naming the same paths.
+  - Coordinator at step 7: a run with no arguments prints `NO PROBLEMS`.
+
+## Implementation Notes
+
+The build ran by hand from the workspace root (owner rule 2026-10-16): the skill was rendered once and followed step by step; subagents stand in for the skill's dispatches.
+
+An Opus 5.5 subagent planned this for the coordinating session. At plan time, the ticket's six open questions became dated Decision lines, on the owner's word of 2026-12-08. That follows story 154's precedent (7501e20), not Ticket resolution's "never write to a ticket file".
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+**What stays, and why:**
+- The three shipped links, their unit test and the harness exemption (`str_replace`) stay as they are (decision 5). Plugin code is frozen during the WordPress.org review, and the redirect keeps them working.
+- The `package.json` name stays, because release-please's branch is keyed to it.
+- These keep `post-quality-manager`, because history cites them: `project_name` and the `initiative-post-quality-manager` folder.
+- Story 154's old-slug text stays: `bin/zip.js`, CONTRIBUTING, `.gitignore`, `docs/local-verification.md` and `directory-preview-harness.php`.
+- History stays as written: CHANGELOG, `docs/release-notes/`, `_bmad-output/` (this plan and the ticket's Notes aside), the ADR texts, `PORTFOLIO.md`, `memory/lessons.md`, and the archive and 2026-11-11 lines.
+- The site's own name copy is left to the website story.
+- Release-please takes compare links from the run's repository, so the next CHANGELOG entry gets the new address by itself.
+
+**Handover (ticket hitl):**
+- Step 2, owner: rename the repository.
+- Step 3, coordinator:
+  - Update the allow rules (push URL, `gh pr create`, `gh release edit`) in the workspace's and the clone's local settings.
+  - Remove the archive clone's three rules.
+  - Set `origin` to the new address, in the plugin clone only.
+  - Run the AC1 checks.
+- Step 4, owner: merge the plugin PR, then the site PR.
+- Step 5, owner: close all sessions, then rename both folders.
+- Step 6, owner or a session outside the workspace: update the project store, the agent-local memory, `.secrets\pqm-site.sh` and `ssh_config`, the local settings' path rules, and the root CLAUDE.md and README.
+- Step 7: from a new session, run the checks for AC4 and AC6.
+
+**Skipped:**
+- A harness row that bans the old address: add one if it drifts back.
+- A local Jekyll build: the buttons print `site.github_release_url` verbatim.
+
+## Verification
+
+**Commands:**
+- `git grep -n "vincentheimann/post-quality-manager" -- . ':(exclude)_bmad-output' ':(exclude)CHANGELOG.md' ':(exclude)PORTFOLIO.md' ':(exclude)docs/release-notes' ':(exclude)memory/lessons.md'` -- expected: only these hits:
+  - `postquality/readme.txt` L51 and L80.
+  - `src/dashboard/feedback.js` L34 and its test L285.
+  - The harness's `str_replace`.
+  - The `-archive` lines.
+  - `delivery-pipeline.md` L66, the 2026-11-11 record.
+  - The redirect rule in `naming.md`.
+- `git grep -n "post-quality-manager" -- AGENTS.md README.md .github .claude/skills _bmad/custom memory docs/brand.md docs/distribution.md docs/policies tests/harness ':(exclude)memory/lessons.md'` -- expected: every hit is either kept (Design Notes) or a dated "until chore 156".
+- `git diff --stat FETCH_HEAD -- postquality src tests/js package.json CHANGELOG.md PORTFOLIO.md docs/release-notes _bmad/config.toml` -- expected: empty.
+- `php -l tests/harness/release-header-harness.php`, then the harness loop -- expected: all green.
+- `gh pr checks <n> --repo vincentheimann/post-quality-manager` -- expected: the four checks green.
+- Site:
+  - `git grep -n post-quality-manager` -- expected: empty.
+  - `diff <(sed -n '8,$p' support.md) <(sed -n '3,$p' ../post-quality-manager/docs/policies/support.md)` -- expected: empty.
+  - `python -I _tools/check_cost_copy.py --source ../post-quality-manager/docs/cost-example.md --readme ../post-quality-manager/postquality/readme.txt` -- expected: `NO PROBLEMS`.
