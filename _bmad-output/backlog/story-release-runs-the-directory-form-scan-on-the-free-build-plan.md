@@ -3,9 +3,9 @@ title: 'Story 131 — a release stops before it publishes when the directory''s 
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
-route_source: 'auto'
+route_source: 'pinned'
 review: ''
 review_source: ''
 lenses_ran: []
@@ -20,6 +20,12 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 **Problem:** Freemius re-prints every PHP file of the Free build, and only `release.yml`'s `package` job holds that re-print. CI's two Plugin Check jobs scan trees that keep every comment, so 4.0.0 shipped 32 findings the directory's form showed and CI did not (bug 125).
 
 **Approach:** One step in the `package` job runs WordPress.org's scan on the Free build Freemius generated, after the existing Free build check and before the publish step. A finding stops the job: the release stays a draft with no zip, and the `wporg` job never starts. The log names each finding's file, line and code, and the Plugin Check version. Release-header harness Row 13 pins the step.
+
+**Decisions (owner, 2026-12-08, at the plan's checkpoint, through the coordinating session: "both approved as recommended"; Decision n answers the checkpoint's Open Question n, each with option A):**
+1. The scan runs through the action CI already pins, `wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e` (v1.1.9), with the form's exact arguments and `strict: true`, as a separate `uses:` step after the Free build check. Any result fails the step: `ERROR`, `ERROR_LOW_SEVERITY`, and a `WARNING` of severity 6 or more. The owner was told this differs from the literal wording of the 2026-11-16 decision (the scan inside the "Check the Free build Freemius generated" step) and approved it. Not chosen: `ignore-warnings: true`; an own WP-CLI step.
+2. Plugin Check is the latest release, as the directory and CI take it; the action's plugin list in the log names its version. Not chosen: a pinned version.
+3. Criterion 4 is shown by a throwaway job in this story's PR. It runs the same action with the same inputs on the v4.0.0 and v4.0.9 Free release assets, downloaded from the public releases with no secret and no environment, after checking each asset's sha256 against the release's recorded digest. Its own commit adds it, and a later commit removes it before the PR leaves draft (about 6 Actions minutes). Freemius's re-print of the renamed 4.0.9 code has never been scanned: if the job finds anything there, the findings (file, line, code, severity) are recorded in this plan, the build stops, nothing in shipped code is fixed, and the owner decides before the merge. Not chosen: a Local replay.
+4. The upload form's other checks are out of scope. Its one gap stays a known gap, recorded in Design Notes, with no ticket: the header comment's fields after the re-print, where only `Version` is checked. Not chosen: a check of `process_upload()`'s offline content checks on the Free build.
 
 ## Boundaries & Constraints
 
@@ -42,7 +48,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 | Clean build | Release run; the scan finds nothing in the Free build | The scan passes; the log shows the Plugin Check version; the release publishes and `wporg` follows, as today | none |
 | `ERROR` | A finding of type `ERROR` | The step goes red. Annotations give file, line and code. The publish step is skipped, so the release stays a draft with its tag and no zip, and `wporg` is skipped. The Free build artifact is kept | Fix in the source, ship as the next patch (`/release` step 8) |
 | `ERROR_LOW_SEVERITY` only | 4.0.0's case: 32 low-severity findings | As `ERROR` | As `ERROR` |
-| `WARNING` only | A warning of severity 6 or more | Per Open Question 1 | Per Open Question 1 |
+| `WARNING` only | A warning of severity 6 or more | As `ERROR` (Decision 1: `strict: true` fails on any result) | As `ERROR` |
 | Free check red | The existing check fails | The scan does not run; as today | As today |
 | Scan cannot run | wp-env, Docker or the Plugin Check download fails | The step goes red, as `ERROR` | Re-run the failed job: Freemius uploads nothing twice, and the scan reruns on the same build |
 | Manual dispatch | No release | The scan is skipped, as the Free build check is | none |
@@ -65,7 +71,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - **WordPress.org** (`WordPress/wordpress.org@002769eddedc48ab04a49e3c01ca8830f56ddb58`, under `plugin-directory/`):
     - `jobs/class-plugin-scan.php` L435–442 is the command, with a 45 s timeout. By L595, only type `ERROR` fails the form.
     - The SVN release scan: `cli/class-import.php` L676–695 sets the version live first, then fires `wporg_plugins_imported`. `jobs/class-plugin-scan.php` L26–60 and L89–151 then scan trunk, the new tags and the stable tag with the same command. `ERROR`s go only to the reviewers' Slack; the email to committers is commented out (L145, "TODO: Enable").
-    - `shortcodes/class-upload-handler.php` `process_upload()` L204–571: the form's checks, in order (Open Question 4).
+    - `shortcodes/class-upload-handler.php` `process_upload()` L204–571: the form's checks, in order (Decision 4).
   - **Plugin Check Action** (`WordPress/plugin-check-action@10857da…`, v1.1.9, still the latest):
     - `action.yml` L110–129: wp-env on Docker, latest WordPress. L94–98: the slug is the build directory's folder name. It sets up Node 24 for the rest of the job.
     - `action.yml` L153–157: it installs the latest Plugin Check (there is no version input). L161–166: the "Debugging information" group prints `wp plugin list`, which carries that version. L189: the command.
@@ -77,7 +83,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.github/workflows/release.yml` -- add the step "Scan the Free build as WordPress.org does" after "Upload the Freemius Free build". It has the Free check's `if`, uses the pinned action, and passes `build-dir: ${{ runner.temp }}/freemius-free/postquality`, `categories: plugin_repo`, `exclude-checks: prefixing`, `error-severity: 7`, `warning-severity: 6`, `include-low-severity-errors: true` and the failure input of Open Question 1. It passes no `slug` and no `exclude-directories`. Add a two-line comment naming story 131 and the memory file, plus the header sentence -- criteria 1–3.
+- [ ] `.github/workflows/release.yml` -- add the step "Scan the Free build as WordPress.org does" after "Upload the Freemius Free build". It has the Free check's `if`, uses the pinned action, and passes `build-dir: ${{ runner.temp }}/freemius-free/postquality`, `categories: plugin_repo`, `exclude-checks: prefixing`, `error-severity: 7`, `warning-severity: 6`, `include-low-severity-errors: true` and `strict: true` (Decision 1). It passes no `slug` and no `exclude-directories`. Add a two-line comment naming story 131 and the memory file, plus the header sentence -- criteria 1–3.
 - [ ] `tests/harness/release-header-harness.php` -- Row 13 and its docblock lines. Pin that the step:
   - exists once;
   - comes after the Free check and the Free artifact upload, and before the publish step;
@@ -86,7 +92,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - carries exactly the `with:` lines above.
 
   Each check goes red on a copy with its line altered -- the guard.
-- [ ] AC4's proof, as Open Question 3 decides -- criterion 4.
+- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4.
 - [ ] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
 
 **Acceptance Criteria:**
@@ -95,7 +101,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - `git diff --stat main -- postquality src bin` is empty;
   - the Free check step, the Freemius step, the publish step and the `wporg` job are byte-identical;
   - `ci.yml` is unchanged at merge.
-- Given 4.0.0's and 4.0.9's Free assets, when the scan runs as the step runs it (Open Question 3), then 4.0.0's fails with the 32 findings of bug 125 and 4.0.9's passes, and both logs name the Plugin Check version. If 4.0.9's asset does not pass, its findings go to a ticket and the owner decides before the merge, because a red scan would hold the next release.
+- Given 4.0.0's and 4.0.9's Free assets, when the scan runs as the step runs it (Decision 3), then 4.0.0's fails with the 32 findings of bug 125 and 4.0.9's passes, and both logs name the Plugin Check version. If 4.0.9's asset does not pass, its findings are recorded here, the build stops and the owner decides before the merge, because a red scan would hold the next release.
 - This build ends `built`. The story is `done` after the first release run past the merge shows the scan's version line and its verdict (hitl).
 
 ## Implementation Notes
@@ -107,8 +113,11 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - the harness docblock;
   - `memory/MEMORY.md` L18.
   Resolve these at the replay.
+- Checkpoint (owner, 2026-12-08, through the coordinating session): the plan is approved and kept whole (size gate: keep the full plan). The four Open Questions are answered with option A each; the answers are Decisions 1–4 in the frozen block, and the Open Questions section is gone (its reasoning stays in `4784713`, the plan at its checkpoint, cherry-picked as `01f252b`).
 
 ## Plan Change Log
+
+- 2026-12-08, the base moved. The plan's commit `4784713` sits on `feat/131-release-runs-the-directory-scan`, cut from `f2caffd`; main moved to `adfa961` (records only: `docs/user-paths.md`, `memory/MEMORY.md` L20, `memory/user-paths.md`, the initiative files, ticket 119). By the house rule (never rebase, never force-push), the build runs on a fresh branch `feat/131-directory-scan-on-main` from `adfa961`, with the plan's commit cherry-picked as `01f252b`; the first branch stays as pushed. Every Code Map line number was re-read on `adfa961` and holds: none of the mapped files changed.
 
 ## Review Triage Log
 
@@ -127,44 +136,11 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
 **A red scan.** It leaves the same state as a red Free check: a draft with its tag, Freemius's pending deployment, `wporg` skipped. A transient failure is re-run. A real finding is fixed in the source and ships as the next patch, after the freeze ends; the drafted version number is never reused.
 
+**Known gap (Decision 4):** the upload form's header checks run on the Free build only through the Free check's comparison, which drops PHP comments. So the header comment's fields after the re-print are not checked there, apart from `Version`. Before approval each patch goes through the form, which checks them; after approval no release does.
+
 **Skipped:**
 - CI `strict` (owner, 2026-11-16).
 - The SVN import's own checks (`Update URI`, `Requires Plugins`): the header carries neither. Add them when it does.
-
-## Open Questions
-
-1. **How the scan runs, and what fails it** (the ticket's first open question).
-   - **A (recommended): the pinned action with the form's arguments and `strict: true`.**
-     - Fails on everything the form lists: `ERROR`, `ERROR_LOW_SEVERITY`, and `WARNING` of severity 6 or more. That is the ticket's title, "finds anything".
-     - About 12 YAML lines, and the pin CI already trusts.
-     - It is a separate `uses:` step after the check: an action cannot run inside the check's `run:` script, which the Boundaries keep untouched. The decision of 2026-11-16 put the scan in that step itself.
-     - wp-env adds about 2–3 minutes.
-   - **B: as A, plus `ignore-warnings: true`.** Fails on the two error types only, exactly as criterion 1 says. Warnings then vanish from the log, and the command is no longer the form's exact one.
-   - **C: our own step.**
-     - WP-CLI, WordPress and MySQL on the runner run the form's exact command; a parser fails on `ERROR*` and lists warnings without failing.
-     - It can sit inside the check step, as decided on 2026-11-16, and it prints the version explicitly.
-     - It costs about 40 lines of shell, plus a harness for the parser.
-   - Story 154 ran the form's command with `--slug=postquality` on a local Free build of the renamed code, and it found nothing. No one has yet scanned Freemius's re-print of that code; criterion 4's run on 4.0.9 is the first. A and C differ only when a severity-6 warning appears.
-2. **Plugin Check version** (the ticket's second open question).
-   - **A (recommended): the latest, as the directory and CI's jobs use.**
-     - The log's plugin list names it.
-     - A release can fail on a check added since the last PR; the same check would turn the next PR red anyway.
-   - **B: pinned.** This needs option 1C (the action has no version input), and `/lcm` bumps it. The release then lags what the directory runs.
-3. **How criterion 4 is shown.**
-   - **A (recommended): a throwaway job in this story's PR.**
-     - It runs the same action with the same inputs on v4.0.0's and v4.0.9's Free release assets, downloaded with `gh release download`. v4.0.0's root, `post-quality-manager/`, gives the slug bug 125 scanned with.
-     - It is removed before the PR leaves draft, and both logs are recorded in the plan.
-     - It costs about 6 Actions minutes and two commits, and it proves, on the runner, what the first release after approval would otherwise be the first to show.
-   - **B: a Local replay.** The form's exact command runs on both assets through `bin/local-wp.py` (Plugin Check installed for the run only), and the action's verdict is taken from its source.
-     - No Actions minutes.
-     - But the action's own mount and install are first seen on a real release.
-4. **The upload handler's other checks** (the idea recorded for this story).
-   - **A (recommended): out of scope.**
-     - After approval, no release goes through the form.
-     - Until then, the form's offline content checks are pinned on the source: Row 1 (the URIs), Row 6 (Version), Row 7 (readme, License) and Row 10 (slug, Text Domain).
-     - The Free check ties the build to the source byte for byte outside PHP, so a blocked file type or a VCS folder cannot appear in the Free build alone.
-     - The one gap: the header comment's fields after the re-print, because the PHP comparison drops comments. Only `Version` is checked there.
-   - **B: in scope.** A check of `process_upload()`'s offline content checks on the Free build: no `.git`/`.svn` folder, no `.sh`/`.zip`/`.phar` file, Plugin Name, Description, a digits-and-dots Version, different URIs, readme present with a License. It widens the story by a step and a harness row.
 
 ## Verification
 
