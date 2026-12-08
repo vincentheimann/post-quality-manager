@@ -34,10 +34,12 @@
  * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
  * with a space ships only in the n8n names the story keeps: the workflow's and
  * the webhook credential's, and the provisioning message naming that workflow.
- * Row 12 (story 96): release.yml's wporg job runs on a release only after a
- * green package job, or on a dispatch naming wporg_version, in the environment
- * wordpress-org with contents: read; it pins every uses: by a 40-hex
- * commit; secrets.SVN_PASSWORD appears in .github/ only in that job, in the
+ * Row 12 (story 96): release.yml's wporg job; its if (compared whole) needs a
+ * green package job, then a release push or a dispatch naming wporg_version;
+ * it runs one at a time, in the environment wordpress-org with contents: read;
+ * its env bindings and every guard line of the plan script are pinned; it
+ * pins every uses: by a 40-hex commit; the file names no secret but
+ * FREEMIUS_API_TOKEN and SVN_PASSWORD, the latter only in that job, in the
  * plan step's boolean and the deploy step's live-bound env; the deploy step
  * runs only outside mode plan and as a dry run outside mode live; the plan
  * step stages eight names from assets/ (the icons 128 and 256 square, the
@@ -261,12 +263,49 @@ $plan_step = array_values(array_filter($wporg_steps, static fn($s) => str_starts
 $deploy_step = array_values(array_filter($wporg_steps, static fn($s) => str_contains($s, 'uses: 10up/action-wordpress-plugin-deploy@')))[0] ?? '';
 check('release.yml has a wporg job with a plan step and a deploy step', $wporg !== '' && $plan_step !== '' && $deploy_step !== '');
 $wporg_head = preg_replace('/\s+/', ' ', $wporg_steps[0]); // the job's keys before its steps, whitespace collapsed
-check('the wporg job needs release-please and package, and runs on a release only after a green package job, or on a dispatch naming wporg_version',
-    str_contains($wporg_head, 'needs: [release-please, package]')
-    && str_contains($wporg_head, "github.event_name == 'push' && needs.release-please.outputs.release_created == 'true' && needs.package.result == 'success'")
-    && str_contains($wporg_head, "github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''"));
+check('the wporg job needs release-please and package', str_contains($wporg_head, ' needs: [release-please, package] '));
+$wporg_if = preg_match('/^    if: >-\n((?:      \S.*\n)+)/m', $wporg_steps[0], $m) ? trim(preg_replace('/\s+/', ' ', $m[1])) : '';
+check("the wporg job's if, compared whole: not cancelled, a green package job, then a release push or a dispatch naming wporg_version",
+    $wporg_if === "!cancelled() && needs.package.result == 'success' && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''))");
 check('the wporg job runs in the environment wordpress-org with contents: read alone',
     preg_match('/ environment: wordpress-org /', $wporg_head) === 1 && str_contains($wporg_head, ' permissions: { contents: read } '));
+check('the wporg job runs one deploy at a time (concurrency group wordpress-org, a running one never cancelled)',
+    str_contains($wporg_head, ' concurrency: { group: wordpress-org, cancel-in-progress: false } '));
+check("the wporg job's env binds SLUG to '' or a slug, never an expression", preg_match("/^      SLUG: (''|[a-z0-9-]+)(\s+#.*)?$/m", $wporg_steps[0]) === 1);
+preg_match_all('/\bsecrets\b(?:\.[A-Za-z_]\w*)?/', $release, $m);
+$secret_refs = $m[0];
+sort($secret_refs);
+check('the word secrets appears in release.yml only as secrets.FREEMIUS_API_TOKEN once and secrets.SVN_PASSWORD twice: no toJSON(secrets), no secrets[…] (' . implode(', ', $secret_refs) . ')',
+    $secret_refs === ['secrets.FREEMIUS_API_TOKEN', 'secrets.SVN_PASSWORD', 'secrets.SVN_PASSWORD']);
+$step_lines = static fn(string $step): array => array_map('trim', explode("\n", $step));
+foreach ([
+    ['V', $plan_step, 'V: ${{ inputs.wporg_version || needs.release-please.outputs.tag_name }}'],
+    ['DRY', $plan_step, 'DRY: ${{ github.event_name == \'workflow_dispatch\' && inputs.wporg_dry_run }}'],
+    ['EVENT', $plan_step, 'EVENT: ${{ github.event_name }}'],
+    ['VERSION', $deploy_step, 'VERSION: ${{ steps.plan.outputs.version }}'],
+    ['BUILD_DIR', $deploy_step, 'BUILD_DIR: ${{ steps.plan.outputs.build }}'], // without it the action archives the whole repository into trunk
+] as [$name, $step, $line]) {
+    check("binding $name: $line", in_array($line, $step_lines($step), true));
+}
+$plan_lines = $step_lines($plan_step);
+$guards = [
+    'set -euo pipefail' => 'set -euo pipefail',
+    'the version is x.y.z' => 'V=${V#v}; [[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::\'$V\' is not a version"; exit 1; }',
+    'a draft or a pre-release is refused' => '[ "$(gh release view "v$V" --json isDraft,isPrerelease -q \'.isDraft or .isPrerelease\')" = false ] || { echo "::error::v$V is not a published stable release"; exit 1; }',
+    'the readme\'s Stable tag is the version' => 'grep -qx "Stable tag: $V" "$RUNNER_TEMP/free/$ROOT/readme.txt" || { echo "::error::readme.txt\'s Stable tag is not $V"; exit 1; }',
+    'the mode starts at plan' => 'MODE=plan',
+    'the build folder is the slug' => '[ "$ROOT" = "$SLUG" ] || { echo "::error::the build\'s folder $ROOT is not the listing\'s slug $SLUG"; exit 1; }',
+    'a version older than the newest tag is refused' => '[ -z "$NEWEST" ] || [ "$(printf \'%s\n\' "$NEWEST" "$V" | sort -V | tail -n 1)" = "$V" ] || { echo "::error::$V is older than $NEWEST in the listing"; exit 1; }',
+    'live only with a password and a push, or a dispatch whose box is exactly false' => 'MODE=dry-run; if [ "$HAS_PASSWORD" = true ] && { [ "$EVENT" = push ] || { [ "$EVENT" = workflow_dispatch ] && [ "$DRY" = false ]; }; }; then MODE=live; fi',
+];
+foreach ($guards as $name => $line) {
+    check("guard: $name", in_array($line, $plan_lines, true));
+}
+$there_at = array_search('if grep -qxF "$V" <<<"$TAGS"; then', $plan_lines, true);
+$older_at = array_key_first(array_filter($plan_lines, static fn($l) => str_contains($l, 'is older than $NEWEST in the listing'))); // located by its message, so this check reads the order only
+check('guard: a version already in the listing ends green in plan mode, before the older-version guard',
+    $there_at !== false && $older_at !== false && $there_at < $older_at
+    && ($plan_lines[$there_at + 1] ?? '') === 'echo "v$V is already in the listing: nothing to deploy"' && ($plan_lines[$there_at + 2] ?? '') === 'else');
 preg_match_all('/^\s*(?:-\s+)?uses:\s*(\S+)/m', $wporg, $m);
 check('every uses: of the wporg job is pinned by a 40-hex commit (' . implode(', ', $m[1]) . ')',
     count($m[1]) >= 2 && array_filter($m[1], static fn($u) => preg_match('/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/', $u) !== 1) === []);
