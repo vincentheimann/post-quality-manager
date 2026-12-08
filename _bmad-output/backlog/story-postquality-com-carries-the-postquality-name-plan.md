@@ -1,0 +1,282 @@
+---
+title: 'postquality.com carries the PostQuality name'
+type: 'feature'
+ticket: '157'
+created: '2026-12-08'
+status: 'draft'
+route: 'full'
+route_source: 'pinned'
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context: ['{project-root}/docs/brand.md']
+baseline_revision: '40f07ee9114e0eea7e78263ce8b8faf37543409f'
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** postquality.com still names the plugin "Post Quality Manager" and "Post Quality": in its title, its lockups, its icon's title, its sharing card and its interest email, in every page's copy and description, and in the four policies. The 4.0.9 it offers reads "PostQuality". With the new name, lockup B is 331 px wide at the phone tile. It runs under the Menu button from 360 to about 470 px, and at 320 px the page scrolls sideways.
+
+**Approach:** Two draft PRs, in this order:
+1. The plugin repository: the support policy's subject, `docs/brand.md`, `docs/distribution.md` row L, and the design spine's live lines.
+2. The site, on `feat/157-postquality-name`: the copy, title, lockup, icon and interest email; header CSS that lets B wrap; the card's source at a 91 px tile; the README.
+
+The card PNG and the record lines that depend on the tile follow the owner's look at the drafts (ticket hitl step 2).
+
+**Decisions (owner, 2026-12-07/08, ticket Notes):**
+1. **Naming.**
+   - The first mention is the full name, PostQuality Content Review Manager; after that, PostQuality; one name per sentence.
+   - The site's title is the full name, so every tab title, the sharing tags and the product data carry it.
+2. **Interest email.**
+   - The subject everywhere: "Tell me when PostQuality Content Review Manager is available".
+   - The include's body: "Please tell me once when PostQuality Content Review Manager is on WordPress.org.", then the page line.
+   - The support policy and the support page carry the subject only.
+   - Row L names the old and the new subject.
+3. **Card.**
+   - Lockup B on one line, at the largest tile inside the 60 px margins: measured 91 px.
+   - The tagline and the domain stay.
+   - The PNG is committed only after the owner's look.
+4. **Header and captures.** The header wraps B on narrow screens. The capture pictures stay as they are (story 96 recaptures them).
+5. **Records.** The spine's live naming, lockup and capture lines change in the plugin PR; its history files stay.
+6. **`docs/brand.md` L76.** This story removes the site's clause; whichever of 157 and 159 merges second rewrites the rest.
+7. **Support policy date.** Its "Last updated" stays: only an address changes.
+
+## Boundaries & Constraints
+
+**Always:**
+- Edit only the Code Map's lines, with the Edit tool. The icon and the card PNG are byte copies.
+- Re-check `docs/policies/` for stories 127 and 150 before the site copy; if either landed, the site carries its text too (criterion 5).
+- Commit types: `docs:` only in the plugin; `feat`, `fix` or `docs` in the site.
+- Push to `https://github.com/vincentheimann/<repo>.git <branch>`, with `<repo>` = `postquality-plugin` or `postquality.com`. Open PRs with `gh pr create --repo vincentheimann/<repo> --draft`.
+- Headless Edge:
+  - Each run uses its own `--user-data-dir` under the session scratchpad, and exits by itself.
+  - Builds, renders and measurements go to the scratchpad, except the approved card.
+  - Stop only a PID this session started.
+
+**Never:**
+- Change the capture pictures, the WordPress.org banners or their source (story 159), or the lockup SVGs.
+- Change the GitHub addresses, the Download targets, `_tools/check_cost_copy.py`, the launch flag and its values, the domain, the mailbox, the tagline, the prices or the checkout.
+- Touch `postquality/`, `src/` or `tests/`.
+- Change site layouts or styles beyond the lockup's needs, or the site repository's name or folder.
+- Rewrite history: ADR 0019, story 154's and earlier site stories' tickets and plans, or any spine file other than DESIGN.md and EXPERIENCE.md.
+- Merge or force-push.
+
+</frozen-after-approval>
+
+## Code Map
+
+Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aade6f8f6cadb8e1d0d12176753ef3`.
+
+**Plugin repository.** Everything here goes in before the site PR, except the tile lines.
+- `docs/policies/support.md` L7: the subject becomes `Tell%20me%20when%20PostQuality%20Content%20Review%20Manager%20is%20available`. The date on L3 stays.
+- `docs/brand.md`:
+  - L76: "; the site follows in its own story" becomes "; postquality.com carries it since story 157". The "artwork PR" clause stays for 159, unless 159 merged first (Decision 6).
+  - L118: "the website follows in its own story" becomes "story 157 applied them to postquality.com".
+  - Tile line: L87, "sharing card 96 px".
+- `docs/distribution.md` L149 (row L): the message goes to every address that wrote with the old or the new subject; the owner searches for both.
+- Spine `_bmad-output/initiative-post-quality-manager/ux-postquality-website/`, `DESIGN.md`:
+  - L3 and L376: the full name.
+  - L403 and L405: "Content Review Manager" in B and C.
+  - L483–485:
+    - B: "PostQuality" 600 + "Content Review Manager" 400.
+    - C: "PostQuality" 0.46 T over "Content Review Manager" 0.31 T.
+    - D: "PostQuality" 600.
+  - L495 (not in the ticket's sweep): B needs about 331 px at a 28 px tile in the system sans (345 in Inter). The header wraps it beside the Menu, and below 380 px the Menu goes to a second row (Open Question 1).
+  - Tile lines: the front matter's `sharing-card.tile: 96px` (L367, not in the sweep), L494's "sharing card 96 px", and L530, the Sharing card row.
+- The same folder's `EXPERIENCE.md`:
+  - L16: the full name.
+  - L53: the subject and body, URL-encoded.
+  - L71: Naming, with Decision 1's title rule; its example becomes "PostQuality Content Review Manager Pro pricing".
+  - L112: `aria-label="PostQuality Content Review Manager, home"`.
+  - L224: the alt example "PostQuality Dashboard: …".
+  - L227: a capture must read "PostQuality", and the home hero's Dashboard capture keeps the 4.0.8 menu label until story 96 recaptures it.
+- These stay:
+  - ADR 0019 L38.
+  - `distribution.md` L29, L83 and L86: the WordPress.org and Freemius rows, which are the owner's.
+  - `memory/`: no line there says the site is pending.
+
+**Site repository** (`feat/157-postquality-name` from `main`, fetched by URL):
+- `_config.yml` L1 and `index.html` L3 `title:` both become the full name, exactly equal (Design Notes).
+- The full name replaces "Post Quality Manager" in:
+  - `index.html` L4 and L11;
+  - `docs.md` L4 and L8;
+  - `features.md` L4 and L13;
+  - `pricing.html` L4 and L13 (the h1);
+  - L4 (`description:`) of `privacy.md`, `refund.md`, `support.md` and `terms.md`.
+- The short form replaces "Post Quality" in:
+  - `index.html` L64;
+  - the alt texts at `index.html` L41 and L124 and `docs.md` L54;
+  - `docs.md` L32 and L119;
+  - `docs.md` L49, which becomes **PostQuality → n8n Workflow** (the 4.0.9 menu path).
+- The policy bodies:
+  - `privacy.md`, `terms.md` and `refund.md` from L8 on equal `docs/policies/` from L3 on. Today they differ only in the name and the "Last updated" line: privacy L8; terms L8 and L12; refund L8 and L10.
+  - `support.md` L12 takes the plugin PR's L7.
+  - The front matter stays.
+- The includes:
+  - `_includes/header.html` L15: the `aria-label`.
+  - `_includes/lockup.html` L2, the comment, and L9: `.name` reads "PostQuality" and `.manager` reads "Content Review Manager". The class names stay.
+  - `_includes/interest-href.html` L7: the subject and the body.
+- `assets/icon.svg` becomes a byte copy of the plugin's `assets/icon.svg`, from which it differs today only in `<title>`.
+- `assets/css/site.css`: L230, L937 and L1017–1021 (Design Notes).
+- `_tools/og-card.html`:
+  - L5–6: the spec comment names the new tile.
+  - L26: `gap: 34px; font-size: 57px;`.
+  - L27: `.tile` becomes 91 px.
+  - L38: the two spans.
+- `assets/og-card.png`: the approved draft, after the look.
+- `README.md`:
+  - L3: the full name.
+  - L25: the capture check reads "PostQuality". It also says that the home hero's `dashboard` capture keeps the 4.0.8 menu label until story 96, without quoting the old name.
+  - L23: Open Question 2.
+- These follow without an edit:
+  - footer lockup D;
+  - the card's alt text (`head.html` L11 = title + description);
+  - the JSON-LD `name` (L31);
+  - the tab titles, `og:site_name` and the feed.
+- Captures, all 24 read on 2026-12-08:
+  - Only `dashboard.png` (the home hero, desktop) shows the old menu label.
+  - These do not show it: its phone crop, `review`, `setup` and its phone crop, `review-list` (Docs), and all 18 Features crops (cropped to the panel or tab, menu folded).
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] Plugin, this branch (criteria 5 and 6):
+  - Every Code Map line except the tile lines goes in one commit: `docs: the support policy, the brand canon and the site's design spine name PostQuality for the website`.
+  - Push and open the draft PR.
+  - `gh pr checks` green.
+- [ ] Site, `feat/157-postquality-name` (criteria 1–6). Commits:
+  - `feat(site): every page names the plugin PostQuality Content Review Manager` (copy, title, includes, icon, policies);
+  - `fix(header): lockup B wraps its longer name and keeps clear of the Menu`;
+  - `feat(card): the sharing card's source sets the new name at a 91 px tile`;
+  - `docs:` for the README.
+
+  Then:
+  - Build locally and run the Verification.
+  - Render the card draft to the scratchpad only.
+  - Push and open the draft PR. Its body says the PR merges after the plugin PR, and that the card PNG follows the owner's look.
+- [ ] Hand over for hitl step 2, with status `in-progress`:
+  - In the scratchpad: the header at 1280, 390 and 360 px (Menu closed and open at 360) and the card draft.
+  - They are for the coordinator's single Claude in Chrome prompt; story 159's banner draft joins it.
+- [ ] After the look:
+  - Site: commit the approved draft as `assets/og-card.png`, under 250 KB.
+  - Plugin: one `docs:` commit with the tile lines.
+  - If the owner names another tile: re-render, then look again.
+- [ ] The owner merges the plugin PR, then the site's (step 3). After Pages deploys, the live checks run (step 4).
+
+**Acceptance Criteria:** the ticket's criteria 1–6 as written there. Their checks:
+- AC1 (build): the greps, the built titles and tags, and the icon's blob equal to the plugin's.
+- AC2:
+  - Build: the width measurement, the one `aria-label`, and footer D's text.
+  - The owner's look.
+- AC3:
+  - Build: the card measurement and `og:image:alt`.
+  - The owner's look.
+- AC4 (build): one distinct `mailto:` subject; the body.
+- AC5 (build): the four policy diffs.
+- AC6 (build): the record greps; README L25.
+- Step 4 re-checks AC1, AC3 and AC4 live.
+
+## Implementation Notes
+
+Run by hand from the workspace root (owner rule 2026-10-16), since BMad skills are not registered there. bmad-build was rendered once and its steps followed in order. An Opus 5.5 subagent ran the plan phase (steps 01–02) and did the investigation itself, since it has no dispatcher.
+
+Plan-phase checks (scratchpad only; the site clone stayed unchanged):
+- The local Jekyll 3.10.0 build works (Ruby 3.2.2 at `C:/Ruby32-x64`, vendored gems).
+- The widths and the card figures in Design Notes are headless Edge measurements with the new name.
+- The cost-copy check prints `NO PROBLEMS`.
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+**Title rule.** jekyll-seo-tag writes "title | tagline" only when the page title equals the site title; otherwise it writes "page title | site title". Results:
+- Home: "PostQuality Content Review Manager | AI content reviews for WordPress" (69 characters).
+- Other pages: e.g. "Pricing | PostQuality Content Review Manager".
+
+**Header CSS** (measured in headless Edge, Segoe UI, new name):
+
+```css
+.lockup { …unchanged, without white-space: nowrap; }                /* L224–231 */
+.lockup .name, .lockup .manager { white-space: nowrap; }            /* B wraps only between its two parts */
+.lockup-text { line-height: 1.2; }                                  /* two lines get room; one line looks the same */
+/* in @media (max-width: 999.98px), L937: */
+.home-link { …; margin-right: 112px; }                              /* clear of the Menu button (100 px) */
+/* L1017–1021, was 359.98 px: below 380 px, B (wrapped) on the first row, the Menu on the second */
+@media (max-width: 379.98px) { .home-link { margin-right: 0; } /* + the block's two rules, unchanged */ }
+```
+
+| Width | With this CSS (today's CSS with the new name in brackets) |
+|---|---|
+| ≥ 1000 | One row: B (378 px) and the nav, 6 px to spare at 1000 |
+| 500–999 | B on one line beside the Menu |
+| 380–499 | B on two lines ("PostQuality" over "Content Review Manager"), at least 13 px from the Menu, header 64 px (B under the Menu up to about 470) |
+| 320–379 | B on two lines, the Menu on a second row, header 120 px, no sideways scroll (347 px of content at 320) |
+
+**Card.**
+- At a 91 px tile, B measures 1,068 px (57 px text, 34 px gap), right edge at x 1,128. At 92 px it is 1,086 px, more than the 1,080 px measure.
+- The band shrinks by 5 px.
+- Render the draft at 1200 × 630 with README's command (Open Question 2).
+- Check:
+  - the font is Segoe UI;
+  - the right edge is at most x 1,140;
+  - the PNG is under 250 KB.
+
+**Line endings.** The site clone has `core.autocrlf=true` and no `.gitattributes`; its blobs are LF. The Edit tool keeps the working tree's endings. The icon is written as bytes, and its blob must equal the plugin's, `26071af`.
+
+**Tests.** There is no plugin code and no input handling, so no harness or Jest test applies and there is no I/O matrix. The checks are greps, diffs, the local build and headless measurements.
+
+**Skipped:**
+- A rule for a wider system font: it may wrap the nav under B between 1000 and about 1030 px. Add one if the owner's look on a Mac shows it.
+- `dashboard.png`'s recapture: story 96's ticket does not name it yet, and that is a `bmad-ticket` edit, not this build.
+
+## Verification
+
+**Commands.** These run in the site clone unless noted. `PATH` holds `C:/Ruby32-x64/bin`; `MSYSTEM` and `MSYS` are unset.
+- `JEKYLL_ENV=production PAGES_REPO_NWO=vincentheimann/postquality.com bundle exec jekyll build --baseurl "" --destination <scratch>/site`
+  - Expected: no error, and nothing written into the clone.
+- Search for `Post Quality|Post%20Quality` (`git grep -n -E` in the source, `grep -r -l -E` in `<scratch>/site`, and in the plugin clone over DESIGN.md, EXPERIENCE.md and `docs/policies/`).
+  - Expected: no hit.
+- The built `<title>` of the home page and the pricing page.
+  - Expected: as in Design Notes.
+- `og:site_name`, `og:image:alt` and the JSON-LD `name` on the built home page.
+  - Expected: the full name; the alt starts with it.
+- The distinct `mailto:` subjects across `<scratch>/site`.
+  - Expected: exactly one, the new subject. The include's body is Decision 2's.
+- `git hash-object assets/icon.svg`
+  - Expected: `26071afc1a5cd80d4941a54adc87d9dc01c691e5`.
+- `diff --strip-trailing-cr <(sed -n '8,$p' <p>.md) <(sed -n '3,$p' ../postquality-plugin/docs/policies/<p>.md)`, for privacy, terms, refund and support.
+  - Expected: empty.
+- The width measurement (headless Edge, `--allow-file-access-from-files`).
+  - Setup: scratch copies of the built pages, with their `/assets/` paths rewritten to file URIs, sit as iframes in a wrapper page. Their boxes are read on load and dumped with `--dump-dom`.
+  - Coverage: all nine pages at 320, 360, 379, 380, 390, 480, 500, 760, 999, 1000 and 1280 px, with the Menu closed and open.
+  - Expected: `scrollWidth` equals `clientWidth`. Below 1000 px, B's text never overlaps the Menu button. From 1000 px up, the nav shows.
+- The card, measured the same way on a scratch copy of `_tools/og-card.html`.
+  - Expected: the right edge at most x 1,140, everything inside the margins.
+- `python -I _tools/check_cost_copy.py`
+  - Expected: `NO PROBLEMS`.
+- `git diff --check`, in both clones.
+  - Expected: clean.
+- In the plugin clone: `git diff --stat 40f07ee -- postquality src tests`.
+  - Expected: empty.
+- In the plugin clone: `tickets.py status`.
+  - Expected: exit 0.
+- `gh pr checks <n> --repo vincentheimann/postquality-plugin`
+  - Expected: green.
+
+**Manual checks:**
+- The owner (step 2): the header at a desktop width and a phone width, Menu open and closed, and the card draft.
+- Step 4, live: each page's tab title, description, sharing tags and interest link, and the live card's hash against the committed PNG.
+
+## Open Questions
+
+1. **The header below 380 px** (the 360 px design target and 375 px phones). Lockup B wrapped (235 px) and the Menu (100 px) do not fit side by side in 328 px.
+   - (a) Recommended: below 380 px the Menu goes to a second row, as it does below 360 px today. The header is then 120 px high there. DESIGN.md L495 and the CSS comment say 380 px.
+   - (b) Not chosen: B wraps onto three lines ("PostQuality" / "Content Review" / "Manager"), which keeps the Menu on the first row down to about 332 px but splits the name's second part.
+2. **How the card is rendered.**
+   - (a) Recommended: add `docs/brand.md` § Imagery's `--disable-lcd-text` and `--force-color-profile=srgb`. Today's card shows ClearType colour fringes: 5,813 tinted pixels in the tagline alone. Site README L23's example gains both flags; that line is outside the ticket's README lines.
+   - (b) Not chosen: README's command as written, as story 86 rendered the card.
