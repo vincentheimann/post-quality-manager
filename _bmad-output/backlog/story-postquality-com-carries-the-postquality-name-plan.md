@@ -3,7 +3,7 @@ title: 'postquality.com carries the PostQuality name'
 type: 'feature'
 ticket: '157'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-progress'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -145,11 +145,11 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Plugin, this branch (criteria 5 and 6):
+- [x] Plugin, this branch (criteria 5 and 6):
   - Every Code Map line except the tile lines goes in one commit: `docs: the support policy, the brand canon and the site's design spine name PostQuality for the website`.
   - Push and open the draft PR.
   - `gh pr checks` green.
-- [ ] Site, `feat/157-postquality-name` (criteria 1–6). Commits:
+- [x] Site, `feat/157-postquality-name` (criteria 1–6). Commits:
   - `feat(site): every page names the plugin PostQuality Content Review Manager` (copy, title, includes, icon, policies);
   - `fix(header): lockup B wraps its longer name and keeps clear of the Menu`;
   - `feat(card): the sharing card's source sets the new name at a 91 px tile`;
@@ -159,7 +159,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
   - Build locally and run the Verification.
   - Render the card draft to the scratchpad only.
   - Push and open the draft PR. Its body says the PR merges after the plugin PR, and that the card PNG follows the owner's look.
-- [ ] Hand over for hitl step 2, with status `in-progress`:
+- [x] Hand over for hitl step 2, with status `in-progress`:
   - In the scratchpad: the header at 1280, 390 and 360 px (Menu closed and open at 360) and the card draft.
   - They are for the coordinator's single Claude in Chrome prompt; story 159's banner draft joins it.
 - [ ] After the look:
@@ -193,6 +193,36 @@ Plan-phase checks (scratchpad only; the site clone stayed unchanged):
 Checkpoint (owner, 2026-12-08): the plan approved and kept whole (step 02's "Keep full plan"). The owner answered both Open Questions at the checkpoint, (a) each; the answers are Decisions 8 and 9 in the frozen block, and the Open Questions section is gone.
 
 Implementation by an Opus subagent; the coordinating session (Fable 5.2) set the frame, read the plan and runs the final checks.
+
+Build, Execution tasks 1–3 (2026-12-08):
+- Re-check before the site copy: `docs/policies/` on main (`40f07ee`) has no commit after chore 156, and stories 127 and 150 have no plan yet. The site carries today's source.
+- Plugin: `9d60eef` (the approval), `61d5cea` (every Code Map line except the tile lines); draft PR #66.
+- Site, `feat/157-postquality-name` from main `cd786a9`: `3cafa0e` (copy, title, includes, icon, policies), `9b688fe` (header), `c366338` (card source), `6b62087` (README); draft PR postquality.com#20, which merges after #66. `assets/og-card.png` is unchanged until the look.
+
+Verification results. The build, renders and measurements are in the session scratchpad; the clone's ignored files did not change.
+- Jekyll build: exit 0, no error.
+- `Post Quality|Post%20Quality`: no hit in the site source, the built site, DESIGN.md, EXPERIENCE.md or `docs/policies/`.
+- Titles: home "PostQuality Content Review Manager | AI content reviews for WordPress"; the other eight pages "Pricing | PostQuality Content Review Manager" and so on, 404 included.
+- Home page: `og:site_name`, `og:title`, the JSON-LD `name` and the feed's title are the full name; `og:image:alt` and `twitter:image:alt` start with it; one `aria-label="PostQuality Content Review Manager, home"`; footer D reads "PostQuality".
+- `mailto:` subjects: one distinct, the new one (five links: home 2, pricing, docs, support). The include's body is Decision 2's, then "Sent from the …".
+- `git hash-object assets/icon.svg`: `26071afc1a5cd80d4941a54adc87d9dc01c691e5`, the committed blob too.
+- Policy diffs (privacy, terms, refund, support): empty.
+- Widths: 198 frames (nine pages, the eleven widths, Menu closed and open).
+  - `scrollWidth` equals `clientWidth` in every frame, and B is whole in view.
+  - B's text never overlaps the Menu button. Closest: 13.5 px at 380 px (23.5 at 390).
+  - From 1000 px the nav shows and the Menu does not: 6.4 px spare beyond the 24 px gap at 1000.
+  - Header 64 px from 380 px up; 120 px at 320–379, the Menu on the second row. B on two lines from 320 to 480 px, one line from 500.
+- Card draft, 1200 × 630, with both flags:
+  - B on one line: tile 91 px, text 57 px, gap 34 px, right edge x 1,128.5.
+  - Segoe UI: the draft equals, byte for byte, a copy forced to "Segoe UI", and differs from a monospace copy.
+  - 62,079 bytes; no tinted pixels in the tagline.
+  - Not passed: "everything inside the margins". The domain's descenders reach y 572, 2 px into the bottom margin. The committed story-86 card has the same 37 pixels, and the domain stays (Decision 3). Named for the owner's look.
+- `python -I _tools/check_cost_copy.py`: `NO PROBLEMS`.
+- `git diff --check`: clean in both clones.
+- `git diff --stat 40f07ee -- postquality src tests`: empty.
+- `tickets.py status`: exit 0.
+- `gh pr checks 66`: Build admin app, PHP lint and harness sweep, Plugin Check and Free build Plugin Check pass (at `61d5cea`).
+- Look material for hitl step 2, in the scratchpad's `s157/look/`: the header at 1280, 390 and 360 px (Menu closed), at 360 px with the Menu open, and the card draft. Headless Edge clamps a window narrower than about 500 px, so the phone shots are exact-width iframes, cropped.
 
 ## Plan Change Log
 
