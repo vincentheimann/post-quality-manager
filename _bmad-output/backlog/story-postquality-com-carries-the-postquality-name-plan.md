@@ -3,7 +3,7 @@ title: 'postquality.com carries the PostQuality name'
 type: 'feature'
 ticket: '157'
 created: '2026-12-08'
-status: 'built'
+status: done
 route: 'full'
 route_source: 'pinned'
 review: 'quick'
@@ -168,7 +168,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
   - Site: commit the approved draft as `assets/og-card.png`, under 250 KB.
   - Plugin: one `docs:` commit with the tile lines.
   - If the owner names another tile: re-render, then look again.
-- [ ] The owner merges the plugin PR, then the site's (step 3). After Pages deploys, the live checks run (step 4).
+- [x] The owner merges the plugin PR, then the site's (step 3). After Pages deploys, the live checks run (step 4).
 
 **Acceptance Criteria:** the ticket's criteria 1–6 as written there. Their checks:
 - AC1 (build): the greps, the built titles and tags, and the icon's blob equal to the plugin's.
@@ -256,6 +256,19 @@ Verification re-run on a fresh build of `95ed28a` (scratchpad; the clone's ignor
 - `git diff --check`: clean in both clones.
 - `git diff --stat 40f07ee -- postquality src tests`: empty. `tickets.py status`: exit 0.
 - `gh pr checks 66` runs again after the push of this commit; its result goes to the coordinating session's report.
+
+**Merges and live checks (2026-12-08):**
+- The owner merged plugin PR #66, then site PR postquality.com#20 (site main f812467).
+- Live checks after GitHub Pages built f812467 (hitl step 4), run by a Sonnet subagent and spot-checked by the coordinating session:
+  - Titles: the home page's tab title reads "PostQuality Content Review Manager | AI content reviews for WordPress"; the other seven pages and the missing-page page read "<page> | PostQuality Content Review Manager" (the Features page lives at `/docs/features/`).
+  - No page's HTML holds "Post Quality" or "Post%20Quality".
+  - `og:site_name`, the JSON-LD `name` and the one home-link `aria-label` carry the full name, and `og:image:alt` starts with it.
+  - One distinct interest-email subject across the site, the new one, with the body on the home, pricing and documentation pages naming the plugin and the sending page, and the subject alone on the support page.
+  - The live `assets/og-card.png` is 62,079 bytes with sha256 `1e1235e597930f7e36a203284da3e580ec366f9498ce55529d0e48f2933f0e8a`, equal to the committed file.
+  - The live icon's title is the full name.
+  - The live stylesheet carries the 400 px row break (`max-width: 399.98px`).
+  - The Download button and the GitHub links name `vincentheimann/postquality-plugin`.
+- Done on the owner's word, 2026-12-08.
 
 ## Plan Change Log
 

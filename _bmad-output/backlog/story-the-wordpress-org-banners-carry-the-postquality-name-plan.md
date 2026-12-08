@@ -3,7 +3,7 @@ title: 'Story 159 — the WordPress.org banners carry lockup C with the PostQual
 type: 'chore'
 ticket: '159'
 created: '2026-12-08'
-status: 'built'
+status: done
 baseline_revision: 'c3026ab8308713a80a9d7b4b2b0f45f636ee5fc5'
 route: 'full'
 route_source: 'pinned'
@@ -118,6 +118,8 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
   - 6: `release-header-harness.php` 43 passed, 0 failed; `git diff --check 40f07ee HEAD` clean. `gh pr checks 67` on `8c59fe5`: the four checks pass; this commit's own checks are read after its push.
 
 2026-12-08, merge order: story 157's PR #66 merged first, so this story's commits were replayed on a fresh branch from main (`feat/159-banners-on-main`, no force-push) and `docs/brand.md` L76 resolved to carry both clauses; the banner files are unchanged (same hashes). The replacement PR supersedes #67.
+
+**Merge (2026-12-08):** the owner merged PR #68, the replay of this story on main, and closed #67 unmerged. Done on the owner's word, 2026-12-08.
 
 ## Plan Change Log
 
