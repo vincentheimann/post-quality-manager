@@ -3,7 +3,7 @@ title: 'Story 159 — the WordPress.org banners carry lockup C with the PostQual
 type: 'chore'
 ticket: '159'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -93,6 +93,8 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
 
 - Build run by hand from the workspace root (BMad skills not registered there), in a git worktree (`wt-159-banners`) because story 157 was being built in the clone at the same time; plan phase by an Opus subagent, 2026-12-08. Step 02 found no Open Questions.
 - Plan-phase drafts (scratchpad `s159/r/`, Edge 158.0.4370.61): `draft.html` holds the Code Map's CSS and markup; its renders hash `982fca10…` (772) and `296d4cfb…` (1544), identical on a second render and under the font check. On this Edge the current source still reproduces both committed banners byte for byte. One of 13 Edge runs wrote its PNG and did not exit; it was stopped by its PID after 90 s.
+- Owner, 2026-12-08: approved as written, kept whole.
+- Implementation by an Opus subagent in the worktree; the coordinating session (Fable 5.2) set the frame, checked the plan and its drafts, and runs the final checks.
 
 ## Plan Change Log
 
