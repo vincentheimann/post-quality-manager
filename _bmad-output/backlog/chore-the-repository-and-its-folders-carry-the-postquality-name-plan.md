@@ -3,7 +3,7 @@ title: 'The GitHub repository, the workspace and the plugin''s clone carry the P
 type: 'chore'
 ticket: '156'
 created: '2026-12-08'
-status: 'in-progress'
+status: built
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -158,9 +158,34 @@ An Opus 5.5 subagent planned this for the coordinating session. At plan time, th
   - `gh pr checks 63` on 2929f1e: the four checks pass (Build admin app, PHP lint and harness sweep, Plugin Check, Free build Plugin Check). The site repository has no CI.
   - Matrix audit (step 03): rows 1 and 2 run only after steps 2 and 3 (coordinator, AC1 and AC2); row 3 is half run here (explicit paths and the expected failure) and finishes at step 7.
 
+**Review and hitl steps 2–4 (2026-12-08):**
+- Review (step 04, the coordinator's): the coordinating session read both diffs, plugin #63 and site postquality.com#19, before the rename. No findings. Only addresses, folder names and records change; nothing under `postquality/` or `src/`.
+- Step 2 (owner, through Claude in Chrome): the repository is renamed `postquality-plugin` on GitHub. GitHub showed "postquality-plugin is available", no redirect notice and no other dialog. The archive repository was not touched.
+- Step 3 (coordinator):
+  - The three allow rules (the push URL, `gh pr create --repo`, `gh release edit --repo`) name the new address in the workspace's and the plugin clone's local settings.
+  - The archive clone's three rules are removed (owner's word, Decision 1).
+  - The plugin clone's `origin` is `https://github.com/vincentheimann/postquality-plugin.git`.
+  - Checks:
+    - `git ls-remote` returns the same `main` on the new and the old address.
+    - `gh repo view` shows the repository public, not archived.
+    - `gh release list` shows v4.0.9 as Latest.
+    - `curl -sIL` on the old repository address, its `/releases` and its `/releases/latest`: 301, then 200; `/releases/latest` goes on to the v4.0.9 tag.
+    - The old `/issues/new/choose`: 301 to the new address, then 302 to GitHub's sign-in for a signed-out visitor.
+    - Together these cover the three links the 4.0.9 zip ships (`readme.txt` L51 and L80, `feedback.js` L34); none answers 404 (matrix row 1).
+- Step 4 (owner): #63 merged, then postquality.com#19.
+- AC5, the repository side (2026-12-08): the site's `main`, fetched by URL, is cd786a9, the merge of #19 (aea9a77).
+  - `_config.yml` L19 sets `github_release_url` to `https://github.com/vincentheimann/postquality-plugin/releases/latest`; the Download buttons print it (`docs.md` L44, `index.html` L96).
+  - `git grep post-quality-manager` on it is empty.
+  - The support page from L8 equals `docs/policies/support.md` from L3 on the plugin's `main` (40d391c): no diff, 17 lines each. Its three GitHub links (L12, L14, L24) name the new address.
+  - The live buttons and links stay the coordinator's check.
+- Still open: steps 5–7 (Design Notes, Handover). Step 5: the two folder renames, by the owner's script with VS Code closed. Step 6: the project store, the `.secrets` paths, the root CLAUDE.md and README. Step 7: a new session's checks of criteria 4 and 6. The plan stays not done until those pass and the owner says done.
+- Status `built` (bmad-build step 05, after the review), set with `tickets.py mark`, as story 154's plan was at 047a969 with its release-day steps still open. `done` stays the owner's.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+The coordinator's review, 2026-12-08 (#63 and postquality.com#19, read before the rename): no findings.
 
 ## Design Notes
 
