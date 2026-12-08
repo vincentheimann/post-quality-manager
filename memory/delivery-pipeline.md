@@ -91,6 +91,12 @@ Built by story 4.1 (tracer bullet, 2026-10-08):
   - The action's defaults found them on their first run, as 32 `ERROR` (22 `WordPress.WP.I18n.MissingTranslatorsComment`, 10 `WordPress.Security.EscapeOutput.OutputNotEscaped`) and 40 `WARNING`.
   - The plugin folder's place (in `$RUNNER_TEMP` or in the workspace) made no difference: the container saw all 160 PHP files in every leg.
   - This is why the release does not use the form's arguments. Story 131's plan holds the draft of an upstream report, not sent.
+- **The final step's proof (2026-12-08, run 48100210914; Plugin Check 2.2.0, WordPress 7.2).**
+  - On v4.0.0's Free asset the step went red with 33 `ERROR`: bug 125's 32 (severity 5) plus `outdated_tested_upto_header`. The guard was skipped.
+  - On v4.0.9's it went red too, with one `ERROR`: `readme.txt` line 0, `outdated_tested_upto_header`, severity 7, "Tested up to: 7.1 < 7.2". It also showed 22 severity-5 warnings.
+  - The form's arguments, as a first run, printed nothing, and the guard went red.
+  - WordPress 7.2 became the current release on 2026-12-08 (api.wordpress.org's version check), after CI's last green run at 15:40 UTC. Since then the `Tested up to: 7.1` in `postquality/readme.txt` is an `ERROR` for Plugin Check: on every PR's two Plugin Check jobs (PR #81, run 48100210723) and on a release.
+  - Story 131's build is stopped there for the owner.
 - **Known gap (Decision 4).** The upload form's header checks are not repeated on the Free build. The Free check's PHP comparison drops comments, so the header comment's fields after the re-print are checked only for `Version`.
 
 The WordPress.org listing is backlog story 38, and its SVN deploy is story 96 (below; story 38's AC7 until the split of 2026-10-29). Story 38 came after story 10 (identity — done 2026-10-08, see [[naming]]; story 41 assets and copy sweep; story 15; also needs this epic). Entry 4.6 (text domain) is unblocked: the slug `post-quality-manager` is confirmed (superseded 2026-12-07: the slug and text domain are `postquality`, story 154, ADR 0019). The listing's review rules — readme.txt with External services disclosure, GPL and human-readable code, no trademarks in the name, Plugin Check clean — are in story 38's ticket.
