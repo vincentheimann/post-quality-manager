@@ -3,7 +3,7 @@ title: 'Story 160 — the Dashboard screenshot carries the PostQuality name'
 type: 'chore'
 ticket: '160'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_revision: 'f0f7e57126c5690a9228db1b3675e2af4dab9244'
 route: 'full'
 route_source: 'pinned'
@@ -94,8 +94,8 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 - [x] Drafts in `<sp>/s160/draft/`, plus `look/index.html` with October's screenshot 3 and the new draft side by side (and Open Question 2's variant if made) -- AC1, AC3.
 - [x] Plugin records: L58, L65, naming.md L17, the local-verification line, EXPERIENCE.md L227. Commit `docs: the screenshot records name story 160's recapture`, push, open a draft PR without pictures -- AC5.
 - [x] Site: README L25. Commit `docs: the README names the Dashboard recapture (plugin story 160)`, push (`git push https://github.com/vincentheimann/postquality.com.git chore/160-dashboard-capture`), open a draft PR without pictures -- AC5.
-- [ ] hitl step 3: the owner's look -- AC4.
-- [ ] After the approval -- AC1, AC3, AC4:
+- [x] hitl step 3: the owner's look -- AC4.
+- [x] After the approval -- AC1, AC3, AC4:
   - Site: copy in the two approved drafts and commit `chore(img): the Dashboard capture reads PostQuality, approved <date> (plugin story 160)`.
   - Plugin: `cp` the site's new PNG to `assets/screenshot-3.png`, add the approval paragraph after L71, and commit `chore(directory): screenshot 3 from 4.0.9 reads PostQuality, approved <date> (story 160)`.
   - Push both, then run Verification.
@@ -105,7 +105,7 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 
 ## Implementation Notes
 
-- Build run by hand from the workspace root, in a git worktree; plan phase by an Opus subagent, 2026-12-08. No site was started.
+- Build run by hand from the workspace root, in a git worktree: the session runs from the workspace root, so the workflow steps are applied by hand, with subagents in place of the skill's dispatches. Plan phase by an Opus subagent, 2026-12-08. No site was started.
 - Facts found at the plan:
   - Release v4.0.9: `postquality-4.0.9.zip`, 1,179,941 bytes, digest as in the matrix (`gh release view`).
   - Pillow 12.3.0 on the system Python reproduces both October files byte for byte from `dashboard.png`: `save(PNG, optimize=True)` gives 210,734 bytes and `save(WEBP, quality=90, method=6)` gives 137,010 bytes. No `cwebp` and no ImageMagick on this machine.
@@ -133,6 +133,17 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 - Drafts for the look: `<sp>/s160/draft/a/` and `draft/b/` (`dashboard.png`, `dashboard.webp`); the look page `<sp>/s160/look/index.html` shows October's screenshot 3, A and B at exactly half size, each linked to its file, and capture 1 as a reference.
 - Verification so far: 1 pass. 2 pass (four "same", core unchanged). 3 pass on the drafts; the committed files at task 6. 4: since `4c6b696` the Code Map's files and this plan only, `postquality src` empty, the greps find nothing; the `cmp` waits for task 6. 5: the site branch holds `README.md` only until task 6; `check_cost_copy.py` prints `NO PROBLEMS`; the Jekyll build at task 6. 6: PR #73's four checks pass on `bea8677`.
 - Step 03's matrix audit: Release zip, Site busy, Old copy registered, Switch, Frame, Trend, Bottom edge, Export and Restore are covered by the walk's printed lines and Verification 1–3, all run; Merge by Plan Change Log 1; Look waits for the owner. No harness, by the plan's choice (Skipped above).
+- The look, 2026-12-08 (hitl step 3), the owner's decisions:
+  1. The owner looked at October's screenshot 3 and drafts A and B side by side (the look page, through Claude in Chrome) and picked draft B: the feedback card hidden by the capture stylesheet, so the frame ends on the plain admin background, as in October.
+  2. The owner confirmed that hiding WordPress core's "You are using the auto-generated password for your account" notice for the showcase's user 1 by the capture stylesheet only, with nothing written to the site, is fine, like WordPress's other nags (Plan Change Log 2).
+  - The approval fell on the capture day, so `memory/naming.md` L17's "(2026-12-08, after the owner's look)" stands (Plan Change Log 5): no correction.
+- 2026-12-08, implementer, task 6: draft B's `dashboard.png` (sha256 `7f144c02…4306`, checked before the copy) and `dashboard.webp` (`6043eecc…44b3`) copied over the site's `assets/img/` (site commit `fa4daf1`); the site's new PNG `cp`'d to `assets/screenshot-3.png` and the approval paragraph added after `docs/distribution.md` L71 (plugin commit `2d90992`). Draft A unused. The scratchpad's drafts and look page are left for the coordinator.
+- Verification at task 6:
+  - 3: Pillow 12.3.0 on the committed files: the site's PNG (2048, 1488) RGB 238,261 bytes, its WebP (2048, 1488) RGB 112,154 bytes, `screenshot-3.png` (2048, 1488) RGB 238,261 bytes, each under 250,000; the WebP equals a `quality=90, method=6` encode of the PNG. Pass.
+  - 4: `cmp assets/screenshot-3.png ../postquality.com/assets/img/dashboard.png` identical. `git diff --name-only 4c6b696..HEAD`: this plan, EXPERIENCE.md, `assets/screenshot-3.png`, `docs/distribution.md`, `memory/local-verification.md`, `memory/naming.md`: the Code Map's files plus this plan, nothing else. `git diff --stat 4c6b696..HEAD -- postquality src` empty. Both greps find nothing. Pass. Main has moved to `1db40f4` (story 96's records and AGENTS.md's release order); the merge base is still `4c6b696`, and none of main's three changed files is on this branch.
+  - 5: `git diff --name-only origin/main...HEAD` on the site: `README.md`, `assets/img/dashboard.png`, `assets/img/dashboard.webp`. `check_cost_copy.py` with the worktree's readme and cost example: `NO PROBLEMS`. The README's local build (`C:/Ruby32-x64`, `MSYSTEM` and `MSYS` unset, `JEKYLL_ENV=production PAGES_REPO_NWO=vincentheimann/postquality.com bundle exec jekyll build --baseurl ""`) exits 0, `_site/index.html` holds `dashboard.png" width="2048" height="1488"`, and `_site/` carries the two pictures byte for byte; the working tree stays clean. Pass.
+  - 6: PR #73's checks on the pushed head, read after the push (hand-over).
+- Status `in-review`, not `built`: step 04's review has not run on this plan (`review` empty, `lenses_ran` empty); story 159 reached `built` only after its lens ran. The coordinator's review lenses come next, then `built`, then hitl step 5.
 
 ## Plan Change Log
 
