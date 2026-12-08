@@ -3,7 +3,7 @@ title: 'Chore 162 — the readme says Tested up to 7.2, after a walk of the rele
 type: 'chore'
 ticket: '162'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -26,6 +26,7 @@ context: ['{project-root}/docs/local-verification.md']
 2. The walk installs the released 4.0.9 Free build, checked by its sha256: `main`'s shipped code is identical to v4.0.9, and the directory hosts the Free build.
 3. No Pro walk. Pro is not on sale before the launch (the site's `launched: false`), so no Pro user reads the line. The Pro build's extra WordPress surfaces (WP-Cron, the pattern picker, the block serializer) appear nowhere in 7.2's field guide. A licensed walk would also add an owner step.
 4. The readme commit is `chore(readme):`. Release-please 17.6.0 (release-please-action v5) has no `changelog-sections` here, so the conventionalcommits 6.1.0 defaults apply: `chore`, `docs`, `test`, `build`, `ci`, `style` and `refactor` are hidden. A release with only hidden commits has an empty changelog and is skipped ("No user facing commits found", `src/strategies/base.ts` L331–337). The package is `.`, the whole repository, so a path under `postquality/` does not matter: only the type decides. Evidence: over the `chore`, `docs`, `test` and `ci` commits merged since v4.0.9, Release run 48097567833 logged "No user facing commits found since 68bed0221a76d89d645bd3c18468a28bc88c9d5a - skipping".
+5. Owner, 2026-12-08 (Open Question 1, A): the showcase's Plugin Check goes from 2.1.0 to 2.2.0 in W2, after core and before the backup, so it stays like core.
 
 ## Boundaries & Constraints
 
@@ -80,7 +81,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] hitl step 1: the owner starts "Post Quality Showcase" in Local.
+- [x] hitl step 1: the owner starts "Post Quality Showcase" in Local.
 - [ ] The walk, W0–W9 (Design Notes): AC1, AC3, AC6.
 - [ ] The plan's Implementation Notes record every walk line as printed. Commit `chore(tickets): chore 162, the walk on WordPress 7.2 recorded`. On a defect: file the bug, set the plan to `blocked`, commit, push, stop.
 - [ ] `docs/distribution.md`, `memory/lifecycle.md`, `memory/local-verification.md`, `memory/admin-ui-rebuild.md` as the Code Map says. Commit `docs: the records name Tested up to 7.2 and the showcase on WordPress 7.2 (chore 162)`: AC7.
@@ -102,6 +103,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
   - developer.wordpress.org/news/2026/11/whats-new-for-developers-november-2026/ (the Secrets API, Emotion's removal, the script concatenation, React 19 only in the Gutenberg plugin)
   - CI run 48100703614's log: Plugin Check 2.2.0, `WP_VERSION: null` (the latest WordPress), "Plugin 'postquality' activated."
 - Plan length is about 3,700 tokens, above the scope standard's 1,600. It is one goal; the walk's steps make up the length, as in story 160's plan. Recommended: keep the full plan.
+- Owner, 2026-12-08, through the coordinator ("plan approved as recommended"): approved and kept whole, over the scope standard's 1,600 tokens (accepted). Open Question 1 answered A, now Decision 5. The freeze exception of Decision 1 ("option 1") stands. hitl step 1 done: the owner started "Post Quality Showcase" in Local on 2026-12-08.
 
 ## Plan Change Log
 
@@ -120,7 +122,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 **The walk** runs from the worktree: `SITE="Post Quality Showcase"; S="<sp>/s162/walk"; lwp() { python -I bin/local-wp.py --site "$SITE" "$@"; }`.
 - **W0, guard and checks (before anything loads WordPress):** `cp -p` `wp-config.php` to `$S`; `config set AUTOMATIC_UPDATER_DISABLED true --raw`; `core version` (7.1.5 expected); the Rules' checks; the plugin list (`post-quality-manager active 3.9.0`, `plugin-check active 2.1.0`); `pqm_fs()->is_registered()` as user 1.
 - **W1, rollback dump:** `db export "$S/pre-core.sql"`. It is used only if W2 fails.
-- **W2, core to 7.2 (lasting):** `core update --version=7.2`, `core update-db`, `core version` (7.2), `core verify-checksums`, the plugin list. Rollback if any of these fails: `core update --version=7.1.5 --force`, `import "$S/pre-core.sql"`, then ask the owner.
+- **W2, core to 7.2 (lasting):** `core update --version=7.2`, `core update-db`, `core version` (7.2), `core verify-checksums`, the plugin list. Rollback if any of these fails: `core update --version=7.1.5 --force`, `import "$S/pre-core.sql"`, then ask the owner. Then `plugin update plugin-check --version=2.2.0` (Decision 5) and the plugin list again.
 - **W3, backup (doc step 1, story 160's W1):** the plugin list, the state, a checksum list of the whole plugins folder, `db export "$S/before.sql"`, a zip of `post-quality-manager/`. Then `WP_DEBUG` true, `WP_DEBUG_LOG` true and `WP_DEBUG_DISPLAY` false.
 - **W4, switch (story 160's W2):** download v4.0.9 into `$S/release` and check it. `plugin deactivate post-quality-manager --user=1`, `plugin install <zip>`, `plugin activate postquality --user=1`, `postquality_fs()->skip_connection( false )` as user 1. Check "Free build" and the plugin list.
 - **W5, REST smoke (doc steps 3–7):** the listener on 8765 in the background, the webhook URL, four role users, `GET /posts` per role, one `POST /trigger-review` and its capture line.
@@ -144,9 +146,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 
 ## Open Questions
 
-1. **Plugin Check on the showcase.** On 2026-11-11 the owner said the showcase's Plugin Check (2.1.0, while 2.2.0 is current) is "updated at the next showcase walk". Story 160's walk restored it unchanged.
-   - A (recommended): update it to 2.2.0 in W2, after core and before the backup, so it stays like core. This is one command, and the walk does not use the tool.
-   - B: leave it for another walk. Then the `memory/lifecycle.md` CI row keeps saying it is pending.
+None open. The owner answered Open Question 1 (Plugin Check on the showcase) on 2026-12-08 with A: Decision 5.
 
 ## Verification
 
