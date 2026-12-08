@@ -1,0 +1,194 @@
+---
+title: 'Each release reaches the WordPress.org listing, and sites see the update'
+type: 'feature'
+ticket: '96'
+created: '2026-12-08'
+status: 'draft'
+route: 'full'
+route_source: 'pinned'
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/distribution.md']
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** Once story 38's listing is approved, nothing brings a release's checked Free build to the listing's SVN, so sites never see an update (UV7, A3). The listing's slug is not known yet (asked: `postquality`), and a deploy from a public repository can publish to every install: it must not reach SVN before approval, never deploy an unchecked or older build, and keep its one secret away from every branch and pull request.
+
+**Approach:** A new last job in `release.yml`, after the `package` job (Freemius upload, Free build check, GitHub Release published), takes that release's checked Free build and the eight directory files and picks a mode: `plan` while the listing's slug is unset (no SVN command at all), `dry-run` while no SVN password exists or a manual dispatch asks for one, `live` otherwise. Outside `plan` it runs `10up/action-wordpress-plugin-deploy` pinned by commit. A manual dispatch deploys a named published version (the first deploy); Release Confirmations hold each tag until the owner confirms it. This build merges in `plan` mode; the slug, the password and the first deploy follow approval (hitl).
+
+## Boundaries & Constraints
+
+**Always:** the version is passed explicitly, matched against `^\d+\.\d+\.\d+$`, and reaches scripts only through `env`, never through `${{ }}` inside `run:`. The slug is one value in one place, and while it is empty no SVN command runs. The SVN password reaches only the deploy step and only in `live`; a dry run gets `dry-run: true` and a placeholder that cannot commit. Every `uses:` in the new job is pinned by full commit SHA. Commits use types release-please does not release (`ci`, `test`, `docs`, `chore`): no release PR during the review's code freeze.
+
+**Never:** no change to a file the zip ships (`postquality/`), to the `release-please` and `package` jobs, to `ci.yml` or to release-please's files. The agent triggers no workflow without the owner's go and creates no tag, release, secret, variable or environment, runs no `svn` against wordpress.org and never holds the SVN password. No readme or asset update between releases (audit D4), no Live Preview (D5), no website change (story 92), no `.distignore` or `.gitattributes` (with `BUILD_DIR` the action ignores both).
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Release before approval | slug empty; release published | the Free build checked and the eight files staged, log "mode plan"; the deploy step skipped, no SVN command | none |
+| Release after approval, no password yet | slug set; no `SVN_PASSWORD` | action dry run against the listing: `svn status` logged, nothing committed, a warning says why | none |
+| Release after approval | slug and password set | one commit: trunk = the Free build, SVN `assets/` = exactly the eight files, `tags/<v>`; Release Confirmations hold the tag | an SVN error fails the job only; the GitHub Release stays published; re-run the job |
+| Free build check failed | `package` red | deploy job skipped; the release stays a draft with no zip | none |
+| Dispatch for a version not published | `wporg_version` names a draft or no release | refused before any download | red job naming the version |
+| Version already in the listing | `tags/<v>` exists | action prints "Version <v> of plugin <slug> was already published", exits 0, changes nothing | none |
+| Dispatch for an older version | `<v>` below the newest SVN tag | refused before the action runs | red job naming both versions |
+| Slug and build folder differ | slug = a fallback, build root `postquality/` | refused before SVN | red job naming both |
+| Malformed input | `wporg_version` not `x.y.z` | refused | red job |
+| Approved version's run older than 90 days | run artifact expired | the published release's zip is used (Open Question 4) | none |
+| Dispatch on a branch | ref other than `main` | the environment refuses the job; no secret reaches it (Open Question 3) | red job |
+
+</frozen-after-approval>
+
+## Open Questions
+
+1. **Where the slug lives, and each outcome.** Recommended: `SLUG: ''` in the new job's `env`; a small "approval PR" sets it and adds the README's "Install from WordPress.org" and the issue forms' support link (audit #41, #42). Outcome `postquality`: it equals the Free build's root, so GitHub installs of 4.0.9 (folder `postquality/`) are matched by the update check (criterion 7) and the text domain equals the slug. Outcome fallback `postquality-content-review-manager` (or any other slug): the root guard refuses every deploy until story 154's fallback pass renames the folder, main file, text domain and `release.yml`'s root checks in a new reply build; 4.0.9's GitHub installs are never matched and switch by hand; if another plugin holds `postquality`, WordPress could offer those installs its updates (matching rule unverified). Not chosen: a repository variable set by the owner (no PR, but unversioned and unreviewed).
+2. **What tells a dry run from a real one (the ticket's question).** Recommended: no extra switch. Slug empty → `plan`; slug set, no password → `dry-run`; password present → `live`, unless a dispatch keeps `wporg_dry_run` ticked (default). The hitl order below then forces the owner's read of a real dry run before the password exists. Not chosen: a repository variable (`dry-run`/`live`), an explicit flip that must stay in step with the secret.
+3. **Where the secret lives.** Recommended: an environment `wordpress-org`, deployment branches `main` only, holding `SVN_PASSWORD` as its one secret; the username `postquality` as a plain value (a secret equal to the slug would mask every "postquality" in the log the owner reads); no required reviewers (Release Confirmations already hold each tag). Why: repository secrets reach the workflow of any pull request from a branch of this repository, and agents push branches here; a `main`-only environment does not. This changes criterion 6's "repository secrets" and hitl step 1. Not chosen: repository secrets as the ticket says; or the environment plus the owner as required reviewer (the password never reaches a runner without a click, one more click per release).
+4. **Which file the deploy reads.** Recommended: on both paths the published release's `postquality-<v>.zip`. The publish step copies the checked Free build there (4.0.9: the run artifact's inner zip and the release asset share sha256 `c757b8f9…ab76`, read 2026-12-08); it exists only after the check, never expires, and a draft is refused. One code path, exercised by every release. Not chosen: the run artifact (owner, Q3 A): 4.0.9's expires 2027-03-07, and the ticket's fallback (re-run `package`) works only within 30 days of a run (GitHub docs).
+5. **Where the eight files live.** Recommended: they stay in `assets/`; the job copies them by name into `build/wporg-assets/` and points `ASSETS_DIR` there. One copy, no move, no reader to update. Not chosen (the ticket's Assumption): move them into `.wordpress-org/`, the action's default, so the folder is the list. It moves the brand's master `icon.svg` into a deploy folder. It also edits `bin/outline-wordmark.py` L149, `assets/src/banner.html` L3–22, `docs/brand.md`, `docs/distribution.md`, `docs/local-verification.md` L264 and `memory/naming.md` L17. The comment in `postquality/admin/class-pqm-admin.php` L44 would then be wrong until the freeze lifts. A move also needs the owner's OK (AGENTS.md).
+6. **The screenshots' recapture.** The owner gave it to this story on 2026-12-07 (story 154's plan, Open Question 8; ADR 0019; story 157's Notes; `memory/naming.md` L17). The ticket does not carry it. The first live deploy publishes `assets/` at once, because Release Confirmations hold tags, not assets. Recommended: a ticket of its own, as the banners became story 159, that gates this story's first live deploy. It needs the showcase site, the owner's look and the site repository. Not chosen: a second build of this story.
+7. **The readme's Changelog for each release.** `deferred-work.md` L125–127 gives its upkeep to this story. Story 150 (not refined) has the owner set the rule first. Recommended: leave it out of this build. Story 150 sets the rule and its `/release` step. The first deploy ships the approved readme as reviewed: its Changelog names 4.0.0, and a confirmed tag cannot change. Not chosen: 150 joins `after` and this story adds the step.
+
+## Code Map
+
+- `.github/workflows/release.yml` -- L1–28 header (add the deploy paragraph; L27–28's dispatch sentence gains the `wporg_version` case); L32–35 `on:` (two dispatch inputs); after L296, the new job. Reuse `needs.release-please.outputs.release_created` and `tag_name`. L273–296 publishes last, after the Free check, which is why the published zip is the checked build. Do not touch the `release-please` and `package` jobs.
+- `tests/harness/release-header-harness.php` -- docblock L1–37, Row 12 after Row 11 (file ends L249); reads `release.yml` as text, as Rows 9 and 10 do.
+- `.claude/skills/release/SKILL.md` -- step 9 (L18, "story 38"); L24 stays true.
+- `docs/distribution.md` -- L30 (the SVN row), L58 ("story 38 uploads … from a `.wordpress-org/` folder"), L106 ("story 38 AC7"), L111 ("story 38's SVN deploy reads the Free artifact").
+- `docs/brand.md` -- L98 ("story 38's deploy syncs those").
+- `docs/adr/0014-two-builds-from-one-source.md` -- L21–22: one amendment line, as the 2026-10-28 one.
+- `memory/delivery-pipeline.md` -- L57, L63 (story 38 named as the deploy's owner), a new paragraph; `memory/MEMORY.md` L18.
+- Read, unchanged: the eight files in `assets/` (`icon.svg`, `icon-128x128.png`, `icon-256x256.png`, `banner-772x250.png`, `banner-1544x500.png`, `screenshot-1.png` … `-3.png`; `docs/brand.md` L98); `bin/directory-preview.php` L222–227 (file names under a URL); no harness or CI step reads `assets/`.
+- Approval PR (hitl, later): `SLUG`; `README.md`; `.github/ISSUE_TEMPLATE/config.yml`; `docs/distribution.md` L27 (slug approved), L149 (launch row 0).
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `.github/workflows/release.yml` -- the two dispatch inputs and the `wporg` job of Design Notes; the header paragraph (what it reads, the three modes, the dispatch) -- criteria 1–6.
+- [ ] `tests/harness/release-header-harness.php` -- Row 12, reading `release.yml` and `assets/`: every `uses:` of `wporg` pinned by a 40-hex SHA; `secrets.SVN_PASSWORD` named in `.github/` only in that job (the plan step's boolean and the deploy step's live-bound `env`); the deploy step's `if` is `mode != 'plan'` and `dry-run` is `mode != 'live'`; the staged list holds eight names, each in `assets/`, the icons 128 and 256 square and the banners 772 × 250 and 1544 × 500 (`getimagesize`) -- pins what a later edit could drop.
+- [ ] `.claude/skills/release/SKILL.md` -- step 9: the job and its modes, what its log says, the owner's confirmation, the dispatch for a version; story 96 replaces story 38 -- the ticket's consumer line.
+- [ ] `docs/distribution.md` -- the SVN row (username `postquality`, plain; `SVN_PASSWORD` from Account & Security → SVN credentials, scoped per Open Question 3); Release order: the listing after the GitHub Release; L58 and L111 name story 96 and what it reads -- the ticket's Fix and Records.
+- [ ] `docs/brand.md` -- L98: story 96's deploy stages exactly these eight files.
+- [ ] `docs/adr/0014-two-builds-from-one-source.md` -- the amendment line: the SVN step is story 96's job, after the GitHub Release, reading its Free build.
+- [ ] `memory/delivery-pipeline.md`, `memory/MEMORY.md` -- the deploy paragraph with the action's facts, dated, at 2.3.0 (lessons 2026-10-16); L57 and L63 name story 96.
+
+**Acceptance Criteria:**
+- At build (this PR): given the merged workflow with the slug empty, when a release runs or a dispatch names a published version, then the deploy step is skipped and the log reads mode `plan`; the harness sweep, Row 12 included, is green; no file under `postquality/` or `src/` changed.
+- After approval, the first deploy by hand (hitl): criteria 2, 5 and 6 (the owner reads the dry run's `svn status` before the password exists), then criterion 4 (the same dispatch again).
+- At the first release after approval: criterion 1, and criterion 7. The only earlier Free build in folder `postquality/` is 4.0.9, so with 4.0.9 approved the update offer, and the Pro site's non-offer, can show only once a newer version is in the listing.
+- The plan ends this build `built`; the story is `done` after criteria 1 and 7.
+
+## Implementation Notes
+
+- Build run by hand from the workspace root, in a git worktree; plan phase by an Opus subagent.
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+**The action, read at its latest release 2.3.0 (2025-01-21; tag on commit `54bd289b8525fd23a5c365ec369185f2966529c2`; read 2026-12-08).** `action.yml` is composite: one step runs `deploy.sh`, with no nested `uses:`.
+- Inputs: `dry-run` skips only `svn commit` (L219–224); `generate-zip` is not used. Env `SLUG` defaults to the repository name (`postquality-plugin`). `VERSION` defaults to `GITHUB_REF`'s tag (L60–63), which is `main` on a push. So both are always set. `ASSETS_DIR` is read as `$GITHUB_WORKSPACE/$ASSETS_DIR/` (L179), so it must be relative. `BUILD_DIR` may be absolute (L77–82). When set, it is rsynced into trunk with `--delete --delete-excluded`, and `.distignore`/`.gitattributes` are ignored (L173–176).
+- `SVN_USERNAME` and `SVN_PASSWORD` must be non-empty before anything runs, dry run included (L39–47). The develop branch's unreleased #164 drops this for dry runs, which audit row #38's "Doesn't require SVN secret" describes.
+- The checkout is anonymous (L88–93). If `tags/$VERSION` exists, it says so and exits 0 before any change (L110–116): criterion 4. `assets/` is rsynced with `--delete` (L180), so it mirrors the folder: criterion 1. It sets the image MIME types (L201–212). It makes one commit with `--no-auth-cache --non-interactive` and the password on the command line, never echoed (L223). It runs `set -eo` without pipefail (L7).
+- svn is installed by `sudo apt-get install subversion` when it is missing (L15–33). The `ubuntu-latest` image (Ubuntu 26.04, 20261129.15.1) lists no Subversion. It has rsync, unzip, jq and gh 2.106.0.
+
+**Action or plain svn (ladder rung 5).** About 15 lines of `svn` could replace the action and need no dry-run placeholder. The action stays, as the owner decided on 2026-10-24. Its sequence (deletions with the `@` peg, MIME types, `svn update` before the commit, the tag bail) is used by many plugins. A released tag is a one-way door. Pinned by commit, the 228 lines read here are what runs. The guard step is the same either way.
+
+```yaml
+  workflow_dispatch:
+    inputs:
+      wporg_version: { description: 'Deploy this published version to WordPress.org (empty: package only)', default: '' }
+      wporg_dry_run: { description: 'Dry run: commit nothing', type: boolean, default: true }
+# …
+  wporg:
+    name: Deploy to WordPress.org
+    needs: [release-please, package]
+    if: >-
+      always() && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true'
+      && needs.package.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''))
+    runs-on: ubuntu-latest
+    environment: wordpress-org          # Open Question 3
+    permissions: { contents: read }
+    env:
+      SLUG: ''                          # the listing's slug, set when the review team approves it
+      SVN_USERNAME: postquality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.wporg_version || needs.release-please.outputs.tag_name }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg_dry_run }}
+          HAS_PASSWORD: ${{ secrets.SVN_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          V=${V#v}; [[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$V' is not a version"; exit 1; }
+          [ "$(gh release view "v$V" --json isDraft -q .isDraft)" = false ] || { echo "::error::v$V is not a published release"; exit 1; }
+          gh release download "v$V" -p "postquality-$V.zip" -D "$RUNNER_TEMP"; sha256sum "$RUNNER_TEMP/postquality-$V.zip"
+          unzip -q "$RUNNER_TEMP/postquality-$V.zip" -d "$RUNNER_TEMP/free"; ROOT=$(ls "$RUNNER_TEMP/free")
+          grep -qx "Stable tag: $V" "$RUNNER_TEMP/free/$ROOT/readme.txt" || { echo "::error::readme.txt's Stable tag is not $V"; exit 1; }
+          mkdir -p build/wporg-assets && cp assets/{icon.svg,icon-128x128.png,icon-256x256.png,banner-772x250.png,banner-1544x500.png,screenshot-1.png,screenshot-2.png,screenshot-3.png} build/wporg-assets/
+          MODE=plan
+          if [ -n "$SLUG" ]; then
+            [ "$ROOT" = "$SLUG" ] || { echo "::error::the build's folder $ROOT is not the listing's slug $SLUG"; exit 1; }
+            sudo apt-get update -qq && sudo apt-get install -y -qq subversion > /dev/null
+            NEWEST=$(svn ls "https://plugins.svn.wordpress.org/$SLUG/tags/" | tr -d / | sort -V | tail -n 1)
+            [ -z "$NEWEST" ] || [ "$(printf '%s\n' "$NEWEST" "$V" | sort -V | tail -n 1)" = "$V" ] || { echo "::error::$V is older than $NEWEST in the listing"; exit 1; }
+            MODE=dry-run; if [ "$HAS_PASSWORD" = true ] && [ "$DRY" != true ]; then MODE=live; fi
+            [ "$MODE" = live ] || [ "$DRY" = true ] || echo "::warning::no SVN password in the wordpress-org environment: dry run"
+          fi
+          echo "v$V, slug '${SLUG:-none yet}', mode $MODE, build $ROOT/, files: $(cd build/wporg-assets && echo *)"
+          { echo "mode=$MODE"; echo "version=$V"; echo "build=$RUNNER_TEMP/free/$ROOT"; } >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.mode != 'plan'
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with: { dry-run: "${{ steps.plan.outputs.mode != 'live' }}" }
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          BUILD_DIR: ${{ steps.plan.outputs.build }}
+          ASSETS_DIR: build/wporg-assets
+          SVN_PASSWORD: ${{ steps.plan.outputs.mode == 'live' && secrets.SVN_PASSWORD || 'dry-run' }}  # 2.3.0 exits on an empty one
+```
+
+**Checked at planning (2026-12-08, scratch copy only).** The block spliced into `release.yml` parses, and actionlint 1.7.12 and shellcheck report nothing. The plan step was run in Git Bash on the real 4.0.9 release zip, with `gh`, `sudo` and `svn` stubbed. Slug empty gave `plan`, with sha256 `c757b8f93a73…` and the eight names. Slug set gave `dry-run` without a password (with the warning), `live` with one, and `dry-run` when the box stayed ticked. Equal to the newest tag gave `live`, and the action bails from there. Refused: 4.0.10 tagged (older), a fallback slug (folder differs), 9.9.9 (not published) and `4.0.9; echo pwned` (not a version).
+
+**Why it holds.** Criterion 3: the job needs `package` to succeed, and the zip exists only once the Free check has passed and the release is published. A dispatch refuses a draft. Forks cannot dispatch or push here. `release.yml` never runs on pull requests, and nothing uses `pull_request_target`. The `main`-only environment keeps the password from every other ref. On a deploy dispatch, `package` still builds the dispatched ref: that makes no release and no Freemius call (criterion 2).
+
+**What a mistake could publish.** A commit publishes trunk and `assets/` at once. Release Confirmations hold only the tag, which no longer changes once confirmed, readme included. So the guards run before the action: a published release, the Stable tag, root = slug, and no version below the newest tag. The owner reads the dry run before the first live run. A leaked password can change the listing's images and propose tags. The owner discards it by generating a new one (the handbook: every earlier SVN password is invalidated).
+
+**The owner's order (replaces hitl 1–2).** (0) Create the environment before any password: a run that names a missing environment creates it without rules (GitHub docs). (1) At approval, merge the approval PR. (2) Dispatch a dry run for the approved version and read `svn status`. (3) Generate the SVN password and store it in the environment. Turn on Release Confirmations: per the Meta Trac help text, on the plugin page's Advanced view, and turning them off takes a request to the plugins team. Check that the account's mailbox reaches the owner directly: the handbook rules out shared and support inboxes, and that mailbox is also the support address. (4) Dispatch with `wporg_dry_run` unticked, then confirm: criteria 2 and 5. Dispatch it again: criterion 4. (5) At the first release after approval, confirm; then criteria 1 and 7.
+
+**Records.** Not in this PR: the approval PR's lines (Code Map), and at done `docs/user-paths.md` A1 and A3 and the initiative's parked update-channel line (L96). No `docs/release-notes/unreleased.md` line: nothing that ships changes, and WordPress itself announces the update to GitHub installs. No new ADR: the choices are reversible workflow settings, recorded in this plan, the data sheet and memory; ADR 0014 gets its amendment line.
+
+**Collisions.** Story 131 edits `package`'s Free-check step: other lines, and a scan that fails there keeps `wporg` skipped. Chore 158 edits the harness's Row 10 and its docblock: a textual conflict only, and whichever PR merges second rebases. Story 150: Open Question 7. release-please's files are untouched. Both rulesets cover only `main`: its four required CI contexts do not include the new job's name.
+
+**Skipped:** a concurrency group (add it when two releases land minutes apart); `generate-zip`; actionlint in CI.
+
+**Unverified (decided by runs, not by reading):**
+- WordPress.org's update matching: the folder plus the main file.
+- Whether a pending release can be discarded.
+- Whether `environment:` works with `contents: read` alone.
+- Whether a branch dispatch runs that branch's workflow file.
+- The plugin SVN server's own commit checks, which cannot be read from outside. A dry run shows only the client side; a refusal would first show at the first live commit.
+
+## Verification
+
+**Commands:**
+- `uv run --no-project --with pyyaml python -I -c "import yaml; yaml.safe_load(open('.github/workflows/release.yml', encoding='utf-8'))"` -- expected: no error.
+- `uvx --from actionlint-py actionlint .github/workflows/release.yml` -- expected: no finding (the tool stays in uv's cache).
+- `php -l tests/harness/release-header-harness.php` and `for f in tests/harness/*.php; do php "$f" || break; done` -- expected: every harness green, Row 12 included.
+- `npm run test:unit` -- expected: green (no JavaScript changes).
+- `git diff --name-only main -- postquality src` -- expected: empty.
+- `uv run _bmad/method/scripts/tickets.py --project-root . status _bmad-output/backlog` -- expected: exit 0.
+- Search the diff for email addresses, ids and local URLs -- expected: only the two pinned SHAs and the sha256 prefix.
+
+**Manual checks (if no CLI):**
+- After the merge, with the owner's go, two dispatches on `main`. `wporg_version` 4.0.9: green, mode `plan`, the sha256 above, eight file names, the deploy step skipped. `wporg_version` 9.9.9: red, "v9.9.9 is not a published release".
