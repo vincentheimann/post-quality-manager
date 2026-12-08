@@ -13,7 +13,9 @@
 # FREEMIUS_API_TOKEN secret (product Settings → API & Keys). The Free and Pro
 # builds Freemius generates come back as artifacts <zip>-free.zip and
 # <zip>-pro.zip; the Pro one's root must be postquality-premium/ (story 154),
-# and the Free one is checked and diffed against bin/build-free.php.
+# and the Free one is checked and diffed against bin/build-free.php. Then
+# WordPress.org's scan runs on it with the upload form's arguments (story
+# 131): any finding stops the job, so the release stays a draft.
 # Releasing the version to customers stays an owner step.
 #
 # Last, once that check has passed (entry 8, ADR 0014 amended 2026-10-28), the
@@ -297,6 +299,20 @@ jobs:
           path: ${{ steps.freemius.outputs.free }}
           if-no-files-found: error
           overwrite: true
+
+      # Story 131: WordPress.org's scan of the Free build, with the upload form's
+      # arguments; strict fails on any finding (memory/delivery-pipeline.md).
+      - name: Scan the Free build as WordPress.org does
+        if: needs.release-please.outputs.release_created == 'true'
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: ${{ runner.temp }}/freemius-free/postquality
+          categories: plugin_repo
+          exclude-checks: prefixing
+          error-severity: 7
+          warning-severity: 6
+          include-low-severity-errors: true
+          strict: true
 
       # Entry 8 (ADR 0014, amended 2026-10-28): last, so the release is
       # published only once the Free build check has passed; it carries that
