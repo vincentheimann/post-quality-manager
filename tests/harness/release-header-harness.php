@@ -51,6 +51,12 @@
  * runs only outside mode plan and as a dry run outside mode live; the plan
  * step stages eight names from assets/ (the icons 128 and 256 square, the
  * banners 772 x 250 and 1544 x 500) into the folder the deploy step reads.
+ * Row 13 (story 131): release.yml's package job scans the Free build as
+ * WordPress.org does, in one step after the Free build check and its upload
+ * and before the publish step. The step has the Free check's if, a uses:
+ * equal to ci.yml's Plugin Check pin, exactly the upload form's with: lines
+ * plus strict, and no other key (no continue-on-error); the publish step's
+ * if holds no status function, so a red scan skips it.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
@@ -404,5 +410,52 @@ foreach (['icon-128x128.png' => [128, 128], 'icon-256x256.png' => [256, 256], 'b
     $size = in_array($name, $staged, true) ? @getimagesize($root . '/assets/' . $name) : false;
     check("$name is staged and measures $w x $h" . ($size ? " (got {$size[0]} x {$size[1]})" : ''), $size !== false && $size[0] === $w && $size[1] === $h);
 }
+
+echo "Row 13 — release.yml scans the Free build as WordPress.org does, before the publish step (story 131)\n";
+$package_job = preg_match('/^  package:\n(.*?)(?=^  \S|\z)/ms', $release, $j) ? $j[1] : ''; // the job, up to the next job key
+$package_steps = preg_split('/^      - /m', $package_job); // [the job's head, step 1, step 2, …]
+$step_index = static fn(callable $is) => array_key_first(array_filter($package_steps, $is));
+$scan_i = $step_index(static fn($s) => str_starts_with($s, "name: Scan the Free build as WordPress.org does\n"));
+$scan_step = $scan_i === null ? '' : $package_steps[$scan_i];
+check('the package job has the step "Scan the Free build as WordPress.org does", once in release.yml',
+    $scan_step !== '' && substr_count($release, 'Scan the Free build as WordPress.org does') === 1);
+$order = [
+    $step_index(static fn($s) => str_starts_with($s, "name: Check the Free build Freemius generated\n")),
+    $step_index(static fn($s) => str_starts_with($s, "name: Upload the Freemius Free build\n")),
+    $scan_i,
+    $step_index(static fn($s) => str_contains($s, '--draft=false')), // the publish step, whatever its name
+];
+check('the scan comes after the Free build check and the Free build\'s upload, and before the publish step',
+    !in_array(null, $order, true) && $order[0] < $order[1] && $order[1] < $order[2] && $order[2] < $order[3]);
+preg_match_all('/^        ([\w-]+):/m', $scan_step, $m);
+$scan_keys = array_merge(['name'], $m[1]);
+check('the step has the keys name, if, uses and with only: no continue-on-error, no env (' . implode(', ', $scan_keys) . ')',
+    $scan_keys === ['name', 'if', 'uses', 'with']);
+check("the step's if is the Free build check's: if: needs.release-please.outputs.release_created == 'true'",
+    in_array("if: needs.release-please.outputs.release_created == 'true'", $step_lines($scan_step), true));
+preg_match_all('/^\s*(?:-\s+)?uses:\s*(wordpress\/plugin-check-action@\S+)/mi', $ci, $m);
+$ci_pins = array_values(array_unique($m[1]));
+$scan_uses = preg_match('/^        uses:\s*(\S+)/m', $scan_step, $u) ? $u[1] : '';
+check("the step's uses: is ci.yml's one Plugin Check pin, a 40-hex commit ($scan_uses)",
+    count($ci_pins) === 1 && $scan_uses === $ci_pins[0] && preg_match('/@[0-9a-f]{40}$/', $scan_uses) === 1);
+preg_match_all('/^          (\S.*?)\s*$/m', $scan_step, $m);
+$scan_with = $m[1];
+$form_with = [
+    'build-dir: ${{ runner.temp }}/freemius-free/postquality', // the folder the Free check unzipped: the slug is its name
+    'categories: plugin_repo',
+    'exclude-checks: prefixing',
+    'error-severity: 7',
+    'warning-severity: 6',
+    'include-low-severity-errors: true',
+    'strict: true', // any result fails, warnings of severity 6 or more included (Decision 1)
+];
+sort($scan_with);
+sort($form_with);
+check("the step's with: holds exactly the form's arguments and strict, no slug, no exclude-directories (" . implode('; ', $scan_with) . ')',
+    $scan_with === $form_with);
+$publish_i = $order[3];
+$publish_if = $publish_i !== null && preg_match('/^        if:\s*(.*)$/m', $package_steps[$publish_i], $m) ? trim($m[1]) : '';
+check("the publish step's if holds no status function, so a red scan skips it ($publish_if)",
+    $publish_i !== null && preg_match('/\b(always|failure|cancelled|success)\s*\(/', $publish_if) !== 1);
 
 harness_exit();
