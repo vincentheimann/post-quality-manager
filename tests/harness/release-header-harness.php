@@ -48,7 +48,8 @@
  * WordPress.org does, in one step after the Free build check and its upload
  * and before the publish step. The step has the Free check's if, a uses:
  * equal to ci.yml's Plugin Check pin, exactly the upload form's with: lines
- * plus strict, and no other key (no continue-on-error); the publish step's
+ * plus strict and an empty repo-token (the action then holds no token), and
+ * no other key (no continue-on-error); the publish step's
  * if holds no status function, so a red scan skips it.
  */
 
@@ -376,6 +377,7 @@ check("the step's uses: is ci.yml's one Plugin Check pin, a 40-hex commit ($scan
 preg_match_all('/^          (\S.*?)\s*$/m', $scan_step, $m);
 $scan_with = $m[1];
 $form_with = [
+    "repo-token: ''", // no token: the action would use the job's (contents: write) only for pull-request comments
     'build-dir: ${{ runner.temp }}/freemius-free/postquality', // the folder the Free check unzipped: the slug is its name
     'categories: plugin_repo',
     'exclude-checks: prefixing',
@@ -386,7 +388,7 @@ $form_with = [
 ];
 sort($scan_with);
 sort($form_with);
-check("the step's with: holds exactly the form's arguments and strict, no slug, no exclude-directories (" . implode('; ', $scan_with) . ')',
+check("the step's with: holds exactly the form's arguments, strict and an empty repo-token, no slug, no exclude-directories (" . implode('; ', $scan_with) . ')',
     $scan_with === $form_with);
 $publish_i = $order[3];
 $publish_if = $publish_i !== null && preg_match('/^        if:\s*(.*)$/m', $package_steps[$publish_i], $m) ? trim($m[1]) : '';
