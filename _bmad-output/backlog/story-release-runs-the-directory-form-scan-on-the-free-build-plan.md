@@ -3,7 +3,7 @@ title: 'Story 131 — a release stops before it publishes when Plugin Check find
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_revision: 'b1ffba132b825d1364e4ff56979cb3b4d196ff41'
 route: 'full'
 route_source: 'pinned'
@@ -107,7 +107,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - carries exactly the `with:` lines above.
 
   Each check goes red on a copy with its line altered -- the guard.
-- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof". **Re-proven with the final step (2026-12-08, run 48100210914): not met.** 4.0.0's asset fails with bug 125's 32 findings, and the guard goes red on an empty scan. But 4.0.9's asset shows one `ERROR`, the readme's `Tested up to` behind WordPress 7.2. See Implementation Notes, "The final step's proof". The build stops for the owner.
+- [x] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof". **Re-proven with the final step (2026-12-08, run 48100210914): not met.** 4.0.0's asset fails with bug 125's 32 findings, and the guard goes red on an empty scan. 4.0.9's asset shows no `ERROR` other than the readme's `Tested up to` behind WordPress 7.2. The coordinator ruled that ERROR external and known (2026-12-08), so criterion 4 is shown. See Implementation Notes, "The final step's proof".
 - [x] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
 
 **Acceptance Criteria:**
@@ -122,7 +122,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - both logs name the Plugin Check version;
   - and a leg whose results file is empty goes red on the guard.
 
-  If 4.0.9's asset shows an `ERROR`, it is recorded here (file, line, code, severity), the build stops and the owner decides before the merge, because a red scan would hold the next release.
+  If 4.0.9's asset shows an `ERROR`, it is recorded here (file, line, code, severity), the build stops and the owner decides before the merge, because a red scan would hold the next release. The one exception is an `ERROR` the coordinator rules external and known, which is recorded apart. On 2026-12-08 that was the readme's `Tested up to: 7.1` once WordPress 7.2 was out.
 - This build ends `built`. The story is `done` after the first release run past the merge shows the scan's version line and its verdict (hitl).
 
 ## Implementation Notes
@@ -194,7 +194,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   5. Free check red: Row 13 pins the `if` with no status function and the order after the check.
   6. Scan cannot run: Row 13's keys check (no `continue-on-error`) and the publish step's `if`.
   7. Manual dispatch: Row 13 pins the `if` on `release_created`.
-- Status: stays `in-progress`. The build is halted before step 04, with criterion 4 not met.
+- Status (at that point): `in-progress`, halted before step 04, with criterion 4 not met. Superseded by the rebuild below.
 - **The diagnosis (2026-12-08, the coordinator's request under Decision 3).**
   - **The action's source first.** `action.yml` L94 resolves `build-dir` with `realpath` and L114 maps that absolute path into `.wp-env.json`. Nothing joins it to `GITHUB_WORKSPACE`, so the source did not rule out a folder in `$RUNNER_TEMP`.
   - **The run.** Throwaway workflow `story-131-scan-diagnosis.yml` (commit `f758f05`, removed by its own later commit), run 48094864505 on head `f758f05`. Four matrix legs on v4.0.0's Free asset, sha256 `776cd175…1c3b`, `sha256sum -c` OK. Each leg had `permissions: {}`, `repo-token: ''`, no secret and no environment.
@@ -269,7 +269,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
     - All 27 harness files pass on PHP 8.3.32; actionlint and PyYAML report nothing.
   - `4efd698` `docs`: the records.
   - **The guard's `if`.** It holds no status function, so GitHub applies `success()` (GitHub docs, `expressions.md`, as read for story 96): a red scan skips it, and it never runs after a failure. The action writes the results file through a `>` redirect (`action.yml` L189), so the file exists, possibly empty, whenever the scan ran.
-- **The final step's proof (2026-12-08): criterion 4 is not met, and the build stops.**
+- **The final step's proof (2026-12-08): criterion 4 is shown, with one external ERROR recorded apart.**
   - **The run.** Throwaway `story-131-final-proof.yml` (`c4387f1`, removed by its own later commit), run 48100210914 on PR #81's head `4efd698`. Each leg ran in a fresh wp-env, with `permissions: {}`, no secret and no environment, and each asset matched its release's sha256. Plugin Check was 2.2.0 on every leg, under wp-env's latest WordPress, which is 7.2 since 2026-12-08: api.wordpress.org's version check offers 7.2.
   - **Leg 1, v4.0.0, the final step** (job 147597192109):
     - The scan took 10.307 s, and its results file is 21,328 bytes: 33 `ERROR` and 40 `WARNING`. The step went red, and the guard was skipped.
@@ -281,11 +281,22 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
     - The `WARNING`s: 11 `WordPress.DB.DirectDatabaseQuery.DirectQuery`, 10 `…NoCaching` and 1 `PluginCheck.CodeAnalysis.AIProvider.DirectIntegration`, each severity 5.
     - No re-print finding: none of bug 125's codes and no other code error.
   - **Leg 3, v4.0.0, the form's arguments as a first run** (job 147597191447): the scan took 0.624 s, its results file is 0 bytes, and the step went green. Then **the guard went red**, with "Plugin Check printed nothing: the scan did not report (story 131)". So the guard is seen working.
-  - **Why the build stops.** The brief and Decision 3 stop on any `ERROR` in 4.0.9.
-    - The error is not in the re-print. WordPress 7.2 was released after the last green CI run (PR #78's, 15:40 UTC), and `postquality/readme.txt` L5 says `Tested up to: 7.1`.
-    - The same `ERROR` now turns CI's own two Plugin Check jobs red on PR #81 (run 48100210723, jobs 147598078681 and 147598078809), and on every PR until the header moves. A release would stop on it too.
-    - The fix is in `postquality/readme.txt`, under the code freeze, and the directory's form flags it as well (severity 7 is not below the form's threshold). Nothing was fixed; the owner decides.
-- Status: stays `in-progress` (stopped before step 04, with criterion 4 not met on 4.0.9's `ERROR`).
+  - **Criterion 4, per asset.** The external `ERROR` is counted apart from the rest:
+    - v4.0.0: bug 125's 32 errors, plus the `Tested up to` error.
+    - v4.0.9: 0 errors other than the `Tested up to` one.
+    - Leg 3: the guard red on an empty scan.
+    - Both logs name Plugin Check 2.2.0.
+  - **The coordinator's ruling (2026-12-08), after the first report of this proof:**
+    - The `Tested up to` ERROR is external and known: the build does not stop for it, and nothing is fixed. `postquality/readme.txt` is a shipped file under the freeze, and the owner decides on it separately.
+    - The stop rule applies only to v4.0.9 ERRORs other than this one, and there are none. So criterion 4 is shown.
+    - The ticket's literal "passes on the later one" does not hold while the readme says 7.1; the coordinator has the ticket amended.
+  - **WordPress 7.2, a real case for the new step.**
+    - On 2026-12-08, api.wordpress.org's version check (`/core/version-check/1.7/`) offers 7.2 (`upgrade` and `autoupdate`), with 7.1.5 still listed as an `autoupdate`.
+    - The last green Plugin Check runs were PR #78's at 15:40 UTC. From the proof run on (48100210914, 15:59 UTC), wp-env's latest WordPress is 7.2, and `postquality/readme.txt` L5, `Tested up to: 7.1`, is an `ERROR` of severity 7 (`outdated_tested_upto_header`).
+    - The directory's form flags it too, since severity 7 is not below its threshold.
+    - **A release cut today would be stopped by the new step on it,** before the publish step: the step doing its job on a real case.
+    - The same `ERROR` turns CI's own two Plugin Check jobs red on every PR until the header moves. On PR #81 that is run 48100210723 (jobs 147598078681, 147598078809) and, on the final head `599102b`, run 48101508928 (jobs 147602576708, 147602576755), each with the one line "Tested up to: 7.1 < 7.2. …". The coordinator saw the same on PR #80 (run 48100703614).
+- Status: `in-review`, the state work awaiting step 04 carries (step 04 sets it at its start), as in story 96. The build stops before step 04's lenses, which the coordinating session runs.
 - **Upstream report, a draft for the owner to send (not sent).** To WordPress/plugin-check, issues:
 
   > **`wp plugin check` with severity, category and exclusion options prints nothing on its first run in a fresh wp-env, then reports on a second identical run**
