@@ -117,6 +117,8 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
   - 5: the three greps find nothing; since `40f07ee` nothing changed under `postquality/`, `src/`, the icon, the lockup SVGs or the screenshots. Pass.
   - 6: `release-header-harness.php` 43 passed, 0 failed; `git diff --check 40f07ee HEAD` clean. `gh pr checks 67` on `8c59fe5`: the four checks pass; this commit's own checks are read after its push.
 
+2026-12-08, merge order: story 157's PR #66 merged first, so this story's commits were replayed on a fresh branch from main (`feat/159-banners-on-main`, no force-push) and `docs/brand.md` L76 resolved to carry both clauses; the banner files are unchanged (same hashes). The replacement PR supersedes #67.
+
 ## Plan Change Log
 
 ## Review Triage Log
