@@ -14,8 +14,8 @@
 # builds Freemius generates come back as artifacts <zip>-free.zip and
 # <zip>-pro.zip; the Pro one's root must be postquality-premium/ (story 154),
 # and the Free one is checked and diffed against bin/build-free.php. Then
-# WordPress.org's scan runs on it with the upload form's arguments (story
-# 131): any finding stops the job, so the release stays a draft.
+# Plugin Check scans it as CI's Free build job does (story 131): an error, or
+# a scan that prints nothing, stops the job, so the release stays a draft.
 # Releasing the version to customers stays an owner step.
 #
 # Last, once that check has passed (entry 8, ADR 0014 amended 2026-10-28), the
@@ -300,21 +300,24 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-      # Story 131: WordPress.org's scan of the Free build, with the upload form's
-      # arguments; strict fails on any finding, and the action gets no token, which
-      # it would use only for pull-request comments (memory/delivery-pipeline.md).
-      - name: Scan the Free build as WordPress.org does
+      # Story 131: Plugin Check on the Free build Freemius generated, with the pin
+      # and inputs of ci.yml's Free build job (Row 13 keeps them equal): an error
+      # fails the release, a warning does not. The action gets no token, which it
+      # would use only for pull-request comments (memory/delivery-pipeline.md).
+      - name: Scan the Free build with Plugin Check, as CI does
         if: needs.release-please.outputs.release_created == 'true'
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           repo-token: ''
           build-dir: ${{ runner.temp }}/freemius-free/postquality
-          categories: plugin_repo
-          exclude-checks: prefixing
-          error-severity: 7
-          warning-severity: 6
-          include-low-severity-errors: true
-          strict: true
+          exclude-directories: vendor
+
+      # Plugin Check prints a Success line when it finds nothing, so a scan that
+      # printed nothing did not report (story 131, memory/delivery-pipeline.md).
+      - name: The scan printed something
+        if: needs.release-please.outputs.release_created == 'true'
+        run: |
+          test -s "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check printed nothing: the scan did not report (story 131)"; exit 1; }
 
       # Entry 8 (ADR 0014, amended 2026-10-28): last, so the release is
       # published only once the Free build check has passed; it carries that
