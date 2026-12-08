@@ -115,7 +115,7 @@ One source, two builds, the same version number in both: the Pro build is the CI
 
 | Field | Value (read 2026-10-09) | Source / owner |
 |---|---|---|
-| Repository | github.com/vincentheimann/post-quality-manager, public since 2026-11-11 (entry 4.8) | epic-delivery-pipeline |
+| Repository | github.com/vincentheimann/postquality-plugin (`post-quality-manager` until chore 156), public since 2026-11-11 (entry 4.8) | epic-delivery-pipeline |
 | Description | the tagline in docs/brand.md (set 2026-10-09) | story 48 |
 | Topics | `wordpress-plugin`, `content-quality`, `n8n`, `ai` (set 2026-10-09; topics may name integrations, the product name may not) | story 48 |
 | Website | https://postquality.com (set 2026-10-09) | story 48 |
