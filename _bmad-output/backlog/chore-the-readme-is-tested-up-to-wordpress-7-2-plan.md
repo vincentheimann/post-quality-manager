@@ -3,13 +3,13 @@ title: 'Chore 162 — the readme says Tested up to 7.2, after a walk of the rele
 type: 'chore'
 ticket: '162'
 created: '2026-12-08'
-status: 'in-review'
+status: 'built'
 baseline_revision: 'e1040f3b8d6660ad86c79cfa6d1e09ec02dbc590'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/local-verification.md']
 ---
@@ -131,6 +131,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 - Step 03's matrix audit: every row is covered by a walk line above, all run: Site busy and Old copy registered (W0), Core update (W2), Release zip and Switch and activation (W4), REST smoke (W5), Screens and Meta box pane (W6), Deactivate, reactivate (W7), Log (W8), Restore (W9); Defect path was not triggered. No harness: the plan changes no code, and the walk is the test.
 - Status `in-review`, as story 160 handed over: step 04's review is the coordinator's and has not run (`review` and `lenses_ran` empty).
 - Screenshots for the coordinator and the owner stay in `<sp>/s162/shots/` (14 PNGs). `5-n8n-workflow.png` showed the site's webhook token in Set up by hand; the field is blacked out in the kept file, and the later shots masked token-shaped values when taken (Plan Change Log 2).
+- 2026-12-08, review: the Quick lens found nothing in the change (Review Triage Log), so the plan is `built`. It waits for the owner's merge of PR #82 (first, before #80 and #81), then the read that no release PR opened (AC5), then the owner's done word.
 
 ## Plan Change Log
 
@@ -138,6 +139,14 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 2. 2026-12-08, W6, screen 5: `5-n8n-workflow.png` showed the site's webhook token in Set up by hand's Value field. The field is blacked out in the kept PNG (Pillow), and the fourth run masked every token-shaped value when it took its shots. No token was printed.
 
 ## Review Triage Log
+
+**Pass 1 (quick lens, the session model, run by hand from the workspace root by the coordinator, 2026-12-08): no finding in the change. Nothing to patch.**
+
+What it read:
+- The diff `e8a39ca..a253d89`: seven files, the ticket, the plan, `docs/distribution.md` L41, `memory/admin-ui-rebuild.md`, `memory/lifecycle.md`, `memory/local-verification.md` and `postquality/readme.txt` L5, the only shipped line. Commit types `chore` and `docs` only.
+- The walk's screenshots, viewed: the editor meta box with its pane expanded, and Post Reviews with Details open, on WordPress 7.2.
+
+Deferred, not a finding in this change: with a row's Details open at a 1,280 px window, the Post Reviews table's columns shrink (about 840 px) and the other rows' stripes stop short of the right border. Written to `_bmad-output/initiative-post-quality-manager/deferred-work.md`; the coordinator puts it to the owner (a low bug, fixed after the freeze).
 
 ## Design Notes
 
