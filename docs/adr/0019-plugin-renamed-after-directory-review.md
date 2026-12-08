@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-07
+- Amended: 2026-12-08 (repository and clone folder renamed, see the Decision)
 
 ## Context
 
@@ -26,6 +27,7 @@ Alternatives:
 - The slug, the plugin folder, the main file and the text domain are `postquality`; the Pro build's root is `postquality-premium`, the release asset `postquality-<version>.zip`.
 - The slug is asked of the review team in the reply (story 38); the full name alone would derive the fallback. If the team refuses `postquality`, the fallback is (b), `postquality-content-review-manager`, in a second mechanical pass.
 - What keeps its name: the code prefixes and stored names (stories 88 and 91), the REST namespace and the other `pqm` names, the `class-pqm-*` files, the n8n workflow and credential names ("Post Quality — <host>", "Post Quality webhook - <host>"), the Freemius product id and public key, the GitHub repository and the `package.json` name.
+  *Amended 2026-12-08 (owner, chore 156): the GitHub repository is renamed `vincentheimann/postquality-plugin` and its clone's folder `postquality-plugin`; the `package.json` name keeps `post-quality-manager`.*
 
 ## Consequences
 
