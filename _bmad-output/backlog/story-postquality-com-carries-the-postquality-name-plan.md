@@ -3,12 +3,12 @@ title: 'postquality.com carries the PostQuality name'
 type: 'feature'
 ticket: '157'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'built'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/brand.md']
 baseline_revision: '40f07ee9114e0eea7e78263ce8b8faf37543409f'
@@ -43,7 +43,9 @@ The card PNG and the record lines that depend on the tile follow the owner's loo
 5. **Records.** The spine's live naming, lockup and capture lines change in the plugin PR; its history files stay.
 6. **`docs/brand.md` L76.** This story removes the site's clause; whichever of 157 and 159 merges second rewrites the rest.
 7. **Support policy date.** Its "Last updated" stays: only an address changes.
-8. **Header below 380 px** (owner, 2026-12-08, at the plan's checkpoint; was Open Question 1, option a): below 380 px the Menu goes to a second row, as it does below 360 px today; the header is 120 px high there. Not chosen: B on three lines.
+8. **Header below 400 px** (owner, 2026-12-08, at the look after the review; replaces the checkpoint answer below): below 400 px the Menu goes to a second row; the header is 120 px high there.
+   - Why: the review found that between 380 and about 402 px the wrapped lockup is wider than the area the 112 px margin reserves, so its clearance from the Menu depended on the system font. With a face about 7 % wider than Segoe UI (Inter, measured), the wordmark touched the Menu at 380 px and sat inside the lockup's 14 px clear space at 390 and 393 px.
+   - Superseded, the checkpoint answer (owner, 2026-12-08; was Open Question 1, option a): below 380 px the Menu goes to a second row, as it does below 360 px today; the header is 120 px high there. Not chosen then: B on three lines.
 9. **Card render** (owner, 2026-12-08, at the plan's checkpoint; was Open Question 2, option a): the card is rendered with `--disable-lcd-text` and `--force-color-profile=srgb` (`docs/brand.md` § Imagery), and the site README's render command gains both flags. Not chosen: README's command as written.
 
 ## Boundaries & Constraints
@@ -86,7 +88,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
     - B: "PostQuality" 600 + "Content Review Manager" 400.
     - C: "PostQuality" 0.46 T over "Content Review Manager" 0.31 T.
     - D: "PostQuality" 600.
-  - L495 (not in the ticket's sweep): B needs about 331 px at a 28 px tile in the system sans (345 in Inter). The header wraps it beside the Menu, and below 380 px the Menu goes to a second row (Decision 8).
+  - L495 (not in the ticket's sweep): B needs about 331 px at a 28 px tile in the system sans (345 in Inter). The header wraps it beside the Menu, and below 400 px the Menu goes to a second row (Decision 8; 380 px at the checkpoint).
   - Tile lines: the front matter's `sharing-card.tile: 96px` (L367, not in the sweep), L494's "sharing card 96 px", and L530, the Sharing card row.
 - The same folder's `EXPERIENCE.md`:
   - L16: the full name.
@@ -162,7 +164,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
 - [x] Hand over for hitl step 2, with status `in-progress`:
   - In the scratchpad: the header at 1280, 390 and 360 px (Menu closed and open at 360) and the card draft.
   - They are for the coordinator's single Claude in Chrome prompt; story 159's banner draft joins it.
-- [ ] After the look:
+- [x] After the look:
   - Site: commit the approved draft as `assets/og-card.png`, under 250 KB.
   - Plugin: one `docs:` commit with the tile lines.
   - If the owner names another tile: re-render, then look again.
@@ -224,9 +226,49 @@ Verification results. The build, renders and measurements are in the session scr
 - `gh pr checks 66`: Build admin app, PHP lint and harness sweep, Plugin Check and Free build Plugin Check pass (at `61d5cea`).
 - Look material for hitl step 2, in the scratchpad's `s157/look/`: the header at 1280, 390 and 360 px (Menu closed), at 360 px with the Menu open, and the card draft. Headless Edge clamps a window narrower than about 500 px, so the phone shots are exact-width iframes, cropped.
 
+Review (step 04, 2026-12-08): the Quick lens, run at the session model (Fable 5.2) by a read-only subagent the coordinating session launched. Two findings, both patches (Review Triage Log).
+
+Font measurements for finding 1 (headless Edge, the wordmark forced to each face, the Menu button left at 100 px):
+- The wordmark inherits `system-ui, -apple-system, "Segoe UI", …` (site.css L74), which Edge on Windows renders in Segoe UI. Installed stand-ins: Inter (for San Francisco), Arial (for Roboto), Tahoma and Verdana; Roboto and SF Pro are not installed here.
+- Clearance of wrapped B from the Menu at 380/390/393/412/430 px: Segoe UI 13.5/23.5/26.5/45.5/63.5; Inter (7.1 % wider) −0.4/9.6/12.6/31.6/49.6; Verdana (13 % wider) −12/−2/1/20/38. A face 6.9 % wider than Segoe UI touches the Menu at 380 px, 12 % at 390.
+- Letting the Menu wrap by itself (Option B) failed in its simplest form: the button and its full-width panel are one `<details>` box, so the open panel narrowed at 760–999 px and the button jumped rows on opening at 500 px.
+
+The look (owner, 2026-12-08), at the header at 1280, 390 and 360 px and the card draft: "header fine, breakpoint 400, card approved".
+- The header is approved, with the row break at 400 px (Decision 8 replaced).
+- The card is approved as rendered (91 px tile, both flags). The domain's descenders, 2 px inside the bottom margin as on the previous card, are known and accepted; no ticket.
+
+After the look and the review:
+- Site: `95ed28a` (the breakpoint, `fix(header)`), `893179e` (the approved card, `feat(card)`).
+- Plugin: `a5ca91b` (the tile lines, DESIGN.md L495 and EXPERIENCE.md L194, `docs:`).
+- `assets/og-card.png`: a byte copy of the approved draft, 62,079 bytes, sha256 `1e1235e597930f7e36a203284da3e580ec366f9498ce55529d0e48f2933f0e8a` (blob `ce9aa47`). Before the commit, the committed `_tools/og-card.html` (working tree and blob) was rendered again with the README's command: byte-identical to the draft.
+
+Verification re-run on a fresh build of `95ed28a` (scratchpad; the clone's ignored files did not change):
+- Jekyll build: exit 0.
+- Widths: 288 frames (nine pages; 320, 360, 379, 380, 390, 393, 399, 400, 412, 430, 480, 500, 760, 999, 1000 and 1280 px; Menu closed and open), no failure.
+  - No sideways scroll; B whole and never under the Menu; the nav from 1000 px.
+  - From 320 to 399 px the Menu is on the second row (header 120 px); B is on two lines up to 380 px and on one line from 390 px in Segoe UI, above the Menu row.
+  - From 400 px the Menu is beside B (header 64 px): 33.5 px clear at 400, 45.5 at 412, 63.5 at 430.
+- Old-name searches: no hit in the site source, the build, DESIGN.md, EXPERIENCE.md or `docs/policies/`.
+- Titles, `og:site_name`, `og:image:alt`, the JSON-LD `name` and the home link's label: as before.
+- One distinct `mailto:` subject, the new one; the body as Decision 2.
+- Policy diffs: empty. Icon blob: `26071af`.
+- `python -I _tools/check_cost_copy.py`: `NO PROBLEMS`.
+- `git diff --check`: clean in both clones.
+- `git diff --stat 40f07ee -- postquality src tests`: empty. `tickets.py status`: exit 0.
+- `gh pr checks 66` runs again after the push of this commit; its result goes to the coordinating session's report.
+
 ## Plan Change Log
 
+- 2026-12-08, review finding 2 (Quick lens). Trigger: `EXPERIENCE.md` L194, the `{spacing.min-viewport}` row of the breakpoint table, said lockup B and the Menu share one row at the 360 px design target. The header change makes that false, and the line was not in the Code Map. Amended: the row now says that B wraps onto two lines and that below 400 px the Menu takes a second row, two rows of 120 px from 360 px up to the 390 and 393 px phones. Known-bad state avoided: the spine contradicting the built header. KEEP: every other Code Map line as built; the frozen intent changed only in Decision 8, by the owner.
+
 ## Review Triage Log
+
+Quick lens, 2026-12-08: 2 findings. High 0, medium 1, low 1, false 0, maybe-false 0. Both routed `patch`.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|
+| 1 | Site `assets/css/site.css` L231, L938, L1018–1022: between 380 and about 402 px the wrapped lockup overflows the area the 112 px margin reserves, so its clearance from the Menu depends on the system font | medium | patch | Measured: wrapped B is 234.5 px in a 212 px area at 380 px; 13.5 px clear in Segoe UI, −0.4 in Inter, and 9.6 and 12.6 px at 390 and 393 in Inter, inside the 14 px clear space. The fix moves the breakpoint, which changed Decision 8, so it went to the owner, who chose 400 px at the look; patched in site `95ed28a`. |
+| 2 | Plugin `EXPERIENCE.md` L194: says lockup B and the Menu share one row at the 360 px design target | low | patch | Since the change the Menu sits on the second row at 360 px (measured, header 120 px). The line was outside the Code Map (Plan Change Log); reworded in `a5ca91b`. |
 
 ## Design Notes
 
@@ -242,16 +284,16 @@ Verification results. The build, renders and measurements are in the session scr
 .lockup-text { line-height: 1.2; }                                  /* two lines get room; one line looks the same */
 /* in @media (max-width: 999.98px), L937: */
 .home-link { …; margin-right: 112px; }                              /* clear of the Menu button (100 px) */
-/* L1017–1021, was 359.98 px: below 380 px, B (wrapped) on the first row, the Menu on the second */
-@media (max-width: 379.98px) { .home-link { margin-right: 0; } /* + the block's two rules, unchanged */ }
+/* L1018–1022, was 359.98 px: below 400 px (Decision 8; 379.98 px at the checkpoint), B on the first row, the Menu on the second */
+@media (max-width: 399.98px) { .home-link { margin-right: 0; } /* + the block's two rules, unchanged */ }
 ```
 
 | Width | With this CSS (today's CSS with the new name in brackets) |
 |---|---|
 | ≥ 1000 | One row: B (378 px) and the nav, 6 px to spare at 1000 |
 | 500–999 | B on one line beside the Menu |
-| 380–499 | B on two lines ("PostQuality" over "Content Review Manager"), at least 13 px from the Menu, header 64 px (B under the Menu up to about 470) |
-| 320–379 | B on two lines, the Menu on a second row, header 120 px, no sideways scroll (347 px of content at 320) |
+| 400–499 | B on two lines ("PostQuality" over "Content Review Manager"), at least 33 px from the Menu, header 64 px (B under the Menu up to about 470) |
+| 320–399 | The Menu on a second row, header 120 px, no sideways scroll (347 px of content at 320). B on two lines up to 380 px, on one line from 390 px (Segoe UI) |
 
 **Card.**
 - At a 91 px tile, B measures 1,068 px (57 px text, 34 px gap), right edge at x 1,128. At 92 px it is 1,086 px, more than the 1,080 px measure.
