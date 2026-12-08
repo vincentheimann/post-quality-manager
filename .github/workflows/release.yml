@@ -18,11 +18,14 @@
 #
 # Last, once that check has passed (entry 8, ADR 0014 amended 2026-10-28), the
 # publish step attaches the Free build to the release under the zip's name,
-# appends docs/release-notes/<version>.md when present, and publishes it,
-# shown as Latest (a pre-release only while the config sets "prerelease").
-# A red step anywhere before leaves the release a draft with its tag and no
-# zip: fix the cause and re-run the job. A re-run uploads nothing to Freemius
-# twice, and the draft's body holds no notes yet, so they are appended once.
+# appends docs/release-notes/<version>.md, and publishes it, shown as Latest
+# (a pre-release only while the config sets "prerelease"). It settles the notes
+# before anything else (bug 136): the tag's file, else main's file as it is
+# when the step runs (notes merged after the release PR), else it fails,
+# naming the file. A red step anywhere leaves the release a draft with its tag
+# and no zip: fix the cause (missing notes: merge them to main) and re-run the
+# failed job. A re-run uploads nothing to Freemius twice, and the draft's body
+# holds no notes yet, so they are appended once.
 #
 # A manual dispatch runs the package job on the chosen ref and uploads the zip
 # as a workflow artifact: no Freemius call, no tag, no release. With
@@ -296,6 +299,8 @@ jobs:
       # Entry 8 (ADR 0014, amended 2026-10-28): last, so the release is
       # published only once the Free build check has passed; it carries that
       # Free build under the release zip's name. Until then it stays a draft.
+      # Bug 136: the notes are settled before the upload, so missing notes
+      # leave the draft untouched (memory/delivery-pipeline.md).
       - name: Attach the Free build, append release notes, publish
         if: needs.release-please.outputs.release_created == 'true'
         env:
@@ -305,15 +310,24 @@ jobs:
           FREE_ZIP: ${{ steps.freemius.outputs.free }}
           NOTES: docs/release-notes/${{ steps.zip.outputs.version }}.md
         run: |
+          set -euo pipefail
+          FILE="$NOTES"
+          if [ -f "$FILE" ]; then
+            echo "Release notes: $NOTES from $TAG"
+          elif gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$NOTES?ref=main" > "$RUNNER_TEMP/notes.md"; then
+            FILE="$RUNNER_TEMP/notes.md"
+            echo "Release notes: $NOTES from main (merged after the release PR)"
+          else
+            echo "::error::$NOTES was found neither in $TAG nor on main, so the release stays a draft: merge it to main, then re-run the failed job"
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/release"
           cp "$FREE_ZIP" "$RUNNER_TEMP/release/$ZIP"
           gh release upload "$TAG" "$RUNNER_TEMP/release/$ZIP" --clobber
           BODY="$RUNNER_TEMP/release-body.md"
           gh release view "$TAG" --json body --jq .body > "$BODY"
-          if [ -f "$NOTES" ]; then
-            printf '\n' >> "$BODY"
-            cat "$NOTES" >> "$BODY"
-          fi
+          printf '\n' >> "$BODY"
+          cat "$FILE" >> "$BODY"
           # release-please flags a release as pre-release only for a
           # suffixed or 0.x version (src/manifest.ts), so the config's
           # "prerelease" key is applied here; without it (public since
