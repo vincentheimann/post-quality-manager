@@ -2,7 +2,7 @@
 Contributors: postquality
 Tags: content quality, ai, editorial, review
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Release-please: x-release-please-start-version
 Stable tag: 4.0.9
