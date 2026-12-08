@@ -24,8 +24,25 @@
 # zip: fix the cause and re-run the job. A re-run uploads nothing to Freemius
 # twice, and the draft's body holds no notes yet, so they are appended once.
 #
-# A manual dispatch runs only the package job on the chosen ref and uploads the
-# zip as a workflow artifact: no Freemius call, no tag, no release.
+# A manual dispatch runs the package job on the chosen ref and uploads the zip
+# as a workflow artifact: no Freemius call, no tag, no release. With
+# wporg_version set, it also runs the wporg job for that published version.
+#
+# Last (story 96), the wporg job brings a release's checked Free build to the
+# WordPress.org listing: after a green package job on a release, or on a
+# dispatch naming wporg_version (the first deploy, by hand). It reads the
+# published release's postquality-<version>.zip, the Free build the publish
+# step attached (a draft is refused), checks its readme's Stable tag and copies
+# the eight directory files from assets/ by name. Its mode: plan while the
+# job's SLUG is empty (no SVN command at all, the deploy step skipped); dry-run
+# while the wordpress-org environment holds no SVN_PASSWORD, or while a
+# dispatch keeps wporg_dry_run ticked (svn status logged, nothing committed);
+# live otherwise. Outside plan it refuses a build folder other than the slug and
+# a version older than the listing's newest tag, then runs the 10up deploy
+# action, pinned by commit: one SVN commit of trunk, assets/ and
+# tags/<version>. Release Confirmations hold each new tag until the owner
+# confirms it. The password reaches only the deploy step, and only in live. A
+# red job leaves the release published: fix the cause and re-run the job.
 
 name: Release
 
@@ -33,6 +50,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      wporg_version: { description: 'Deploy this published version to WordPress.org (empty: package only)', default: '' }
+      wporg_dry_run: { description: 'Dry run: commit nothing', type: boolean, default: true }
 
 permissions: {}
 
@@ -294,3 +314,56 @@ jobs:
           # 4.0.0) it reads as false.
           PRE=$(jq -r '.prerelease // false' release-please-config.json)
           gh release edit "$TAG" --notes-file "$BODY" --draft=false --prerelease="$PRE"
+
+  # Story 96 (the header's last paragraph): after the GitHub Release, never
+  # before it, and never on an unchecked build.
+  wporg:
+    name: Deploy to WordPress.org
+    needs: [release-please, package]
+    if: >-
+      always() && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true'
+      && needs.package.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''))
+    runs-on: ubuntu-latest
+    environment: wordpress-org          # SVN_PASSWORD, its one secret; deployment branches: main only
+    permissions: { contents: read }
+    env:
+      SLUG: ''                          # the listing's slug, set when the review team approves it
+      SVN_USERNAME: postquality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: plan
+        name: Pick the build, the directory files and the mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.wporg_version || needs.release-please.outputs.tag_name }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg_dry_run }}
+          HAS_PASSWORD: ${{ secrets.SVN_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          V=${V#v}; [[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$V' is not a version"; exit 1; }
+          [ "$(gh release view "v$V" --json isDraft -q .isDraft)" = false ] || { echo "::error::v$V is not a published release"; exit 1; }
+          gh release download "v$V" -p "postquality-$V.zip" -D "$RUNNER_TEMP"; sha256sum "$RUNNER_TEMP/postquality-$V.zip"
+          unzip -q "$RUNNER_TEMP/postquality-$V.zip" -d "$RUNNER_TEMP/free"; ROOT=$(ls "$RUNNER_TEMP/free")
+          grep -qx "Stable tag: $V" "$RUNNER_TEMP/free/$ROOT/readme.txt" || { echo "::error::readme.txt's Stable tag is not $V"; exit 1; }
+          mkdir -p build/wporg-assets && cp assets/{icon.svg,icon-128x128.png,icon-256x256.png,banner-772x250.png,banner-1544x500.png,screenshot-1.png,screenshot-2.png,screenshot-3.png} build/wporg-assets/
+          MODE=plan
+          if [ -n "$SLUG" ]; then
+            [ "$ROOT" = "$SLUG" ] || { echo "::error::the build's folder $ROOT is not the listing's slug $SLUG"; exit 1; }
+            sudo apt-get update -qq && sudo apt-get install -y -qq subversion > /dev/null
+            NEWEST=$(svn ls "https://plugins.svn.wordpress.org/$SLUG/tags/" | tr -d / | sort -V | tail -n 1)
+            [ -z "$NEWEST" ] || [ "$(printf '%s\n' "$NEWEST" "$V" | sort -V | tail -n 1)" = "$V" ] || { echo "::error::$V is older than $NEWEST in the listing"; exit 1; }
+            MODE=dry-run; if [ "$HAS_PASSWORD" = true ] && [ "$DRY" != true ]; then MODE=live; fi
+            [ "$MODE" = live ] || [ "$DRY" = true ] || echo "::warning::no SVN password in the wordpress-org environment: dry run"
+          fi
+          echo "v$V, slug '${SLUG:-none yet}', mode $MODE, build $ROOT/, files: $(cd build/wporg-assets && echo *)"
+          { echo "mode=$MODE"; echo "version=$V"; echo "build=$RUNNER_TEMP/free/$ROOT"; } >> "$GITHUB_OUTPUT"
+      - name: Deploy to the listing's SVN
+        if: steps.plan.outputs.mode != 'plan'
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with: { dry-run: "${{ steps.plan.outputs.mode != 'live' }}" }
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          BUILD_DIR: ${{ steps.plan.outputs.build }}
+          ASSETS_DIR: build/wporg-assets
+          SVN_PASSWORD: ${{ steps.plan.outputs.mode == 'live' && secrets.SVN_PASSWORD || 'dry-run' }}  # 2.3.0 exits on an empty one
