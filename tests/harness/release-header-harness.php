@@ -23,10 +23,13 @@
  * Row 9 (entry 8, the launch PR): ci.yml has no paths-ignore, the
  * release-please config no prerelease key, and release.yml's publish step
  * comes after the Free build check and takes steps.freemius.outputs.free.
- * Bug 136 pins the step's notes lines: set -euo pipefail, the tag's file
- * tested first, else main's copy fetched through the API, else an error and
- * exit 1, all before gh release upload and gh release edit, and the notes
- * appended unconditionally after one blank line.
+ * Bug 136 pins the step's if, its NOTES binding and its whole script, block
+ * after block from run: | to the last line: set -euo pipefail, the tag's file
+ * (regular, non-empty, no symlink), else main's copy read through the API,
+ * else an error and exit 1, an empty copy failing too, then the upload, the
+ * body with the notes after one blank line, and the edit that publishes it.
+ * No continue-on-error on the step or the package job, and --draft=false
+ * appears once in the file.
  * Row 1 (bug 151): Plugin URI and Author URI are both set and differ, since
  * WordPress.org's upload form refuses equal values, and Plugin URI is not a
  * WordPress.org address (the header handbook forbids one there).
@@ -213,29 +216,62 @@ check('release.yml: the publish step comes after "Check the Free build Freemius 
 check("release.yml: the publish step's env takes steps.freemius.outputs.free",
     preg_match('/^\s+[A-Z_]+:\s*\$\{\{\s*steps\.freemius\.outputs\.free\s*\}\}\s*$/m', $publish) === 1);
 // Bug 136: the notes come from the tag, else from main, else the step fails, all before the release is touched.
-$publish_raw = explode("\n", $publish);
-$publish_lines = array_map('trim', $publish_raw);
+$publish_lines = array_map('trim', explode("\n", $publish));
 $at = static fn(string $line) => array_search($line, $publish_lines, true);
-$next_are = static fn($i, array $lines) => $i !== false && array_slice($publish_lines, $i + 1, count($lines)) === $lines;
-check('publish step: set -euo pipefail', $at('set -euo pipefail') !== false);
-$tag_at = $at('if [ -f "$FILE" ]; then');
-check("publish step: the tag's file is tested first and logged (FILE=\"\$NOTES\", then if [ -f \"\$FILE\" ])",
-    $tag_at !== false && ($publish_lines[$tag_at - 1] ?? '') === 'FILE="$NOTES"'
-    && $next_are($tag_at, ['echo "Release notes: $NOTES from $TAG"']));
-$main_at = $at('elif gh api -H \'Accept: application/vnd.github.raw+json\' "repos/$GITHUB_REPOSITORY/contents/$NOTES?ref=main" > "$RUNNER_TEMP/notes.md"; then');
-check("publish step: else main's copy is read through the API, used only when gh exits 0, and logged",
-    $main_at !== false && $tag_at !== false && $main_at > $tag_at
-    && $next_are($main_at, ['FILE="$RUNNER_TEMP/notes.md"', 'echo "Release notes: $NOTES from main (merged after the release PR)"', 'else']));
-$error_at = $at('echo "::error::$NOTES was found neither in $TAG nor on main, so the release stays a draft: merge it to main, then re-run the failed job"');
-check('publish step: else an error names the file and the re-run, then exit 1',
-    $error_at !== false && $main_at !== false && $error_at > $main_at && $next_are($error_at, ['exit 1', 'fi']));
-$upload_at = array_key_first(array_filter($publish_lines, static fn($l) => str_starts_with($l, 'gh release upload ')));
-$edit_at = array_key_first(array_filter($publish_lines, static fn($l) => str_starts_with($l, 'gh release edit ')));
-check('publish step: the notes are settled before gh release upload and gh release edit',
-    $error_at !== false && $upload_at !== null && $edit_at !== null && $error_at < $upload_at && $error_at < $edit_at);
-$append_at = array_search('          cat "$FILE" >> "$BODY"', $publish_raw, true); // at the script's own indentation: inside no if
-check('publish step: the notes are appended unconditionally, after one blank line',
-    $append_at !== false && ($publish_raw[$append_at - 1] ?? '') === '          printf \'\n\' >> "$BODY"');
+check("publish step: its if and its NOTES binding, exactly",
+    $at("if: needs.release-please.outputs.release_created == 'true'") !== false
+    && $at('NOTES: docs/release-notes/${{ steps.zip.outputs.version }}.md') !== false);
+$package_job = preg_match('/^  package:\n(.*?)(?=^  \S|\z)/ms', $release, $j) ? $j[1] : ''; // the job, up to the next two-space line
+check('no continue-on-error on the publish step nor on the package job',
+    $package_job !== '' && preg_match('/^    continue-on-error:/m', $package_job) !== 1 && !str_contains($publish, 'continue-on-error'));
+check('--draft=false appears once in release.yml, in the publish step', substr_count($release, '--draft=false') === 1 && str_contains($publish, '--draft=false'));
+// The script, pinned whole: each block is found by its first line and must directly follow the line named before it.
+$edit_line = 'gh release edit "$TAG" --notes-file "$BODY" --draft=false --prerelease="$PRE"';
+$script_blocks = [
+    'set -euo pipefail, the first line of its script' => ['run: |', ['set -euo pipefail']],
+    "the tag's file first, only a regular, non-empty file and no symlink, logged" => ['set -euo pipefail', [
+        'FILE="$NOTES"',
+        'if [ -f "$FILE" ] && [ -s "$FILE" ] && [ ! -L "$FILE" ]; then',
+        'echo "Release notes: $NOTES from $TAG"',
+    ]],
+    "else main's copy, read through the API at refs/heads/main, used only when gh exits 0, logged" => ['echo "Release notes: $NOTES from $TAG"', [
+        'elif gh api -H \'Accept: application/vnd.github.raw+json\' "repos/$GITHUB_REPOSITORY/contents/$NOTES?ref=refs/heads/main" > "$RUNNER_TEMP/notes.md"; then',
+        'FILE="$RUNNER_TEMP/notes.md"',
+        'echo "Release notes: $NOTES from main (merged after the release PR)"',
+        'else',
+    ]],
+    'else an error naming the file and the re-run, then exit 1' => ['else', [
+        'echo "::error::$NOTES was found neither in $TAG nor on main, so the release stays a draft: merge it to main, then re-run the failed job"',
+        'exit 1',
+        'fi',
+    ]],
+    'an empty copy fails too, right after the fi' => ['fi', [
+        '[ -s "$FILE" ] || { echo "::error::$NOTES is empty on main, so the release stays a draft: write the notes into it on main, then re-run the failed job"; exit 1; }',
+    ]],
+    'then nothing but the upload, the body (the release\'s text, one blank line, the notes, unconditionally) and the edit that publishes it' => [
+        '[ -s "$FILE" ] || { echo "::error::$NOTES is empty on main, so the release stays a draft: write the notes into it on main, then re-run the failed job"; exit 1; }', [
+        'mkdir -p "$RUNNER_TEMP/release"',
+        'cp "$FREE_ZIP" "$RUNNER_TEMP/release/$ZIP"',
+        'gh release upload "$TAG" "$RUNNER_TEMP/release/$ZIP" --clobber',
+        'BODY="$RUNNER_TEMP/release-body.md"',
+        'gh release view "$TAG" --json body --jq .body > "$BODY"',
+        'printf \'\n\' >> "$BODY"',
+        'cat "$FILE" >> "$BODY"',
+        '# release-please flags a release as pre-release only for a',
+        '# suffixed or 0.x version (src/manifest.ts), so the config\'s',
+        '# "prerelease" key is applied here; without it (public since',
+        '# 4.0.0) it reads as false.',
+        'PRE=$(jq -r \'.prerelease // false\' release-please-config.json)',
+        $edit_line,
+    ]],
+];
+foreach ($script_blocks as $name => [$after, $lines]) {
+    $i = $at($lines[0]);
+    check("publish step: $name", $i !== false && $i > 0 && $publish_lines[$i - 1] === $after
+        && array_slice($publish_lines, $i, count($lines)) === $lines);
+}
+$edit_at = $at($edit_line);
+check("publish step: the edit is the script's last line", $edit_at !== false && array_filter(array_slice($publish_lines, $edit_at + 1)) === []);
 
 echo "Row 10 — the slug is postquality: the Text Domain names the folder, and no old slug ships (story 154)\n";
 $text_domain = (string) header_value($data, 'Text Domain');
