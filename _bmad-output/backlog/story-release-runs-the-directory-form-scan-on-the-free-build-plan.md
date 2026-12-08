@@ -3,7 +3,7 @@ title: 'Story 131 — a release stops before it publishes when Plugin Check find
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 baseline_revision: 'b1ffba132b825d1364e4ff56979cb3b4d196ff41'
 route: 'full'
 route_source: 'pinned'
@@ -51,6 +51,15 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 2. Plugin Check is the latest release, as the directory and CI take it; the action's plugin list in the log names its version. Not chosen: a pinned version.
 3. Criterion 4 is shown by a throwaway job in this story's PR. It runs the same action with the same inputs on the v4.0.0 and v4.0.9 Free release assets, downloaded from the public releases with no secret and no environment, after checking each asset's sha256 against the release's recorded digest. Its own commit adds it, and a later commit removes it before the PR leaves draft (about 6 Actions minutes). Freemius's re-print of the renamed 4.0.9 code has never been scanned: if the job finds anything there, the findings (file, line, code, severity) are recorded in this plan, the build stops, nothing in shipped code is fixed, and the owner decides before the merge. Not chosen: a Local replay.
 4. The upload form's other checks are out of scope. Its one gap stays a known gap, recorded in Design Notes, with no ticket: the header comment's fields after the re-print, where only `Version` is checked. Not chosen: a check of `process_upload()`'s offline content checks on the Free build.
+
+**Decisions 5–8 (owner, 2026-12-08, at the plan change's checkpoint, through the coordinating session: "plan change approved as recommended").** The plan change is approved and kept whole. Decision 4+n answers the plan change's Open Question n, each with option A:
+5. The job keys are `build`, `scan` and `package`, with `package` displayed as "Publish the release". `wporg` stays byte-identical, so `package` runs on a dispatch with every step skipped. Not chosen: the key `publish` with `wporg` changed.
+6. A Freemius version left pending by a red scan, guard or Free check is never set Released. Deleting it stays the owner's choice in the dashboard, with no instruction. Not chosen: asking the owner to delete it.
+7. The three residual risks are accepted and recorded in `memory/delivery-pipeline.md`. Not chosen: pinning the build job's actions in this story.
+   - A compromised scan can lie about its own verdict, but it can change no byte and reach no secret.
+   - The runtime token can write Actions cache entries; the only cache is guarded by npm's lockfile integrity.
+   - The build job's tag-pinned actions stay as they are today.
+8. The proof is the five legs A–E as written, about 15 Actions minutes: a throwaway workflow in its own commit, removed by a later commit. Leg D tampers with an artifact of its own run only. Not chosen: fewer legs.
 
 ## Boundaries & Constraints
 
@@ -458,6 +467,8 @@ Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the 
     - the publish job keeps the key `package` and must run on a dispatch with every step skipped (Open Question 1);
     - the download goes by `artifact-ids`, because a name can be re-pointed by an `overwrite` from another job.
 
+- Checkpoint of the plan change (owner, 2026-12-08, through the coordinating session): approved and kept whole. The four Open Questions are answered with option A each; the answers are Decisions 5–8 in the frozen block, and the section is gone (its text stays in `5c03ff9`). The build starts on `feat/131-directory-scan-after-136` without waiting for chore 162; the branch is replayed once on the main that carries it, before review.
+
 ## Plan Change Log
 
 - 2026-12-08, the base moved. The plan's commit `4784713` sits on `feat/131-release-runs-the-directory-scan`, cut from `f2caffd`; main moved to `adfa961` (records only: `docs/user-paths.md`, `memory/MEMORY.md` L20, `memory/user-paths.md`, the initiative files, ticket 119). By the house rule (never rebase, never force-push), the build runs on a fresh branch `feat/131-directory-scan-on-main` from `adfa961`, with the plan's commit cherry-picked as `01f252b`; the first branch stays as pushed. Every Code Map line number was re-read on `adfa961` and holds: none of the mapped files changed.
@@ -663,25 +674,6 @@ Where the download puts a single artifact fetched by ID (directly in `path`, or 
 **Skipped:**
 - CI `strict` (owner, 2026-11-16).
 - The SVN import's own checks (`Update URI`, `Requires Plugins`): the header carries neither. Add them when it does.
-
-## Open Questions
-
-1. **The jobs' names.**
-   - **A (recommended):** `build`, `scan` and `package`, with `package` displayed as "Publish the release". The key `package` is what keeps `wporg`, and Row 12, byte-identical. It also means `package` must run on a dispatch with every step skipped, because `wporg` requires `needs.package.result == 'success'`.
-   - **B:** the key `publish`, with `wporg`'s `needs` and `if` changed to match. That changes story 96's job and Row 12, which the owner's frame excludes.
-2. **A Freemius version left by a red scan, guard or Free check.**
-   - The repository holds no fact on what deleting a pending Freemius version does. `/release` step 7 names deletion only as the owner's choice in one case, a wrong Pro root. The pipeline does not need it either: the next patch has a new version number, so `tags/latest.json` differs and the job uploads.
-   - **A (recommended):** `/release` step 8 says the orphan stays pending and is never set Released. Deleting it stays the owner's choice in the dashboard, with no instruction.
-   - **B:** step 8 asks the owner to delete it. That needs a read of Freemius's documentation first.
-3. **The residual risks, to accept and record in `memory/delivery-pipeline.md`.**
-   - **A (recommended): accept all three.**
-     - **The verdict's integrity.** A compromised scan can pass a build it should fail, or fail one it should pass. It cannot change the bytes or reach a secret.
-     - **Actions cache entries.** `ACTIONS_RUNTIME_TOKEN`, which every job holds, can save cache entries in `main`'s scope. The only cache in this repository is `ci.yml`'s npm cache, and `npm ci` checks every tarball against `package-lock.json`'s integrity hashes, so a planted entry fails the install.
-     - **The build job's actions.** It still runs `actions/checkout@v7`, `setup-node@v7` and `upload-artifact@v7` by tag, with the secrets, as today; the life cycle record tracks them.
-   - **B:** pin the build job's actions by commit too, as one more task in this story.
-4. **The proof's size.**
-   - **A (recommended):** the five legs in Verification, about 15 Actions minutes, and what they leave for the first real release.
-   - **B:** fewer legs, with more left to that release.
 
 ## Verification
 
