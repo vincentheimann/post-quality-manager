@@ -73,7 +73,7 @@ Owner decision 2026-10-12 (story 51).
 
 ### Lockup
 
-Owner decisions 2026-10-22/23 (story 57's UX pass, picked on the band; story 86 build brief D2). Specs from the site's design spine (`_bmad-output/initiative-post-quality-manager/ux-postquality-website/DESIGN.md` § Lockup); first applied on postquality.com (story 86). The wordmark follows the name of 2026-12-07 (story 154, Decision 7): "PostQuality" 600 + "Content Review Manager" 400, B on one line, C stacked; the owner looks at a draft of the band and the banners before their images are committed (the artwork PR); the site follows in its own story.
+Owner decisions 2026-10-22/23 (story 57's UX pass, picked on the band; story 86 build brief D2). Specs from the site's design spine (`_bmad-output/initiative-post-quality-manager/ux-postquality-website/DESIGN.md` § Lockup); first applied on postquality.com (story 86). The wordmark follows the name of 2026-12-07 (story 154, Decision 7): "PostQuality" 600 + "Content Review Manager" 400, B on one line, C stacked; the owner looks at a draft of the band and the banners before their images are committed (the artwork PR); postquality.com carries it since story 157.
 
 | Variant | Anatomy | Where |
 |---|---|---|
@@ -115,7 +115,7 @@ Owner delegation 2026-10-24 (story 41).
 
 ## Naming
 
-_Owner decision 2026-12-07 (story 154, [ADR 0019](adr/0019-plugin-renamed-after-directory-review.md)), replacing the decision of 2026-10-08 (story 10: "Post Quality Manager", short form "Post Quality", slug `post-quality-manager`, which this section had called permanent). WordPress.org's pre-review of 4.0.8 (2026-11-25) judged that name too generic. The WordPress.org slug is a one-way door: it names the plugin folder, the main file, the text domain and the directory URL, and it can never change once the listing is approved. The display name can change later; the slug cannot. Story 154 applied these rules to the plugin, its tooling and its records; the website follows in its own story._
+_Owner decision 2026-12-07 (story 154, [ADR 0019](adr/0019-plugin-renamed-after-directory-review.md)), replacing the decision of 2026-10-08 (story 10: "Post Quality Manager", short form "Post Quality", slug `post-quality-manager`, which this section had called permanent). WordPress.org's pre-review of 4.0.8 (2026-11-25) judged that name too generic. The WordPress.org slug is a one-way door: it names the plugin folder, the main file, the text domain and the directory URL, and it can never change once the listing is approved. The display name can change later; the slug cannot. Story 154 applied these rules to the plugin, its tooling and its records; story 157 applied them to postquality.com._
 
 | Surface | Use | Example |
 |---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: postquality.com
-description: 'The public website of Post Quality Manager. Direction "Navy and check": the brand icon''s navy, white and green carry the page; the plugin appears only inside framed screenshots.'
+description: 'The public website of PostQuality Content Review Manager. Direction "Navy and check": the brand icon''s navy, white and green carry the page; the plugin appears only inside framed screenshots.'
 status: draft
 updated: 2026-10-22
 sources:
@@ -373,7 +373,7 @@ components:
 
 # postquality.com — Design Spine
 
-How the public website of Post Quality Manager looks. The tokens come from the chosen direction, [Navy and check](.working/direction-navy-and-check.html) (not a markup reference; overrides in EXPERIENCE.md § Inspiration & Anti-patterns), and the lockup sheet, [logo-lockups.html](.working/logo-lockups.html) (overridden: band-strip header, navy links, white footer, 404 as a Text page), as amended by the owner's later decisions in [.memlog.md](.memlog.md). The comparison the owner picked from is [compare-home-first-screens.html](.working/compare-home-first-screens.html). This spine wins on conflict with those files. Behaviour lives in [EXPERIENCE.md](EXPERIENCE.md). Open visual points are marked `[NOTE FOR UX]`; the key-screen mocks (`/pricing/`, `/docs/`, phone Menu) settle them; Text pages stay spine-only. All page copy quoted here is draft: the final copy comes from story 60 (copywriting) once story 53's messaging exists.
+How the public website of PostQuality Content Review Manager looks. The tokens come from the chosen direction, [Navy and check](.working/direction-navy-and-check.html) (not a markup reference; overrides in EXPERIENCE.md § Inspiration & Anti-patterns), and the lockup sheet, [logo-lockups.html](.working/logo-lockups.html) (overridden: band-strip header, navy links, white footer, 404 as a Text page), as amended by the owner's later decisions in [.memlog.md](.memlog.md). The comparison the owner picked from is [compare-home-first-screens.html](.working/compare-home-first-screens.html). This spine wins on conflict with those files. Behaviour lives in [EXPERIENCE.md](EXPERIENCE.md). Open visual points are marked `[NOTE FOR UX]`; the key-screen mocks (`/pricing/`, `/docs/`, phone Menu) settle them; Text pages stay spine-only. All page copy quoted here is draft: the final copy comes from story 60 (copywriting) once story 53's messaging exists.
 
 **Build overrides (2026-10-23):** [build-brief.md](build-brief.md) wins over this spine where they differ: the header and footer lockups are the icon SVG plus live text in the system sans (D2; the outlined SVG stays with story 41), images ship as WebP + PNG (D14), the pack cards carry a who-it-is-for line (D13). Story 86 builds it.
 
@@ -400,9 +400,9 @@ The palette is the icon's three colours plus cool neutrals derived from the navy
 | `{colors.navy-hi}` | #263a59 | Hover fill of the secondary button, the requirement line's fill, the Pro card's inner rule | White 11.46:1 · `ink-muted-on-dark` 7.07:1 |
 | `{colors.hover-on-navy}` | #e8edf3 | Hover fill of the primary button on dark | Navy 12.27:1 |
 | `{colors.ink-body}` | #2a3649 | Body text on light surfaces | 12.19:1 on white · 11.16:1 on `tint` |
-| `{colors.ink-muted}` | #50575e | Muted text on light: "Manager" in lockups B and C, the footer lockup D, kickers, section leads, captions, plan footnotes, footer text | 7.33:1 on white · 6.71:1 on `tint` |
+| `{colors.ink-muted}` | #50575e | Muted text on light: "Content Review Manager" in lockups B and C, the footer lockup D, kickers, section leads, captions, plan footnotes, footer text | 7.33:1 on white · 6.71:1 on `tint` |
 | `{colors.ink-lead-on-navy}` | #dfe6ef | Hero lead paragraph, price period | 11.49:1 on navy |
-| `{colors.ink-muted-on-dark}` | #c3ccd9 | Muted text on dark: "Manager" in B and C, the eyebrow, the status and version line, the action note, muted text on the Pro card, the sharing card's domain | 8.91:1 on navy · 7.07:1 on `navy-hi` · 5.62:1 on `band` |
+| `{colors.ink-muted-on-dark}` | #c3ccd9 | Muted text on dark: "Content Review Manager" in B and C, the eyebrow, the status and version line, the action note, muted text on the Pro card, the sharing card's domain | 8.91:1 on navy · 7.07:1 on `navy-hi` · 5.62:1 on `band` |
 | `{colors.tint}` | #f3f5f8 | Alternate section background, plan note, flow-diagram strip | Navy 13.22:1 · `ink-muted` 6.71:1 |
 | `{colors.hairline}` | #d6dce5 | Decorative card borders, table row rules and the footer rule. Never on an interactive element | Non-text, decorative (1.38:1 on white) |
 | `{colors.frame-bar}` / `frame-line` / `frame-dot` | #f7f8fa / #cfd5de / #c3c9d2 | The browser bar drawn around each screenshot | — |
@@ -480,9 +480,9 @@ One fixed brand asset, independent of the site layout, in sans to match the plug
 
 | Variant | Status | Anatomy | Where |
 |---|---|---|---|
-| **B** | **Primary** | Icon + "Post Quality" 600 `{colors.navy}` + "Manager" 400 `{colors.ink-muted}`. On dark: `{colors.white}` + `{colors.ink-muted-on-dark}`, on `{colors.band}` | Header (every page, desktop and phone), the sharing card. It is the full name for the first-mention rule and stresses the short form, which is the domain |
-| **C** | Responsive | Stacked: "Post Quality" 0.46 T over "Manager" 0.31 T, 0.17 T between lines | Not used on the site; kept in `docs/brand.md` for square spots elsewhere (tile 40 px+) |
-| **D** | Responsive | Icon + "Post Quality" 600 | Only where the full name is already on the page: the footer (20 px tile, text in `{colors.ink-muted}`), a second mention |
+| **B** | **Primary** | Icon + "PostQuality" 600 `{colors.navy}` + "Content Review Manager" 400 `{colors.ink-muted}`. On dark: `{colors.white}` + `{colors.ink-muted-on-dark}`, on `{colors.band}` | Header (every page, desktop and phone), the sharing card. It is the full name for the first-mention rule and stresses the short form, which is the domain |
+| **C** | Responsive | Stacked: "PostQuality" 0.46 T over "Content Review Manager" 0.31 T, 0.17 T between lines | Not used on the site; kept in `docs/brand.md` for square spots elsewhere (tile 40 px+) |
+| **D** | Responsive | Icon + "PostQuality" 600 | Only where the full name is already on the page: the footer (20 px tile, text in `{colors.ink-muted}`), a second mention |
 | **F** | Responsive | Icon alone | Favicon (16, 32), the 404 page (64), avatars, the 128 / 256 / 512 px files, the Freemius product image, anything under a 20 px tile |
 | E | **Rejected** | B set in a serif | A second wordmark would read as a second brand |
 
@@ -492,7 +492,7 @@ Specs, in units of T (the tile's side):
 - Gap icon → text 0.375 T (12 px at a 32 px tile, 10.5 px at 28, 7.5 px at 20; round to whole pixels).
 - Clear space 0.5 T on all four sides; F alone keeps 0.25 T where a platform adds no padding of its own.
 - Sizes in use: header 32 px (desktop), 28 px (phone); footer 20 px; 404 icon 64 px; sharing card 96 px; favicon 16 and 32 px; plugin and Freemius files 128, 256, 512 px.
-- Minimums: one-line wordmarks 20 px tile (text 12.6 px); C 40 px. Below that, or where the width does not fit (B needs about 210 px at a 28 px tile), only F remains, down to 16 px. The header never drops to F: below 360 px it wraps, lockup B on the first line, the Menu on the second.
+- Minimums: one-line wordmarks 20 px tile (text 12.6 px); C 40 px. Below that, or where the width does not fit (B needs about 331 px at a 28 px tile in the system sans, 345 px in Inter), only F remains, down to 16 px. The header never drops to F: it wraps B beside the Menu ("PostQuality" over "Content Review Manager"), and below 380 px the Menu goes to a second row.
 
 **The icon on navy.** The tile is #1b2a41; on a #1b2a41 surface it disappears (1.00:1). Rule: **the tile never sits directly on navy.** On any dark surface the lockup sits on `{colors.band}` (tile vs band 1.59:1, white text 9.11:1). The icon file stays identical everywhere. A 1 px white keyline (outside the tile) is the fallback only for a dark surface that cannot be recoloured, and only from a 48 px tile upward.
 

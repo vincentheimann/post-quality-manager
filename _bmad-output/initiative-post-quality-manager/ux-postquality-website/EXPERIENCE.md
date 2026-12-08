@@ -13,7 +13,7 @@ sources:
 
 # postquality.com — Experience Spine
 
-How the public website of Post Quality Manager works: its pages, actions, states and visitor journeys (story 57). Visual rules live in [DESIGN.md](DESIGN.md), whose tokens are cited by path in braces, such as `{colors.navy}`. Composition references: [direction-navy-and-check.html](.working/direction-navy-and-check.html) (home page before and after launch, phone) and [logo-lockups.html](.working/logo-lockups.html) (header, footer, favicon, sharing card). Neither is a markup reference, and **this spine wins on conflict** with both (overrides under Inspiration & Anti-patterns). Key-screen mocks: `/pricing/` on sale (comparison table, currency switch, pack cards, FAQ), `/docs/` (Getting started, Getting n8n), the phone Menu; Text pages stay spine-only. All copy is draft until story 60 writes it from story 53's messaging; repeated strings live once in Voice and Tone → Copy strings, cited in *italics*.
+How the public website of PostQuality Content Review Manager works: its pages, actions, states and visitor journeys (story 57). Visual rules live in [DESIGN.md](DESIGN.md), whose tokens are cited by path in braces, such as `{colors.navy}`. Composition references: [direction-navy-and-check.html](.working/direction-navy-and-check.html) (home page before and after launch, phone) and [logo-lockups.html](.working/logo-lockups.html) (header, footer, favicon, sharing card). Neither is a markup reference, and **this spine wins on conflict** with both (overrides under Inspiration & Anti-patterns). Key-screen mocks: `/pricing/` on sale (comparison table, currency switch, pack cards, FAQ), `/docs/` (Getting started, Getting n8n), the phone Menu; Text pages stay spine-only. All copy is draft until story 60 writes it from story 53's messaging; repeated strings live once in Voice and Tone → Copy strings, cited in *italics*.
 
 **Build overrides (2026-10-23):** [build-brief.md](build-brief.md) § 2–4 wins over this spine where they differ: since build 2 also D17–D22 (pricing leads with the packs; one hero button with a "What you need first ↓" link instead of **Check what you need**; plain buy notes and site answer; Pro support within 5 business days; the signature opens a new tab); the copy deck replaces § Copy strings and the page copy, the home order is hero → pillars → What you need → How it works → Free and Pro → closing action, and the interest email's body names its page. Story 86 builds it.
 
@@ -50,7 +50,7 @@ Secondary actions on the home page: **Check what you need** (jumps to the What y
 
 Where the actions lead:
 
-- **Interest email:** `mailto:hello@postquality.com?subject=Tell%20me%20when%20Post%20Quality%20Manager%20is%20available&body=Please%20tell%20me%20once%20when%20Post%20Quality%20Manager%20is%20on%20WordPress.org.` One link, one subject, shown until the WordPress.org listing; since 4.0.0 (2026-11-11) it is the second action beside **Get the free plugin**. One list, one message on the listing day (`docs/distribution.md` launch plan, day L) saying Pro is on sale, then each address is deleted (privacy § 3 once updated).
+- **Interest email:** `mailto:hello@postquality.com?subject=Tell%20me%20when%20PostQuality%20Content%20Review%20Manager%20is%20available&body=Please%20tell%20me%20once%20when%20PostQuality%20Content%20Review%20Manager%20is%20on%20WordPress.org.` One link, one subject, shown until the WordPress.org listing; since 4.0.0 (2026-11-11) it is the second action beside **Get the free plugin**. One list, one message on the listing day (`docs/distribution.md` launch plan, day L) saying Pro is on sale, then each address is deleted (privacy § 3 once updated).
 - **Get the free plugin:** `/#need`. The What you need block ends with **Install from WordPress.org**, or, before the listing, **Download from GitHub** to the latest release (`github_release_url`; the repository went public first, 4.0.0 on 2026-11-11, postquality.com#18). Until the free plugin was installable, the free action was the interest email, so no install button pointed to nothing.
 - **Buy for N sites:** the hosted Freemius checkout for that pack in the shown currency. Three visible buttons, with the nine pricing IDs from `docs/distribution.md` behind them.
 
@@ -68,7 +68,7 @@ Every visitor need has a page: seeing the product, requirements, getting n8n, co
 Microcopy. The brand posture is in DESIGN.md § Brand & Style; the rules come from `docs/brand.md`.
 
 - **Voice:** professional and analytical, an encouraging colleague. Action-oriented, with clear verbs on buttons; frames issues as optimisation; concise. No accusatory framing, jargon, patronising praise, "Success! …" or hype words ("revolutionary", "supercharge").
-- **Naming:** first mention **Post Quality Manager**, then **Post Quality**; one name per sentence. The header lockup B counts as the first mention, and the hero lead names it in full again; on every other page the h1 or lead names Post Quality Manager in text once ("Post Quality Manager Pro pricing"). Never "PQM", "PQ" or "Content Quality".
+- **Naming:** first mention **PostQuality Content Review Manager**, then **PostQuality**; one name per sentence. The header lockup B counts as the first mention, and the hero lead names it in full again; on every other page the h1 or lead names PostQuality Content Review Manager in text once ("PostQuality Content Review Manager Pro pricing"). The site's title is the full name, so every browser-tab title, the sharing tags and the home page's product data carry it (story 157). Never "PQM", "PQ" or "Content Quality".
 - **Tagline,** verbatim wherever it appears (footer, sharing card): "Score every post, see what to fix next and keep your back-catalog sharp. AI content reviews, stored and tracked in WP Admin."
 - **Third parties:** no trademark in the name, tagline or imagery. Their names appear in plain text where a fact needs them ("your own n8n", "an Anthropic API key"). An "X for Y" description is allowed ("AI content reviews for WordPress").
 - **A reason beside each action:** every primary action carries an action note or footnote that says what happens next.
@@ -109,7 +109,7 @@ Behaviour. Visual specs live in DESIGN.md § Components under the same names.
 
 | Component | Where | Behavioural rules |
 |---|---|---|
-| Lockup | Header, footer, 404, favicon, sharing card | The header lockup links to `/` with `aria-label="Post Quality Manager, home"` around an `aria-hidden="true"` SVG, so the name is read once. The footer lockup D is not a link; the 404 icon takes `alt=""`. Variant per spot as in DESIGN.md → Lockup; never F in the header. |
+| Lockup | Header, footer, 404, favicon, sharing card | The header lockup links to `/` with `aria-label="PostQuality Content Review Manager, home"` around an `aria-hidden="true"` SVG, so the name is read once. The footer lockup D is not a link; the 404 icon takes `alt=""`. Variant per spot as in DESIGN.md → Lockup; never F in the header. |
 | Header | Every page (`/docs/`, Text pages and 404 included) | As in On every page. Plain links. |
 | Menu disclosure | Header, below `{spacing.bp-medium}` | Native `<details>`/`<summary>` labelled "Menu", opening Features, Pricing, Docs, Support, then the site-wide action. Closed on every page load. The panel is in flow, so nothing is covered when focus leaves it or when Back restores it open. No script. |
 | Skip link | First focusable element of every page | "Skip to content" targets `<main id="main" tabindex="-1">`. `<header>` holds only the lockup, the nav and the action; the hero starts `main`. Off-screen until focused, never `display: none`. |
@@ -221,10 +221,10 @@ Four screenshots, in this order (owner, story 57 Q8):
 | 3 | The setup guide's three values | `/` (How it works, step 1) and Getting started |
 | 4 | Post Reviews list | `/docs/` |
 
-- Screenshot 1 takes the *Dashboard caption* and an alt true of both crops, figures from the final capture, e.g. "Post Quality Dashboard: average score 71; 3 Major revision, 9 Needs revision, 14 Not analyzed, 22 Ready to ship; Fix next led by a post scored 42."
+- Screenshot 1 takes the *Dashboard caption* and an alt true of both crops, figures from the final capture, e.g. "PostQuality Dashboard: average score 71; 3 Major revision, 9 Needs revision, 14 Not analyzed, 22 Ready to ship; Fix next led by a post scored 42."
 - Made once on the Local sandbox with fictional demo content, and reused for the WordPress.org listing, the README and Freemius. No video or click-through tour for now.
 - The site ships real images, each exported at the sizes it is shown, because GitHub Pages does no image processing. The HTML mocks in the direction file are placeholders until then.
-- Before use, check that the screens show today's labels: an earlier Dashboard mockup still read "Content Quality" (pre-naming drift), and a capture must read "Post Quality". No third-party logo in the frame, including the WordPress logo in the admin bar.
+- Before use, check that the screens show today's labels: an earlier Dashboard mockup still read "Content Quality" (pre-naming drift), and a capture must read "PostQuality"; the home hero's Dashboard capture keeps the 4.0.8 menu label until story 96 recaptures it. No third-party logo in the frame, including the WordPress logo in the admin bar.
 
 ## Content sources and drift checks
 
