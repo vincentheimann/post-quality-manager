@@ -163,6 +163,50 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - The Collisions line names story 160's edit of `docs/distribution.md` L58.
   - `/release` step 9, the SVN row of `docs/distribution.md` and `memory/delivery-pipeline.md` say the same.
 - Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review.
+- Step 04, the patches (2026-12-08). The coordinating session ran two lenses, its Quick lens and an adversarial one that read `deploy.sh` at the pinned commit; it triaged every finding and routed ten patches. Done by the implementer:
+  1. **The job's `if`** is `!cancelled() && needs.package.result == 'success' && ((push && release_created) || (dispatch && wporg_version))`. A cancelled run never deploys, and a dispatch needs a green `package` too.
+     - GitHub's docs (`content/actions/reference/workflows-and-actions/expressions.md`, `github/docs` at `b32e08f`, read 2026-12-08): "A default status check of `success()` is applied unless you include one of these functions." The same page recommends `if: ${{ !cancelled() }}` as the alternative to `always()`.
+     - The `needs` reusable says a skipped need skips the job "unless the jobs use a conditional expression that causes the job to continue". So a skipped `release-please` on a dispatch no longer skips the job.
+  2. **Fail closed.** `EVENT: ${{ github.event_name }}` was added. The mode is `live` only when `HAS_PASSWORD` is exactly `true` and either `EVENT` is exactly `push` or it is `workflow_dispatch` with `DRY` exactly `false`. The warning fires when `HAS_PASSWORD` is not exactly `true`.
+  3. **A pre-release is refused:** `--json isDraft,isPrerelease -q '.isDraft or .isPrerelease'`, "vX is not a published stable release".
+  4. **A version already tagged** (newest or not) says "v<v> is already in the listing: nothing to deploy", keeps `MODE=plan` and ends green, before the older-version guard. The action's own bail stays as the second line of defence.
+     - The frozen matrix row "Version already in the listing" names the action's message. The outcome (exit 0, nothing changed, it says the version is there) is kept, and the message is now the job's own. The frozen text is unchanged.
+  5. **One deploy at a time:** `concurrency: { group: wordpress-org, cancel-in-progress: false }`. GitHub's docs (`actions-group-concurrency.md`) say a newer queued job cancels an older pending one in the group; `queue: max` would keep both and is not used (recorded in memory).
+  6. **The header** now says the password "is passed only to the deploy step". It also says the listing's `assets/` mirrors the eight files, so a hand-added SVN asset is removed at the next deploy, and that a dispatch for a version older than the run's ref stages that ref's directory files.
+  7. **Row 12** grows from 15 checks to 33 (the harness from 58 to 76), with 19 new or rewritten checks:
+     - the job's `if` compared whole, and `needs` split out of it;
+     - concurrency, and `SLUG` bound to `''` or a slug (so the approval PR needs no harness edit);
+     - the word `secrets` in the file only as `secrets.FREEMIUS_API_TOKEN` ×1 and `secrets.SVN_PASSWORD` ×2;
+     - the bindings `V`, `DRY`, `EVENT`, `VERSION` and `BUILD_DIR` (`HAS_PASSWORD` and `ASSETS_DIR` were already pinned);
+     - eight guard lines: `set -euo pipefail`, the version, draft or pre-release, Stable tag, `MODE=plan`, root = slug, older, the mode rule;
+     - the already-there branch and its place before the older guard.
+
+     One edit per new check, on a copy of the file, turns exactly that check red: 20 edits for 19 checks, since the secrets check got both a `toJSON(secrets)` and a `secrets['…']` edit. The first round's 7 edits still redden theirs.
+  8. **Records:** `docs/distribution.md` L56 names story 150 (Decision 7); `memory/lifecycle.md`'s CI row names the 10up action and the `wporg` job's checkout pin.
+  9. **Checks (a) and (b)** were added to the owner's order here, to `/release` step 9, to the SVN row and to the PR body.
+  10. **`AGENTS.md` L30** is not edited: an entry was appended to the initiative's `deferred-work.md`.
+- Re-verified after the patches:
+  - YAML parses. actionlint 1.7.12 reports no finding (shellcheck integration off, as before).
+  - shellcheck 0.11.0 reports nothing on the plan step, with or without the exclusions. The two pre-existing `package` notes are unchanged.
+  - All 27 harnesses are green.
+  - Sixteen stubbed cases ran on the plan step extracted from the committed file (`39fc1c1`), with the 4.0.9 asset; the `gh` stub answers v4.0.8 as a pre-release:
+    1. push, slug empty: `plan`, 0 `svn` calls;
+    2. push, no password: `dry-run` with the warning;
+    3. push with the password: `live`;
+    4. dispatch, box ticked: `dry-run`;
+    5. dispatch, box unticked: `live`;
+    6. `DRY` empty: `dry-run`;
+    7. `DRY=True`: `dry-run`;
+    8. event `schedule`: `dry-run`;
+    9. `HAS_PASSWORD=True`: `dry-run` with the warning;
+    10. tagged and newest: green, `plan`, "already in the listing";
+    11. tagged but not newest: green, `plan`, "already in the listing";
+    12. older than 4.0.10: refused;
+    13. fallback slug: refused;
+    14. 9.9.9: refused, "not a published stable release";
+    15. a pre-release: refused;
+    16. malformed version: refused.
+  - A cancelled or red `package` is decided by the job's `if`, not by the script: `!cancelled()` is false on a cancelled run, and `needs.package.result == 'success'` is false when `package` failed, was skipped or was cancelled. Either way the job is skipped.
 - Not changed, for the record: `docs/distribution.md` L158, a dated open marker of 2026-10-09 ("story 38 uploads them"); the ticket lists it among its records at done. ADR 0014 L21 stays as written; ADRs are amended, never rewritten.
 
 ## Plan Change Log
@@ -243,6 +287,8 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
 **The owner's order (replaces hitl 1–2; since 2026-12-08 the ticket's hitl steps 1–4 say the same).**
 1. Before this build is merged, create the environment `wordpress-org`: deployment branches `main` only, no required reviewers, no secret yet. A run that names a missing environment creates it without that limit (GitHub docs).
+
+   Check (a), by the coordinating session with a read-only `gh api` call, recorded, and before any password is stored: the environment is read back. It exists, its deployment branch policy is exactly `main`, and it holds no secret yet.
 2. After story 38's approval:
    - merge the approval PR;
    - dispatch a dry run for the approved version and read `svn status`.
@@ -253,6 +299,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
    From then on every release run is live, the automatic one included. That is why story 160 gates this step, not only the first dispatch.
 4. Right after step 3, before another release is published:
+   - check (b), by the coordinating session, read-only, recorded: the repository's secret names are read back before the first live deploy. `SVN_PASSWORD` must never exist as a repository or organisation secret, because GitHub falls back to those and any branch's workflow file can read a repository secret;
    - dispatch with `wporg_dry_run` unticked, then confirm: criteria 2 and 5;
    - dispatch it again: criterion 4;
    - confirm each new version from the emailed link; at the first release after approval, check criteria 1 and 7.
