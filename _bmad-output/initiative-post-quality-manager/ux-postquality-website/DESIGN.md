@@ -364,7 +364,7 @@ components:
     foreground: '{colors.navy}'
   sharing-card:
     size: 1200 x 630 px
-    tile: 96px
+    tile: 91px
     background: '{colors.navy}'
     lockup-surface: '{colors.band}'
     tagline: '{colors.white}'
@@ -491,8 +491,8 @@ Specs, in units of T (the tile's side):
 - Wordmark size 0.63 T, so the cap height (about 0.44 T) matches the outer diameter of the Q's ring; caps centred on the tile.
 - Gap icon → text 0.375 T (12 px at a 32 px tile, 10.5 px at 28, 7.5 px at 20; round to whole pixels).
 - Clear space 0.5 T on all four sides; F alone keeps 0.25 T where a platform adds no padding of its own.
-- Sizes in use: header 32 px (desktop), 28 px (phone); footer 20 px; 404 icon 64 px; sharing card 96 px; favicon 16 and 32 px; plugin and Freemius files 128, 256, 512 px.
-- Minimums: one-line wordmarks 20 px tile (text 12.6 px); C 40 px. Below that, or where the width does not fit (B needs about 331 px at a 28 px tile in the system sans, 345 px in Inter), only F remains, down to 16 px. The header never drops to F: it wraps B beside the Menu ("PostQuality" over "Content Review Manager"), and below 380 px the Menu goes to a second row.
+- Sizes in use: header 32 px (desktop), 28 px (phone); footer 20 px; 404 icon 64 px; sharing card 91 px; favicon 16 and 32 px; plugin and Freemius files 128, 256, 512 px.
+- Minimums: one-line wordmarks 20 px tile (text 12.6 px); C 40 px. Below that, or where the width does not fit (B needs about 331 px at a 28 px tile in the system sans, 345 px in Inter), only F remains, down to 16 px. The header never drops to F: it wraps B beside the Menu ("PostQuality" over "Content Review Manager"), and below 400 px the Menu goes to a second row.
 
 **The icon on navy.** The tile is #1b2a41; on a #1b2a41 surface it disappears (1.00:1). Rule: **the tile never sits directly on navy.** On any dark surface the lockup sits on `{colors.band}` (tile vs band 1.59:1, white text 9.11:1). The icon file stays identical everywhere. A 1 px white keyline (outside the tile) is the fallback only for a dark surface that cannot be recoloured, and only from a 48 px tile upward.
 
@@ -527,7 +527,7 @@ Specs, in units of T (the tile's side):
 | **FAQ** | One disclosure per question, the question as the summary (no heading inside), all closed. Summaries full width, min-height 44 px, the marker changing shape when open. `[NOTE FOR UX]` The summary's look is settled in the `/pricing/` mock. |
 | **Text page** | `/support/`, the policies, 404. h1 `{typography.headline}` (`headline-mobile` on phones), navy on white, no band; body `{typography.body}` `{colors.ink-body}`, measure max 720 px; h2 `{typography.title}`, h3 `{typography.title-sm}`; standard bullets `{spacing.gap-sm}` apart. 404: icon F at 64 px, h1 "Page not found", three links, a primary button on light. |
 | **Footer** | White, hairline top rule. Left: lockup D at 20 px, muted, not a link; the tagline verbatim in `{typography.body-sm}` `{colors.ink-muted}`, max 460 px. Right: policy links (Privacy, Terms, Refund, Support) in navy 600, the address hello@postquality.com in bold. Bottom row under a hairline, `{typography.legal}` muted: the no-cookies line and "© 2026 Vincent Heimann · GPL-2.0-or-later". |
-| **Sharing card** | og:image, 1200 × 630, built once as a static PNG, dark version: `{colors.navy}` card, lockup B at a 96 px tile on `{colors.band}`, the tagline verbatim at 40 px in white, the domain in `{colors.ink-muted-on-dark}`, a 60 px safe margin; no screenshot, no third-party mark. (The sheet drew lockup A, not adopted.) |
+| **Sharing card** | og:image, 1200 × 630, built once as a static PNG, dark version: `{colors.navy}` card, lockup B on one line at a 91 px tile (text 57 px, gap 34 px: the largest tile inside the margins with the full name, story 157) on `{colors.band}`, the tagline verbatim at 40 px in white, the domain in `{colors.ink-muted-on-dark}`, a 60 px safe margin; no screenshot, no third-party mark. (The sheet drew lockup A, not adopted.) |
 
 ## Do's and Don'ts
 
