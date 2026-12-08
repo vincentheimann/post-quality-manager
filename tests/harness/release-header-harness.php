@@ -34,7 +34,9 @@
  * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
  * with a space ships only in the n8n names the story keeps: the workflow's and
  * the webhook credential's, and the provisioning message naming that workflow.
- * Row 12 (story 96): release.yml's wporg job pins every uses: by a 40-hex
+ * Row 12 (story 96): release.yml's wporg job runs on a release only after a
+ * green package job, or on a dispatch naming wporg_version, in the environment
+ * wordpress-org with contents: read; it pins every uses: by a 40-hex
  * commit; secrets.SVN_PASSWORD appears in .github/ only in that job, in the
  * plan step's boolean and the deploy step's live-bound env; the deploy step
  * runs only outside mode plan and as a dry run outside mode live; the plan
@@ -258,6 +260,13 @@ $wporg_steps = preg_split('/^      - /m', $wporg); // [the job's head, step 1, s
 $plan_step = array_values(array_filter($wporg_steps, static fn($s) => str_starts_with($s, "id: plan\n")))[0] ?? '';
 $deploy_step = array_values(array_filter($wporg_steps, static fn($s) => str_contains($s, 'uses: 10up/action-wordpress-plugin-deploy@')))[0] ?? '';
 check('release.yml has a wporg job with a plan step and a deploy step', $wporg !== '' && $plan_step !== '' && $deploy_step !== '');
+$wporg_head = preg_replace('/\s+/', ' ', $wporg_steps[0]); // the job's keys before its steps, whitespace collapsed
+check('the wporg job needs release-please and package, and runs on a release only after a green package job, or on a dispatch naming wporg_version',
+    str_contains($wporg_head, 'needs: [release-please, package]')
+    && str_contains($wporg_head, "github.event_name == 'push' && needs.release-please.outputs.release_created == 'true' && needs.package.result == 'success'")
+    && str_contains($wporg_head, "github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''"));
+check('the wporg job runs in the environment wordpress-org with contents: read alone',
+    preg_match('/ environment: wordpress-org /', $wporg_head) === 1 && str_contains($wporg_head, ' permissions: { contents: read } '));
 preg_match_all('/^\s*(?:-\s+)?uses:\s*(\S+)/m', $wporg, $m);
 check('every uses: of the wporg job is pinned by a 40-hex commit (' . implode(', ', $m[1]) . ')',
     count($m[1]) >= 2 && array_filter($m[1], static fn($u) => preg_match('/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/', $u) !== 1) === []);
