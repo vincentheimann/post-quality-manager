@@ -3,7 +3,7 @@ title: 'postquality.com carries the PostQuality name'
 type: 'feature'
 ticket: '157'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -43,6 +43,8 @@ The card PNG and the record lines that depend on the tile follow the owner's loo
 5. **Records.** The spine's live naming, lockup and capture lines change in the plugin PR; its history files stay.
 6. **`docs/brand.md` L76.** This story removes the site's clause; whichever of 157 and 159 merges second rewrites the rest.
 7. **Support policy date.** Its "Last updated" stays: only an address changes.
+8. **Header below 380 px** (owner, 2026-12-08, at the plan's checkpoint; was Open Question 1, option a): below 380 px the Menu goes to a second row, as it does below 360 px today; the header is 120 px high there. Not chosen: B on three lines.
+9. **Card render** (owner, 2026-12-08, at the plan's checkpoint; was Open Question 2, option a): the card is rendered with `--disable-lcd-text` and `--force-color-profile=srgb` (`docs/brand.md` § Imagery), and the site README's render command gains both flags. Not chosen: README's command as written.
 
 ## Boundaries & Constraints
 
@@ -84,7 +86,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
     - B: "PostQuality" 600 + "Content Review Manager" 400.
     - C: "PostQuality" 0.46 T over "Content Review Manager" 0.31 T.
     - D: "PostQuality" 600.
-  - L495 (not in the ticket's sweep): B needs about 331 px at a 28 px tile in the system sans (345 in Inter). The header wraps it beside the Menu, and below 380 px the Menu goes to a second row (Open Question 1).
+  - L495 (not in the ticket's sweep): B needs about 331 px at a 28 px tile in the system sans (345 in Inter). The header wraps it beside the Menu, and below 380 px the Menu goes to a second row (Decision 8).
   - Tile lines: the front matter's `sharing-card.tile: 96px` (L367, not in the sweep), L494's "sharing card 96 px", and L530, the Sharing card row.
 - The same folder's `EXPERIENCE.md`:
   - L16: the full name.
@@ -130,7 +132,7 @@ Lines were checked on 2026-12-08 against plugin `40f07ee` and site `cd786a9230aa
 - `README.md`:
   - L3: the full name.
   - L25: the capture check reads "PostQuality". It also says that the home hero's `dashboard` capture keeps the 4.0.8 menu label until story 96, without quoting the old name.
-  - L23: Open Question 2.
+  - L23: the render command gains `--disable-lcd-text` and `--force-color-profile=srgb` (Decision 9).
 - These follow without an edit:
   - footer lockup D;
   - the card's alt text (`head.html` L11 = title + description);
@@ -188,6 +190,10 @@ Plan-phase checks (scratchpad only; the site clone stayed unchanged):
 - The widths and the card figures in Design Notes are headless Edge measurements with the new name.
 - The cost-copy check prints `NO PROBLEMS`.
 
+Checkpoint (owner, 2026-12-08): the plan approved and kept whole (step 02's "Keep full plan"). The owner answered both Open Questions at the checkpoint, (a) each; the answers are Decisions 8 and 9 in the frozen block, and the Open Questions section is gone.
+
+Implementation by an Opus subagent; the coordinating session (Fable 5.2) set the frame, read the plan and runs the final checks.
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -220,7 +226,7 @@ Plan-phase checks (scratchpad only; the site clone stayed unchanged):
 **Card.**
 - At a 91 px tile, B measures 1,068 px (57 px text, 34 px gap), right edge at x 1,128. At 92 px it is 1,086 px, more than the 1,080 px measure.
 - The band shrinks by 5 px.
-- Render the draft at 1200 × 630 with README's command (Open Question 2).
+- Render the draft at 1200 × 630 with README's command and the two flags (Decision 9).
 - Check:
   - the font is Segoe UI;
   - the right edge is at most x 1,140;
@@ -271,12 +277,3 @@ Plan-phase checks (scratchpad only; the site clone stayed unchanged):
 **Manual checks:**
 - The owner (step 2): the header at a desktop width and a phone width, Menu open and closed, and the card draft.
 - Step 4, live: each page's tab title, description, sharing tags and interest link, and the live card's hash against the committed PNG.
-
-## Open Questions
-
-1. **The header below 380 px** (the 360 px design target and 375 px phones). Lockup B wrapped (235 px) and the Menu (100 px) do not fit side by side in 328 px.
-   - (a) Recommended: below 380 px the Menu goes to a second row, as it does below 360 px today. The header is then 120 px high there. DESIGN.md L495 and the CSS comment say 380 px.
-   - (b) Not chosen: B wraps onto three lines ("PostQuality" / "Content Review" / "Manager"), which keeps the Menu on the first row down to about 332 px but splits the name's second part.
-2. **How the card is rendered.**
-   - (a) Recommended: add `docs/brand.md` § Imagery's `--disable-lcd-text` and `--force-color-profile=srgb`. Today's card shows ClearType colour fringes: 5,813 tinted pixels in the tagline alone. Site README L23's example gains both flags; that line is outside the ticket's README lines.
-   - (b) Not chosen: README's command as written, as story 86 rendered the card.
