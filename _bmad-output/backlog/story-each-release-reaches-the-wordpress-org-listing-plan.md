@@ -223,6 +223,13 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
     16. malformed version: refused.
   - A cancelled or red `package` is decided by the job's `if`, not by the script: `!cancelled()` is false on a cancelled run, and `needs.package.result == 'success'` is false when `package` failed, was skipped or was cancelled. Either way the job is skipped.
 - Not changed, for the record: `docs/distribution.md` L158, a dated open marker of 2026-10-09 ("story 38 uploads them"); the ticket lists it among its records at done. ADR 0014 L21 stays as written; ADRs are amended, never rewritten.
+- **After the merge: the environment and the two test runs (2026-12-08):**
+  - The owner created the environment `wordpress-org` before the merge. Check (a), read back by the coordinating session through the API: required reviewer the owner, "Prevent self-review" off, the administrators' bypass off, one deployment branch rule, the branch `main`, no environment secret. The repository's only secret is `FREEMIUS_API_TOKEN`, so `SVN_PASSWORD` exists nowhere.
+  - The owner merged PR #70 (main `4c6b696`) and gave the go for the two runs. The coordinating session dispatched them on `main`, one after the other, each with `wporg_dry_run` ticked; the owner approved each deploy job on its run page.
+  - Run 48072036064, `wporg_version` 4.0.9: `package` succeeded, the release-please job was skipped, the `wporg` job waited for the owner's approval, then succeeded. Its line read `v4.0.9, slug 'none yet', mode plan, build postquality/, files: banner-1544x500.png banner-772x250.png icon-128x128.png icon-256x256.png icon.svg screenshot-1.png screenshot-2.png screenshot-3.png`. The zip's sha256 was `c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76`. The step "Deploy to the listing's SVN" was skipped.
+  - Run 48074454379, `wporg_version` 9.9.9: `package` succeeded, the `wporg` job waited for the owner's approval, then failed at the plan step with "v9.9.9 is not a published stable release" (exit 1). The deploy step was skipped.
+  - What these runs settle from the Design Notes' "Unverified" list: `environment:` works with `contents: read` alone; the job waits for the required reviewer in plan mode too; on a dispatch the skipped release-please job does not skip `wporg` under `!cancelled()`; the expressions for `V`, `DRY`/`EVENT` and the deploy step's `if` render as designed in plan mode.
+  - Still unverified until the listing exists: the dry-run and live modes on a real SVN repository, the SVN server's own commit checks, WordPress.org's update matching, whether a pending release can be discarded, and a branch dispatch being refused by the environment (not tried).
 
 ## Plan Change Log
 
@@ -379,4 +386,4 @@ Review of 2026-12-08. Two lenses ran on Fable 5.2 as read-only subagents launche
 
 **Manual checks (if no CLI):**
 - After the merge, with the owner's go, two dispatches on `main`. `wporg_version` 4.0.9: green, mode `plan`, the sha256 above, eight file names, the deploy step skipped. `wporg_version` 9.9.9: red, "v9.9.9 is not a published release" (since the review's patches: "not a published stable release").
-- Each of the two waits for the owner's approval of the `wporg` job (Decision 3 as amended), and both need the owner's go first.
+- Each of the two waits for the owner's approval of the `wporg` job (Decision 3 as amended), and both need the owner's go first. Done 2026-12-08, both as expected: see Implementation Notes, "After the merge".
