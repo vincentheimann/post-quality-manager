@@ -1,0 +1,33 @@
+# THROWAWAY (story 131, Decision 8): the three-job proof, five legs A-E, each
+# calling story-131-proof-leg.yml in this run. No secret, no environment, every
+# job permissions: {}. Leg D tampers only with an artifact of this run. Both
+# files are removed by a later commit.
+
+name: Story 131 three-job proof (throwaway)
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  leg-a:
+    name: A, clean
+    uses: ./.github/workflows/story-131-proof-leg.yml
+    with: { leg: a, tag: v4.0.9, asset: postquality-4.0.9.zip, sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76, patch_tested: true }
+  leg-b:
+    name: B, ERROR
+    uses: ./.github/workflows/story-131-proof-leg.yml
+    with: { leg: b, tag: v4.0.9, asset: postquality-4.0.9.zip, sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76 }
+  leg-c:
+    name: C, no report
+    uses: ./.github/workflows/story-131-proof-leg.yml
+    with: { leg: c, tag: v4.0.9, asset: postquality-4.0.9.zip, sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76, patch_tested: true, scan_form: true }
+  leg-d:
+    name: D, tamper by the scan
+    uses: ./.github/workflows/story-131-proof-leg.yml
+    with: { leg: d, tag: v4.0.9, asset: postquality-4.0.9.zip, sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76, patch_tested: true, tamper: true }
+  leg-e:
+    name: E, wrong digest
+    uses: ./.github/workflows/story-131-proof-leg.yml
+    with: { leg: e, tag: v4.0.9, asset: postquality-4.0.9.zip, sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76, patch_tested: true, wrong_digest: true }
