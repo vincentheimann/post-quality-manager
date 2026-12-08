@@ -1,0 +1,114 @@
+# THROWAWAY (story 131, Decision 3, with Decision 1 as renegotiated on
+# 2026-12-08): release.yml's final scan step and its guard, each leg in a fresh
+# wp-env. Leg 1: v4.0.0 (bug 125's 32 errors expected). Leg 2: v4.0.9 (open).
+# Leg 3: the form's arguments as a first run, which printed nothing twice before
+# (runs 48092246208 and 48094864505), so the guard is seen red. Public downloads,
+# each checked against its release's sha256. Removed by its own later commit.
+
+name: Story 131 final-step proof (throwaway)
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  scan:
+    name: Leg ${{ matrix.leg }}, ${{ matrix.tag }}, ${{ matrix.scan }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: 1
+            tag: v4.0.0
+            asset: post-quality-manager-4.0.0.zip
+            sha256: 776cd175f513597c0282cdaaedd47a6a6b9f320c29710c3a28c1bc28d1b14c3b
+            scan: the final step
+          - leg: 2
+            tag: v4.0.9
+            asset: postquality-4.0.9.zip
+            sha256: c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76
+            scan: the final step
+          - leg: 3
+            tag: v4.0.0
+            asset: post-quality-manager-4.0.0.zip
+            sha256: 776cd175f513597c0282cdaaedd47a6a6b9f320c29710c3a28c1bc28d1b14c3b
+            scan: the form's arguments
+    steps:
+      - name: Download the Free asset and check its sha256
+        id: asset
+        env:
+          TAG: ${{ matrix.tag }}
+          ASSET: ${{ matrix.asset }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$ASSET" "https://github.com/vincentheimann/postquality-plugin/releases/download/$TAG/$ASSET"
+          echo "$SHA256  $RUNNER_TEMP/$ASSET" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/free"
+          unzip -q "$RUNNER_TEMP/$ASSET" -d "$RUNNER_TEMP/free"
+          ROOTS=$(ls "$RUNNER_TEMP/free")
+          [ "$(wc -l <<<"$ROOTS")" = 1 ] || { echo "::error::more than one root"; exit 1; }
+          echo "Root folder (the slug): $ROOTS"
+          echo "dir=$RUNNER_TEMP/free/$ROOTS" >> "$GITHUB_OUTPUT"
+          echo "slug=$ROOTS" >> "$GITHUB_OUTPUT"
+
+      - name: Scan the Free build with Plugin Check, as CI does
+        if: matrix.leg != 3
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          repo-token: ''
+          build-dir: ${{ steps.asset.outputs.dir }}
+          exclude-directories: vendor
+
+      - name: Scan with the form's arguments, a first run
+        if: matrix.leg == 3
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          repo-token: ''
+          build-dir: ${{ steps.asset.outputs.dir }}
+          categories: plugin_repo
+          exclude-checks: prefixing
+          error-severity: 7
+          warning-severity: 6
+          include-low-severity-errors: true
+
+      - name: The scan printed something
+        run: |
+          test -s "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check printed nothing: the scan did not report (story 131)"; exit 1; }
+
+      - name: Record the results
+        if: always() && steps.asset.outcome == 'success'
+        env:
+          SLUG: ${{ steps.asset.outputs.slug }}
+        run: |
+          F="$RUNNER_TEMP/plugin-check-results.txt"
+          cat > "$RUNNER_TEMP/summary.py" <<'PY'
+          import collections, json, os, sys
+          path, label = sys.argv[1], sys.argv[2]
+          if not os.path.exists(path):
+              print(label, "no file"); sys.exit(0)
+          text = open(path, encoding="utf-8").read()
+          items, cur = [], None
+          for line in text.splitlines():
+              if line.startswith("FILE: "):
+                  cur = line[6:]
+              elif line.startswith("["):
+                  for r in json.loads(line):
+                      r["file"] = cur
+                      items.append(r)
+          print(label, "bytes", os.path.getsize(path), "items", len(items), "first line:", (text.splitlines() or [""])[0][:80])
+          print(label, "types", dict(collections.Counter(r["type"] for r in items)))
+          for (t, c, s), n in sorted(collections.Counter((r["type"], r["code"], str(r.get("severity", "-"))) for r in items).items()):
+              print(label, "code", t, c, "severity", s, "count", n)
+          for r in items:
+              if r["type"] == "ERROR":
+                  print(label, "error", r["file"], r.get("line"), r["code"], "severity", r.get("severity", "-"))
+          PY
+          python3 "$RUNNER_TEMP/summary.py" "$F" RESULT
+          if grep -q '"type":"ERROR"' "$F" 2>/dev/null || grep -q '"type":"WARNING"' "$F" 2>/dev/null; then
+            wp-env run cli wp plugin check "$SLUG" --format=json --exclude-directories=vendor --fields=line,type,code,severity --require=./wp-content/plugins/plugin-check/cli.php > "$RUNNER_TEMP/severity.txt"
+            python3 "$RUNNER_TEMP/summary.py" "$RUNNER_TEMP/severity.txt" SEVERITY
+          fi
