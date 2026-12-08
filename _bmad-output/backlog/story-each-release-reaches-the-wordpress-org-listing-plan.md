@@ -166,6 +166,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - Decision 6's ticket is story 160, "The Dashboard screenshot carries the PostQuality name". The frozen block still says "a ticket of its own", because step 03 makes it read-only.
   - The owner's order now gates the password on story 160 and Release Confirmations, since a stored password makes every release run live.
   - The Collisions line names story 160's edit of `docs/distribution.md` L58.
+  - Story 161 gates hitl step 3 beside story 160 (owner, 2026-12-08, "161 gates 96, keep story"); it is not in `after`, like story 160.
   - `/release` step 9, the SVN row of `docs/distribution.md` and `memory/delivery-pipeline.md` say the same.
 - Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review. Superseded by `built` below.
 - Step 04 (2026-12-08): the lenses.
@@ -348,12 +349,12 @@ Review of 2026-12-08. Two lenses ran on Fable 5.2 as read-only subagents launche
 2. After story 38's approval:
    - merge the approval PR;
    - dispatch a dry run for the approved version, approve the job, and read `svn status`.
-3. Once story 160 (the Dashboard screenshot's recapture, Decision 6) is done:
+3. Once story 160 (the Dashboard screenshot's recapture, Decision 6) and story 161 (the deploy refuses any zip but the checked Free build; owner, 2026-12-08) are done:
    - Turn on Release Confirmations. Per the Meta Trac help text this is on the plugin page's Advanced view, and turning them off takes a request to the plugins team.
    - Check that the account's mailbox reaches the owner directly. The handbook rules out shared and support inboxes, and that mailbox is also the support address.
    - Then generate the SVN password and store it as the environment's one secret.
 
-   From then on every approved release run is live, the automatic one included. That is why story 160 gates this step, not only the first dispatch.
+   From then on every approved release run is live, the automatic one included. That is why stories 160 and 161 gate this step, not only the first dispatch.
 4. Right after step 3, before another release is published:
    - check (b), by the coordinating session, read-only, recorded: the repository's secret names are read back before the first live deploy. `SVN_PASSWORD` must never exist as a repository or organisation secret, because GitHub falls back to those and any branch's workflow file can read a repository secret;
    - dispatch with `wporg_dry_run` unticked, approve the job once its event, version and box read right, then confirm from the email: criteria 2 and 5;
