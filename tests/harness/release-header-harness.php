@@ -34,6 +34,12 @@
  * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
  * with a space ships only in the n8n names the story keeps: the workflow's and
  * the webhook credential's, and the provisioning message naming that workflow.
+ * Row 12 (story 96): release.yml's wporg job pins every uses: by a 40-hex
+ * commit; secrets.SVN_PASSWORD appears in .github/ only in that job, in the
+ * plan step's boolean and the deploy step's live-bound env; the deploy step
+ * runs only outside mode plan and as a dry run outside mode live; the plan
+ * step stages eight names from assets/ (the icons 128 and 256 square, the
+ * banners 772 x 250 and 1544 x 500) into the folder the deploy step reads.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
@@ -245,5 +251,45 @@ foreach ([$plugin_dir, $root . '/src'] as $dir) {
 }
 check('no "Post Quality" in postquality/ (vendor/ aside) or src/ outside the kept n8n names'
     . ($spaced_name ? ' (found at ' . implode(', ', $spaced_name) . ')' : ''), $spaced_name === []);
+
+echo "Row 12 — release.yml's wporg job: pinned steps, the password's reach, the modes, the eight directory files (story 96)\n";
+$wporg = preg_match('/^  wporg:\n(.*?)(?=^  \S|\z)/ms', $release, $j) ? $j[1] : ''; // the job, up to the next job key
+$wporg_steps = preg_split('/^      - /m', $wporg); // [the job's head, step 1, step 2, …]
+$plan_step = array_values(array_filter($wporg_steps, static fn($s) => str_starts_with($s, "id: plan\n")))[0] ?? '';
+$deploy_step = array_values(array_filter($wporg_steps, static fn($s) => str_contains($s, 'uses: 10up/action-wordpress-plugin-deploy@')))[0] ?? '';
+check('release.yml has a wporg job with a plan step and a deploy step', $wporg !== '' && $plan_step !== '' && $deploy_step !== '');
+preg_match_all('/^\s*(?:-\s+)?uses:\s*(\S+)/m', $wporg, $m);
+check('every uses: of the wporg job is pinned by a 40-hex commit (' . implode(', ', $m[1]) . ')',
+    count($m[1]) >= 2 && array_filter($m[1], static fn($u) => preg_match('/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/', $u) !== 1) === []);
+$secret_elsewhere = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/.github', FilesystemIterator::SKIP_DOTS)) as $f) {
+    $rel = str_replace('\\', '/', substr((string) $f, strlen($root) + 1));
+    $text = str_replace("\r", '', (string) file_get_contents((string) $f));
+    if ($rel === '.github/workflows/release.yml' && $wporg !== '') {
+        $text = str_replace($wporg, '', $text); // the job's own mentions are pinned below
+    }
+    if (str_contains($text, 'secrets.SVN_PASSWORD')) {
+        $secret_elsewhere[] = $rel;
+    }
+}
+check('secrets.SVN_PASSWORD is named nowhere in .github/ outside the wporg job'
+    . ($secret_elsewhere ? ' (found in ' . implode(', ', $secret_elsewhere) . ')' : ''), $secret_elsewhere === []);
+check('the wporg job names secrets.SVN_PASSWORD twice: the plan step\'s boolean and the deploy step\'s live-bound env',
+    substr_count($wporg, 'secrets.SVN_PASSWORD') === 2
+    && preg_match("/^\s+HAS_PASSWORD:\s*\\$\{\{\s*secrets\.SVN_PASSWORD != ''\s*\}\}\s*$/m", $plan_step) === 1
+    && preg_match("/^\s+SVN_PASSWORD:\s*\\$\{\{\s*steps\.plan\.outputs\.mode == 'live' && secrets\.SVN_PASSWORD \|\| 'dry-run'\s*\}\}\s*(#.*)?$/m", $deploy_step) === 1);
+check("the deploy step runs only outside mode plan (if: steps.plan.outputs.mode != 'plan')",
+    preg_match("/^\s+if:\s*steps\.plan\.outputs\.mode != 'plan'\s*$/m", $deploy_step) === 1);
+check("the deploy step is a dry run outside mode live (dry-run: steps.plan.outputs.mode != 'live')",
+    preg_match("/dry-run:\s*\"\\$\{\{\s*steps\.plan\.outputs\.mode != 'live'\s*\}\}\"/", $deploy_step) === 1);
+$staged = preg_match('/cp assets\/\{([^}]*)\} build\/wporg-assets\//', $plan_step, $m) ? explode(',', $m[1]) : [];
+check('the plan step stages eight names from assets/ (' . implode(', ', $staged) . ')', count(array_unique($staged)) === 8);
+$missing = array_filter($staged, static fn($n) => !is_file($root . '/assets/' . $n));
+check('each staged name is a file in assets/' . ($missing ? ' (missing: ' . implode(', ', $missing) . ')' : ''), $staged !== [] && $missing === []);
+check('the deploy step reads the staged folder (ASSETS_DIR: build/wporg-assets)', preg_match('/^\s+ASSETS_DIR:\s*build\/wporg-assets\s*$/m', $deploy_step) === 1);
+foreach (['icon-128x128.png' => [128, 128], 'icon-256x256.png' => [256, 256], 'banner-772x250.png' => [772, 250], 'banner-1544x500.png' => [1544, 500]] as $name => [$w, $h]) {
+    $size = in_array($name, $staged, true) ? @getimagesize($root . '/assets/' . $name) : false;
+    check("$name is staged and measures $w x $h" . ($size ? " (got {$size[0]} x {$size[1]})" : ''), $size !== false && $size[0] === $w && $size[1] === $h);
+}
 
 harness_exit();
