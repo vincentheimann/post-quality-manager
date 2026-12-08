@@ -296,11 +296,13 @@ jobs:
           overwrite: true
 
       # Story 131: WordPress.org's scan of the Free build, with the upload form's
-      # arguments; strict fails on any finding (memory/delivery-pipeline.md).
+      # arguments; strict fails on any finding, and the action gets no token, which
+      # it would use only for pull-request comments (memory/delivery-pipeline.md).
       - name: Scan the Free build as WordPress.org does
         if: needs.release-please.outputs.release_created == 'true'
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
+          repo-token: ''
           build-dir: ${{ runner.temp }}/freemius-free/postquality
           categories: plugin_repo
           exclude-checks: prefixing
