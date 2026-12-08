@@ -22,7 +22,7 @@
  * CI keeps running the checks on the floor when the floor moves.
  * Row 9 (entry 8, the launch PR): ci.yml has no paths-ignore, the
  * release-please config no prerelease key, and release.yml's publish step
- * comes after the Free build check and takes steps.freemius.outputs.free.
+ * comes after the Free build check and takes the Free build the package job verified.
  * Bug 136 pins the step's if, its NOTES binding and its whole script, block
  * after block from run: | to the last line: set -euo pipefail, the tag's file
  * (regular, non-empty, no symlink), else main's copy read through the API,
@@ -51,16 +51,21 @@
  * runs only outside mode plan and as a dry run outside mode live; the plan
  * step stages eight names from assets/ (the icons 128 and 256 square, the
  * banners 772 x 250 and 1544 x 500) into the folder the deploy step reads.
- * Row 13 (story 131, Decision 1 as renegotiated 2026-12-08): release.yml's
- * package job scans the Free build with the configuration of ci.yml's Free
- * build Plugin Check step, then fails an empty scan, after the Free build
- * check and its upload and before the publish step. The scan's uses: and
- * with: lines equal that ci.yml step's, build-dir aside, plus the Free
- * check's folder and an empty repo-token (no strict: warnings do not fail).
- * The guard follows the scan directly, and its script is one line that fails
- * on an empty results file. Both carry the Free check's if, with no status
- * function, and no other key (no continue-on-error). Row 9 pins the publish
- * step's if.
+ * Row 13 (story 131, Decisions 1 and 5 as of 2026-12-08): release.yml's jobs are
+ * release-please, build, scan, package and wporg, in that order. build keeps
+ * today's steps with contents: read, records the Free build's sha256 between the
+ * Free check and the Free upload, and exposes five outputs. scan has
+ * permissions: {}, no secret, no token and no checkout; it downloads the Free
+ * build by artifact ID, checks its digest, runs the scan with the pin and
+ * inputs of ci.yml's Free build Plugin Check step (build-dir aside, plus an
+ * empty repo-token; ci.yml's two pins equal; with: keys on an allow-list; no
+ * multi-line value), then a guard that fails unless the results hold a FILE:
+ * or a Success: line. package needs build and scan, has contents: write, and
+ * checks out the tag, downloads the Free build by ID and checks its digest
+ * directly before the publish step, whose env reads the build job's outputs.
+ * Heads and new steps are compared line by line, so a quoted key or a folded
+ * line turns red; no continue-on-error, quoted or not, in the three jobs; every
+ * checkout persists no credentials. Row 9 pins the publish step's script.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
@@ -223,14 +228,14 @@ if ($publish_at !== false) {
 }
 check('release.yml: the publish step comes after "Check the Free build Freemius generated"',
     $free_check_at !== false && $publish_at !== false && $publish_at > $free_check_at);
-check("release.yml: the publish step's env takes steps.freemius.outputs.free",
-    preg_match('/^\s+[A-Z_]+:\s*\$\{\{\s*steps\.freemius\.outputs\.free\s*\}\}\s*$/m', $publish) === 1);
+check("release.yml: the publish step's env takes the Free build the package job downloaded and verified (story 131)",
+    in_array('FREE_ZIP: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}', array_map('trim', explode("\n", $publish)), true));
 // Bug 136: the notes come from the tag, else from main, else the step fails, all before the release is touched.
 $publish_lines = array_map('trim', explode("\n", $publish));
 $at = static fn(string $line) => array_search($line, $publish_lines, true);
 check("publish step: its if and its NOTES binding, exactly",
     $at("if: needs.release-please.outputs.release_created == 'true'") !== false
-    && $at('NOTES: docs/release-notes/${{ steps.zip.outputs.version }}.md') !== false);
+    && $at('NOTES: docs/release-notes/${{ needs.build.outputs.version }}.md') !== false);
 $package_job = preg_match('/^  package:\n(.*?)(?=^  \S|\z)/ms', $release, $j) ? $j[1] : ''; // the job, up to the next two-space line
 check('no continue-on-error on the publish step nor on the package job',
     $package_job !== '' && preg_match('/^    continue-on-error:/m', $package_job) !== 1 && !str_contains($publish, 'continue-on-error'));
@@ -415,61 +420,199 @@ foreach (['icon-128x128.png' => [128, 128], 'icon-256x256.png' => [256, 256], 'b
     check("$name is staged and measures $w x $h" . ($size ? " (got {$size[0]} x {$size[1]})" : ''), $size !== false && $size[0] === $w && $size[1] === $h);
 }
 
-echo "Row 13 — release.yml scans the Free build with CI's Plugin Check, then fails an empty scan, before the publish step (story 131)\n";
-// $package_job is Row 9's (bug 136): the package job, up to the next job key.
-$package_steps = preg_split('/^      - /m', $package_job); // [the job's head, step 1, step 2, …]
-$step_index = static fn(callable $is) => array_key_first(array_filter($package_steps, $is));
-$scan_name = 'Scan the Free build with Plugin Check, as CI does';
-$guard_name = 'The scan printed something';
-$scan_i = $step_index(static fn($s) => str_starts_with($s, "name: $scan_name\n"));
-$guard_i = $step_index(static fn($s) => str_starts_with($s, "name: $guard_name\n"));
-$scan_step = $scan_i === null ? '' : $package_steps[$scan_i];
-$guard_step = $guard_i === null ? '' : $package_steps[$guard_i];
-check("the package job has the steps \"$scan_name\" and \"$guard_name\", each named once in release.yml",
-    $scan_step !== '' && $guard_step !== '' && substr_count($release, $scan_name) === 1 && substr_count($release, $guard_name) === 1);
-$order = [
-    $step_index(static fn($s) => str_starts_with($s, "name: Check the Free build Freemius generated\n")),
-    $step_index(static fn($s) => str_starts_with($s, "name: Upload the Freemius Free build\n")),
-    $scan_i,
-    $guard_i,
-    $step_index(static fn($s) => str_contains($s, '--draft=false')), // the publish step, whatever its name
-];
-check('the scan comes after the Free build check and its upload, the guard directly after the scan, both before the publish step',
-    !in_array(null, $order, true) && $order[0] < $order[1] && $order[1] < $order[2] && $order[3] === $order[2] + 1 && $order[3] < $order[4]);
-$step_keys = static function (string $step): array {
-    preg_match_all('/^        ([\w-]+):/m', $step, $m);
-    return array_merge(['name'], $m[1]);
+echo "Row 13 — release.yml scans the Free build in a job of its own, and publishes only the Free build the build job recorded (story 131)\n";
+$jobs_block = (string) strstr($release, "\njobs:\n");
+preg_match_all('/^  ([\w-]+):\s*$/m', $jobs_block, $m);
+check("release.yml's jobs, in order: release-please, build, scan, package, wporg (" . implode(', ', $m[1]) . ')',
+    $m[1] === ['release-please', 'build', 'scan', 'package', 'wporg']);
+// A job's text runs from its key to the next line indented two spaces (a job or the comment above one).
+$job_text = static fn(string $key): string => preg_match('/^  ' . preg_quote($key, '/') . ':\n(.*?)(?=^  \S|\z)/ms', $jobs_block, $j) ? $j[1] : '';
+// A job's head: its lines before steps:, indentation kept, blank and comment lines dropped.
+$job_head = static function (string $job): array {
+    $head = strstr($job, "    steps:\n", true);
+    return array_values(array_filter(array_map('rtrim', explode("\n", $head === false ? $job : $head)),
+        static fn($l) => trim($l) !== '' && !str_starts_with(ltrim($l), '#')));
 };
-check('the scan has the keys name, if, uses and with only: no continue-on-error, no env (' . implode(', ', $step_keys($scan_step)) . ')',
-    $step_keys($scan_step) === ['name', 'if', 'uses', 'with']);
-check('the guard has the keys name, if and run only: no continue-on-error (' . implode(', ', $step_keys($guard_step)) . ')',
-    $step_keys($guard_step) === ['name', 'if', 'run']);
-$release_if = "if: needs.release-please.outputs.release_created == 'true'"; // no status function: a red scan skips the guard
-check("both steps carry the Free build check's if, exactly: $release_if",
-    in_array($release_if, $step_lines($scan_step), true) && in_array($release_if, $step_lines($guard_step), true));
-$guard_line = 'test -s "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check printed nothing: the scan did not report (story 131)"; exit 1; }';
-preg_match_all('/^          (\S.*?)\s*$/m', $guard_step, $m);
-check("the guard's script is exactly one line, failing on an empty results file",
-    in_array('run: |', $step_lines($guard_step), true) && $m[1] === [$guard_line]);
-// Decision 1 as renegotiated: the scan mirrors ci.yml's Free build Plugin Check step, read from that file.
-$ci_free = preg_match('/^  free-build:\n(.*?)(?=^  \S|\z)/ms', $ci, $j) ? $j[1] : ''; // ci.yml's free-build job
-$ci_check = array_values(array_filter(preg_split('/^      - /m', $ci_free), static fn($s) => str_contains($s, 'uses: wordpress/plugin-check-action@')))[0] ?? '';
-$ci_uses = preg_match('/^        uses:\s*(\S+)/m', $ci_check, $u) ? $u[1] : '';
-$scan_uses = preg_match('/^        uses:\s*(\S+)/m', $scan_step, $u) ? $u[1] : '';
-check("the scan's uses: is ci.yml's Free build Plugin Check pin, a 40-hex commit ($scan_uses)",
-    $ci_uses !== '' && $scan_uses === $ci_uses && preg_match('/@[0-9a-f]{40}$/', $scan_uses) === 1);
-preg_match_all('/^          ([^\s#].*?)\s*$/m', $ci_check, $m); // that step's with: lines, comments aside
+// A job's steps: each a list of its lines, indentation kept; blank lines and the comment lines at the step
+// indent (they introduce the next step) dropped, so an extra key, a quoted key or a folded line stays visible.
+$job_steps = static function (string $job): array {
+    $body = strstr($job, "    steps:\n");
+    $steps = [];
+    foreach ($body === false ? [] : preg_split('/^(?=      - )/m', substr($body, strlen("    steps:\n"))) as $part) {
+        if (str_starts_with($part, '      - ')) {
+            $steps[] = array_values(array_filter(array_map('rtrim', explode("\n", $part)),
+                static fn($l) => trim($l) !== '' && preg_match('/^      #/', $l) !== 1));
+        }
+    }
+    return $steps;
+};
+$step_named = static function (array $steps, string $first): ?int {
+    foreach ($steps as $i => $s) {
+        if (($s[0] ?? '') === $first) {
+            return $i;
+        }
+    }
+    return null;
+};
+$build_job = $job_text('build');
+$scan_job = $job_text('scan');
+$publish_job = $job_text('package');
+$coe = '/^\s*["\']?continue-on-error["\']?\s*:/m'; // quoted or not
+check('no continue-on-error, quoted or not, at any level of the build, scan and package jobs',
+    $build_job !== '' && $scan_job !== '' && $publish_job !== ''
+    && preg_match($coe, $build_job) !== 1 && preg_match($coe, $scan_job) !== 1 && preg_match($coe, $publish_job) !== 1);
+
+// build: today's steps, the digest between the Free check and the Free upload, the outputs the other jobs read.
+check("the build job's head, whole: needs release-please, today's if, contents: read, the five outputs", $job_head($build_job) === [
+    '    name: Build, Freemius and the Free build check',
+    '    needs: release-please',
+    "    if: always() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')",
+    '    runs-on: ubuntu-latest',
+    '    permissions:',
+    '      contents: read',
+    '    outputs:',
+    '      version: ${{ steps.zip.outputs.version }}',
+    '      file: ${{ steps.zip.outputs.file }}',
+    '      free: ${{ steps.freemius.outputs.free }}',
+    '      free_artifact_id: ${{ steps.free_upload.outputs.artifact-id }}',
+    '      free_sha256: ${{ steps.free_digest.outputs.sha256 }}',
+]);
+$build_steps = $job_steps($build_job);
+check("the build job's checkout takes the tag and persists no credentials", ($build_steps[0] ?? []) === [
+    '      - uses: actions/checkout@v7',
+    '        with:',
+    '          ref: ${{ needs.release-please.outputs.tag_name }}',
+    '          persist-credentials: false',
+]);
+$check_i = $step_named($build_steps, '      - name: Check the Free build Freemius generated');
+$digest_i = $step_named($build_steps, "      - name: Record the Free build's digest");
+$upload_i = $step_named($build_steps, '      - name: Upload the Freemius Free build');
+check("the digest step sits directly between the Free check and the Free upload, and is the last step but one",
+    $check_i !== null && $digest_i === $check_i + 1 && $upload_i === $digest_i + 1 && $upload_i === count($build_steps) - 1);
+check("the digest step, whole: the Free check's if, the sha256 of the Free build as an output", ($build_steps[$digest_i ?? -1] ?? []) === [
+    "      - name: Record the Free build's digest",
+    '        id: free_digest',
+    "        if: needs.release-please.outputs.release_created == 'true'",
+    '        env:',
+    '          FREE_ZIP: ${{ steps.freemius.outputs.free }}',
+    '        run: |',
+    '          set -euo pipefail',
+    '          SHA=$(sha256sum "$FREE_ZIP" | cut -d \' \' -f 1)',
+    '          echo "Free build $FREE_ZIP: sha256 $SHA"',
+    '          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"',
+]);
+check('the Free upload carries id: free_upload, which the artifact-id output reads',
+    ($build_steps[$upload_i ?? -1][1] ?? '') === '        id: free_upload');
+
+// scan: no permission, no secret, no checkout; the Free build by ID, its digest, CI's scan, the guard.
+check("the scan job's head, whole: needs release-please and build, the release if, permissions: {}", $job_head($scan_job) === [
+    '    name: Plugin Check on the Free build',
+    '    needs: [release-please, build]',
+    "    if: needs.release-please.outputs.release_created == 'true'",
+    '    runs-on: ubuntu-latest',
+    '    permissions: {}',
+]);
+check('the scan job names no secret, no token and no checkout',
+    $scan_job !== '' && preg_match('/\bsecrets\b|github\.token|GITHUB_TOKEN|actions\/checkout/', $scan_job) !== 1);
+$download = [
+    '        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2',
+    '        with:',
+    '          artifact-ids: ${{ needs.build.outputs.free_artifact_id }}',
+    '          path: ${{ runner.temp }}/free-zip',
+];
+$digest_env = [
+    '        env:',
+    '          FREE: ${{ needs.build.outputs.free }}',
+    '          SHA256: ${{ needs.build.outputs.free_sha256 }}',
+    '        run: |',
+    '          set -euo pipefail',
+    '          echo "$SHA256  $RUNNER_TEMP/free-zip/$FREE" | sha256sum -c -',
+];
+$scan_steps = $job_steps($scan_job);
+check('the scan job has four steps: download, digest and unzip, scan, guard (' . count($scan_steps) . ')', count($scan_steps) === 4);
+check("the scan job's download, whole: the Free build by its artifact ID, the action pinned by commit",
+    ($scan_steps[0] ?? []) === array_merge(['      - name: Download the Free build'], $download));
+check("the scan job's digest check, whole, before the unzip into freemius-free/postquality",
+    ($scan_steps[1] ?? []) === array_merge(["      - name: Check the Free build's digest and unzip it"], $digest_env, [
+        '          unzip -q "$RUNNER_TEMP/free-zip/$FREE" -d "$RUNNER_TEMP/freemius-free"',
+        '          [ "$(ls "$RUNNER_TEMP/freemius-free")" = postquality ] || { echo "::error::the Free build\'s root is not postquality/"; exit 1; }',
+    ]));
+// The scan mirrors ci.yml's Free build Plugin Check step (Decision 1), read from that file.
+$ci_jobs = (string) strstr($ci, "\njobs:\n");
+$ci_free = preg_match('/^  free-build:\n(.*?)(?=^  \S|\z)/ms', $ci_jobs, $j) ? $j[1] : '';
+$ci_check = array_values(array_filter(preg_split('/^(?=      - )/m', $ci_free), static fn($s) => str_contains($s, 'uses: wordpress/plugin-check-action@')))[0] ?? '';
+preg_match_all('/^\s*(?:-\s+)?uses:\s*(wordpress\/plugin-check-action@\S+)/mi', $ci, $m);
+$pin = 'wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e';
+check("ci.yml's two Plugin Check steps use the same pin, and it is $pin", array_values(array_unique($m[1])) === [$pin] && count($m[1]) === 2);
+$scan = $scan_steps[2] ?? [];
+check("the scan step's name, uses: and with: lines: the literal pin, which ci.yml's Free build step uses too",
+    array_slice($scan, 0, 3) === ['      - name: Scan the Free build with Plugin Check, as CI does', "        uses: $pin # v1.1.9", '        with:']
+    && preg_match('/^        uses:\s*' . preg_quote($pin, '/') . '(\s|$)/m', $ci_check) === 1);
+preg_match_all('/^          ([^\s#].*?)\s*$/m', $ci_check, $m); // ci.yml's with: lines, comments aside
 $ci_lines = $m[1];
 $ci_with = array_values(array_filter($ci_lines, static fn($l) => !str_starts_with($l, 'build-dir:')));
-$want_with = array_merge($ci_with, [
-    "repo-token: ''", // no token: the action would use the job's (contents: write) only for pull-request comments
-    'build-dir: ${{ runner.temp }}/freemius-free/postquality', // the folder the Free check unzipped: the slug is its name
-]);
-preg_match_all('/^          (\S.*?)\s*$/m', $scan_step, $m);
-$scan_with = $m[1];
-sort($want_with);
+$scan_with = array_map(static fn($l) => preg_replace('/^          /', '', $l, 1, $n) . ($n === 1 ? '' : "\0"), array_slice($scan, 3));
+$want = array_merge($ci_with, ["repo-token: ''", 'build-dir: ${{ runner.temp }}/freemius-free/postquality']);
 sort($scan_with);
-check("the scan's with: is ci.yml's, build-dir aside, plus the Free check's folder and an empty repo-token, so no strict (" . implode('; ', $scan_with) . ')',
-    count($ci_lines) === count($ci_with) + 1 && $scan_with === $want_with); // ci.yml's step has one build-dir
+sort($want);
+$keys = array_map(static fn($l) => strstr($l, ':', true), $scan_with);
+check("the scan's with: is ci.yml's Free build step's, build-dir aside, plus the Free build's folder and an empty repo-token ("
+    . implode('; ', $scan_with) . ')',
+    count($ci_lines) === count($ci_with) + 1 && $scan_with === $want);
+check('the scan\'s with: keys are repo-token, build-dir and exclude-directories only, and no value spans lines',
+    array_diff($keys, ['repo-token', 'build-dir', 'exclude-directories']) === [] && count(array_unique($keys)) === count($keys)
+    && preg_match('/^          [\w-]+:\s*[|>]/m', $ci_check) !== 1 && preg_match('/^ {11,}\S/m', $ci_check) !== 1);
+check('the guard, whole: one line that fails unless the results file holds a FILE: or a Success: line', ($scan_steps[3] ?? []) === [
+    '      - name: The scan printed something',
+    '        run: |',
+    '          grep -qE \'^(FILE: |Success: )\' "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check did not report: no result and no Success line (story 131)"; exit 1; }',
+]);
+
+// package: after a green build and scan, the tag, the Free build by ID, its digest, then bug 136's publish step.
+check("the package job's head, whole: needs release-please, build and scan, the if, contents: write", $job_head($publish_job) === [
+    '    name: Publish the release',
+    '    needs: [release-please, build, scan]',
+    '    if: >-',
+    "      !cancelled() && needs.build.result == 'success'",
+    "      && (github.event_name == 'workflow_dispatch' || needs.scan.result == 'success')",
+    '    runs-on: ubuntu-latest',
+    '    permissions:',
+    '      contents: write',
+]);
+$publish_steps = $job_steps($publish_job);
+$release_if = "        if: needs.release-please.outputs.release_created == 'true'";
+check('the package job has four steps: checkout, download, digest, publish (' . count($publish_steps) . ')', count($publish_steps) === 4);
+check("the package job's checkout, whole: pinned by commit, the tag, no credentials kept", ($publish_steps[0] ?? []) === [
+    '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
+    $release_if,
+    '        with:',
+    '          ref: ${{ needs.release-please.outputs.tag_name }}',
+    '          persist-credentials: false',
+]);
+check("the package job's download, whole: the Free build by its artifact ID",
+    ($publish_steps[1] ?? []) === array_merge(['      - name: Download the Free build', $release_if], $download));
+check("the package job's digest check, whole, directly before the publish step",
+    ($publish_steps[2] ?? []) === array_merge(["      - name: Check the Free build's digest", $release_if], $digest_env)
+    && ($publish_steps[3][0] ?? '') === '      - name: Attach the Free build, append release notes, publish');
+$publish_env = $publish_steps[3] ?? [];
+$env_at = array_search('        env:', $publish_env, true);
+$run_at = array_search('        run: |', $publish_env, true);
+check("the publish step's env, whole: the build job's outputs and the verified download (Row 9 pins its script)",
+    $env_at !== false && $run_at !== false && array_slice($publish_env, $env_at, $run_at - $env_at) === [
+        '        env:',
+        '          GH_TOKEN: ${{ github.token }}',
+        '          TAG: ${{ needs.release-please.outputs.tag_name }}',
+        '          ZIP: ${{ needs.build.outputs.file }}',
+        '          FREE_ZIP: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}',
+        '          NOTES: docs/release-notes/${{ needs.build.outputs.version }}.md',
+    ]);
+$checkouts = [];
+foreach (preg_split('/^(?=      - )/m', $jobs_block) as $part) {
+    if (str_contains($part, 'actions/checkout@')) {
+        $checkouts[] = preg_match('/persist-credentials:\s*false\b/', $part) === 1;
+    }
+}
+check('every actions/checkout in release.yml persists no credentials (' . count($checkouts) . ' checkouts)',
+    count($checkouts) === 3 && !in_array(false, $checkouts, true));
 
 harness_exit();
