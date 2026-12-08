@@ -178,8 +178,31 @@ An Opus 5.5 subagent planned this for the coordinating session. At plan time, th
   - `git grep post-quality-manager` on it is empty.
   - The support page from L8 equals `docs/policies/support.md` from L3 on the plugin's `main` (40d391c): no diff, 17 lines each. Its three GitHub links (L12, L14, L24) name the new address.
   - The live buttons and links stay the coordinator's check.
-- Still open: steps 5–7 (Design Notes, Handover). Step 5: the two folder renames, by the owner's script with VS Code closed. Step 6: the project store, the `.secrets` paths, the root CLAUDE.md and README. Step 7: a new session's checks of criteria 4 and 6. The plan stays not done until those pass and the owner says done.
+- Steps 5–7 are recorded below. What stays open is the owner's done word.
 - Status `built` (bmad-build step 05, after the review), set with `tickets.py mark`, as story 154's plan was at 047a969 with its release-day steps still open. `done` stays the owner's.
+
+**Hitl steps 5–7 (2026-12-08):**
+- Step 3 sitting, two checks not recorded above: `gh api repos/vincentheimann/postquality-plugin/rulesets` lists both rulesets, active; the first push and `gh pr create` at the new address ran without a permission prompt (AC1, AC2).
+- Step 5 (owner): ran the prepared script with VS Code closed. The workspace is `C:\Git\PostQuality`, the clone `postquality-plugin\`; `postquality.com\` and `post-quality-manager-archive\` moved with it.
+- Step 6 (the same script, plus the coordinator before it):
+  - Claude's project store moved to the key `c--Git-PostQuality`.
+  - `.secrets\pqm-site.sh` and `.secrets\ssh_config` name `C:/Git/PostQuality/`, and every file those path lines name exists. One comment line in `ssh_config` still named the old path after the script; the coordinator corrected it.
+  - The `pqm-site.sh` allow rule in the plugin clone's and the archive clone's `settings.local.json` names `/c/Git/PostQuality/`.
+  - The workspace's and the plugin clone's settings carry the three allow rules at the new address; the archive clone's carry none.
+  - The workspace's `CLAUDE.md` and `README.md` name the new folders; the old names appear only in CLAUDE.md's "before:" clause.
+- Step 7 (a new session started from `C:\Git\PostQuality`), AC4:
+  - The session loaded its project memory (the MEMORY index and notes).
+  - The session-start ritual ran from inside `postquality-plugin\`: `memory/MEMORY.md` and `memory/lessons.md` are present, and `tickets.py status _bmad-output/backlog` answered.
+  - `git remote get-url origin` is `https://github.com/vincentheimann/postquality-plugin.git`; `git fetch origin` succeeded with `main` up to date at 1b0c4e2.
+  - `git worktree list` shows only the main worktree in both clones; the site clone's `origin` is unchanged.
+  - `sh .secrets/pqm-site.sh 'echo reachable'`, by its absolute path, answered `reachable` (exit 0) with no path given at run time.
+  - The one file the repository reads through `../.secrets/` (`anthropic-key.txt`) is found.
+- Step 7, AC6: in the site clone, `python -I _tools/check_cost_copy.py` with no arguments printed `NO PROBLEMS` (exit 0), so matrix row 3 is closed.
+- Deviation: the checks were run by the coordinating session by hand from the workspace root (sessions run from there; BMad skills are not registered); the records were written by a Sonnet subagent.
+- Left:
+  - The owner's done word for chore 156.
+  - The owner deletes `C:\Git\rename-postquality-folders.ps1`.
+  - The agent-local memory notes' relative folder mentions are tidied outside the repository.
 
 ## Plan Change Log
 
