@@ -3,7 +3,8 @@ title: 'Story 131 — a release stops before it publishes when the directory''s 
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-progress'
+baseline_revision: 'b1ffba132b825d1364e4ff56979cb3b4d196ff41'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -83,8 +84,8 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.github/workflows/release.yml` -- add the step "Scan the Free build as WordPress.org does" after "Upload the Freemius Free build". It has the Free check's `if`, uses the pinned action, and passes `build-dir: ${{ runner.temp }}/freemius-free/postquality`, `categories: plugin_repo`, `exclude-checks: prefixing`, `error-severity: 7`, `warning-severity: 6`, `include-low-severity-errors: true` and `strict: true` (Decision 1). It passes no `slug` and no `exclude-directories`. Add a two-line comment naming story 131 and the memory file, plus the header sentence -- criteria 1–3.
-- [ ] `tests/harness/release-header-harness.php` -- Row 13 and its docblock lines. Pin that the step:
+- [x] `.github/workflows/release.yml` -- add the step "Scan the Free build as WordPress.org does" after "Upload the Freemius Free build". It has the Free check's `if`, uses the pinned action, and passes `build-dir: ${{ runner.temp }}/freemius-free/postquality`, `categories: plugin_repo`, `exclude-checks: prefixing`, `error-severity: 7`, `warning-severity: 6`, `include-low-severity-errors: true` and `strict: true` (Decision 1). It passes no `slug` and no `exclude-directories`. Add a two-line comment naming story 131 and the memory file, plus the header sentence -- criteria 1–3.
+- [x] `tests/harness/release-header-harness.php` -- Row 13 and its docblock lines. Pin that the step:
   - exists once;
   - comes after the Free check and the Free artifact upload, and before the publish step;
   - carries the `if` exactly;
@@ -93,7 +94,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
   Each check goes red on a copy with its line altered -- the guard.
 - [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4.
-- [ ] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
+- [x] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
 
 **Acceptance Criteria:**
 - Given this PR, when the harness sweep runs (CI on 8.1 and 8.3, locally on 8.3), then every harness is green, and Row 12 is unchanged.
