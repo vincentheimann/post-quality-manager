@@ -220,3 +220,4 @@ Trigger: end of `epic-freemium-and-roles`, when third-party distribution starts.
 - source_plan: `_bmad-output/backlog/story-each-release-reaches-the-wordpress-org-listing-plan.md`
   summary: `AGENTS.md` L30 gives `release.yml` as "release-please → CI-built zip → Freemius → Free build check → GitHub Release carrying the Free build" and does not name story 96's `wporg` job, the listing's deploy after the GitHub Release.
   evidence: Story 96's review (2026-12-08, routed by the coordinating session): the job is the workflow's last since `8a59d4c`; the method defers fixes to agent-context files, so the line waits for the next `bmad-project-context` refresh, or a hand edit noted in the managed block's header.
+  resolved: 2026-12-08, on the owner's word — AGENTS.md's `release.yml` order names the listing's deploy job, recorded as a hand edit in the managed block's header (branch `docs/agents-release-order-names-the-listing-deploy`).
