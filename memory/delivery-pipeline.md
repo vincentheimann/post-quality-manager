@@ -67,6 +67,10 @@ Built by story 4.1 (tracer bullet, 2026-10-08):
   - It trusts `build`'s outputs, which no other job can change.
   - It trusts the Free build's bytes only after `sha256sum -c` against `free_sha256`. The artifact service is not trusted: a job's `ACTIONS_RUNTIME_TOKEN` can upload artifacts, and `download-artifact`'s own digest is the one recorded for whatever artifact is there now.
   - It downloads by ID (v8.0.2 lists the run's artifacts with `latest: true` and keeps the IDs asked for, `src/download-artifact.ts` L124–137; a single artifact lands directly in `path`, L188–194). So a same-named replacement is never fetched, a missing ID fails the download, and any other change fails the sha256. Each case is a draft, never a tampered publish.
+- **Seen in the three-job proof** (run 48117428459, 2026-12-08, stub `build` and `package`, the real `scan` steps):
+  - **Another job's artifact can be deleted.** A job with `permissions: {}` deleted the build job's artifact through `upload-artifact`'s `overwrite` ("Artifact … deleted") and put a replacement under the same name. `package`'s by-ID download then failed with "None of the provided artifact IDs were found", and a wrong digest failed `sha256sum -c`. The artifact is not the boundary; the build job's outputs are.
+  - **Plugin Check's clean verdict** prints as plain `Success: Checks complete. No errors found.` through wp-env, with no color codes.
+  - A clean build with warnings passed end to end.
 - **The token.** The action gets an empty `repo-token`, so it does not try its pull-request comment ("No GitHub token provided"). The `scan` job's `GITHUB_TOKEN` has no permission. Every job, `scan` included, still holds `ACTIONS_RUNTIME_TOKEN`.
 - **Residual risks, accepted by the owner (2026-12-08, Decision 7):**
   - a compromised scan can lie about its own verdict, but it can change no byte and reach no secret;
@@ -77,6 +81,7 @@ Built by story 4.1 (tracer bullet, 2026-10-08):
   - The first run of `wp plugin check` with the upload form's arguments (`--categories=plugin_repo --exclude-checks=prefixing --error-severity=7 --warning-severity=6 --include-low-severity-errors`) in a fresh wp-env exits 0 in under a second, with no output. That happened seven times in runs 48092246208, 48094864505 and 48100210914.
   - An identical second run reports bug 125's 32 findings as `ERROR_LOW_SEVERITY`.
   - The plugin folder's place makes no difference.
+  - Across ten observations, including a single static check (`--checks=no_unfiltered_uploads`, run 48117428459), the silent run is the first run in an environment whose check set holds no runtime check. A full set, CI's configuration included, reported on its first run every time.
   - That is why the release does not use the form's arguments. The story's plan holds an unsent draft of an upstream report.
 - **WordPress 7.2** became the current release on 2026-12-08 (api.wordpress.org's version check). `Tested up to: 7.1` is then an `ERROR` (`outdated_tested_upto_header`, severity 7) for CI and for the release's scan, until chore 162 moves the readme. `/release` step 4 now compares the two on merge day.
 - **WordPress.org** (`WordPress/wordpress.org@002769eddedc48ab04a49e3c01ca8830f56ddb58`, `plugin-directory/`, read 2026-12-08):
