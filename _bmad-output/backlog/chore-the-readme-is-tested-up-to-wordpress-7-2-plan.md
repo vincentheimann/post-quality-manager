@@ -3,7 +3,7 @@ title: 'Chore 162 — the readme says Tested up to 7.2, after a walk of the rele
 type: 'chore'
 ticket: '162'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_revision: 'e1040f3b8d6660ad86c79cfa6d1e09ec02dbc590'
 route: 'full'
 route_source: 'auto'
@@ -85,9 +85,9 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 - [x] hitl step 1: the owner starts "Post Quality Showcase" in Local.
 - [x] The walk, W0–W9 (Design Notes): AC1, AC3, AC6.
 - [x] The plan's Implementation Notes record every walk line as printed. Commit `chore(tickets): chore 162, the walk on WordPress 7.2 recorded`. On a defect: file the bug, set the plan to `blocked`, commit, push, stop.
-- [ ] `docs/distribution.md`, `memory/lifecycle.md`, `memory/local-verification.md`, `memory/admin-ui-rebuild.md` as the Code Map says. Commit `docs: the records name Tested up to 7.2 and the showcase on WordPress 7.2 (chore 162)`: AC7.
-- [ ] `postquality/readme.txt` L5. Commit `chore(readme): Tested up to 7.2, walked on WordPress 7.2 (chore 162)`: AC2, AC5.
-- [ ] Push, open the draft PR, run Verification: AC4.
+- [x] `docs/distribution.md`, `memory/lifecycle.md`, `memory/local-verification.md`, `memory/admin-ui-rebuild.md` as the Code Map says. Commit `docs: the records name Tested up to 7.2 and the showcase on WordPress 7.2 (chore 162)`: AC7.
+- [x] `postquality/readme.txt` L5. Commit `chore(readme): Tested up to 7.2, walked on WordPress 7.2 (chore 162)`: AC2, AC5.
+- [x] Push, open the draft PR, run Verification: AC4.
 
 **Acceptance Criteria:** the ticket's criteria 1–7 as written. AC5 is read after the owner's merge, from the Release run's log.
 
@@ -126,6 +126,10 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
   - W8: `318 lines, 318 of them from WP-CLI itself`, nothing after; all 318 are WP-CLI's `Colors.php` line 95 PHP 8.5 deprecation.
   - W9: listener PID 39208 checked (python.exe, listening on 8765) and stopped with `taskkill`; port 8765 free. `plugin delete postquality --skip-plugins` ("Deleted 'postquality' plugin."); the 3.9.0 zip back with `--force --skip-plugins` ("Plugin updated successfully."); `Imported …: 13 tables dropped first, 13 tables now.`; the W0 copy of `wp-config.php` back (`cp -p`); `debug.log deleted`. Then `plugin list: same`, `tables, reviews, users, log: same`, `plugin files: same`, `wp-config.php: same`. Core 7.2, `core verify-checksums` passes; the guard went with the copy. No process with the walk's profile path left; the walk folder deleted.
 - Observation, not a 7.2 change: with a row's Details open at a 1,280 px window, the table's columns shrink to about 840 px and the other rows' stripes end short of the table's right border, while the panel spans the whole width. The detail cell's `colSpan` counts the Agents-run column (`columns = 6 + canBulk + yoastActive`, `src/post-reviews-table.js` L467), which the container query hides at this width (`src/post-reviews/style.css` L73), so the fixed-layout table gets one column the header row lacks. Neither depends on the WordPress version, and `screenshot-2.png` (7.1.4) shows a narrow Post column with Details open too. Not in the matrix's defect list (blank root, error state, script error); reported to the coordinator for a ticket decision.
+- Commits after the walk: `d814f75` (`chore(tickets):`, the walk record), `a6a8c09` (`docs:`, the records), `b5370c1` (`chore(readme):`, L5 only), then this hand-over (`chore(tickets):`). No `fix:`, `feat:`, `perf:` or `revert:`. Departure from the Code Map: `memory/lifecycle.md`'s CI row also changes, from "the showcase's Plugin Check is still 2.1.0 (chore 162's plan asks whether its walk updates it)" to the 2.2.0 the walk installed (Decision 5), since memory states what is true now.
+- Verification: `git diff --stat origin/main...HEAD -- postquality src` gives `postquality/readme.txt | 2 +-`, one hunk at L5. The harness sweep: 26 harnesses green, `release-header-harness.php` 86 passed on `7.2` (`fs-stub.php` is a shared stub and prints nothing). `gh pr checks` is read after the push (hand-over); AC5 after the owner's merge.
+- Step 03's matrix audit: every row is covered by a walk line above, all run: Site busy and Old copy registered (W0), Core update (W2), Release zip and Switch and activation (W4), REST smoke (W5), Screens and Meta box pane (W6), Deactivate, reactivate (W7), Log (W8), Restore (W9); Defect path was not triggered. No harness: the plan changes no code, and the walk is the test.
+- Status `in-review`, as story 160 handed over: step 04's review is the coordinator's and has not run (`review` and `lenses_ran` empty).
 - Screenshots for the coordinator and the owner stay in `<sp>/s162/shots/` (14 PNGs). `5-n8n-workflow.png` showed the site's webhook token in Set up by hand; the field is blacked out in the kept file, and the later shots masked token-shaped values when taken (Plan Change Log 2).
 
 ## Plan Change Log
