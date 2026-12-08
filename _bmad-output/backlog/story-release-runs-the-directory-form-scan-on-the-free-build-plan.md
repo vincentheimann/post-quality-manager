@@ -78,7 +78,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
     - `action.yml` L153–157: it installs the latest Plugin Check (there is no version input). L161–166: the "Debugging information" group prints `wp plugin list`, which carries that version. L189: the command.
     - `src/main.ts` L30–49: without `strict`, only `ERROR` fails. With `strict`, any result fails. Each result is annotated with code, file and line.
   - **Plugin Check** (`WordPress/plugin-check@6991fc474cefbc9867470ae272596be4ae9d1cbd`, 2.2.0, the latest):
-    - `includes/CLI/Plugin_Check_Command.php` L945–955: the severity filter. L432–440: the exit code is 0 even when it finds something.
+    - `includes/CLI/Plugin_Check_Command.php` L940–959: the severity filter (L945–955 before the build re-read it). L432–440: the exit code is 0 even when it finds something.
     - `includes/Utilities/Plugin_Request_Utility.php` L165–182: `vendor` is ignored by default.
 
 ## Tasks & Acceptance
@@ -93,7 +93,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - carries exactly the `with:` lines above.
 
   Each check goes red on a copy with its line altered -- the guard.
-- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4.
+- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof".
 - [x] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
 
 **Acceptance Criteria:**
@@ -115,6 +115,66 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - `memory/MEMORY.md` L18.
   Resolve these at the replay.
 - Checkpoint (owner, 2026-12-08, through the coordinating session): the plan is approved and kept whole (size gate: keep the full plan). The four Open Questions are answered with option A each; the answers are Decisions 1–4 in the frozen block, and the Open Questions section is gone (its reasoning stays in `4784713`, the plan at its checkpoint, cherry-picked as `01f252b`).
+- Implementation (2026-12-08) by an Opus subagent acting as step 03's implementer, directly from this plan (the coordinator's dispatch stood in for step 03's own; the subagent did not dispatch another). Step 03 says "no push"; the coordinator's brief overrides it (push and a draft PR), as in stories 96 and 160.
+- Commits on `feat/131-directory-scan-on-main`:
+  - `b1ffba1` `chore(tickets)`: the checkpoint's Decisions;
+  - `7e5d523` `ci(release)`: the step and the header sentence;
+  - `a16df29` `test`: Row 13;
+  - `558d965` `ci`: the throwaway proof job, alone in its commit;
+  - `43bf273` `docs`: the records;
+  - `c85b633` `chore(tickets)`: the status and the ticked tasks;
+  - draft PR #78.
+- `release.yml`: two hunks against `adfa961`, the header line (L16 becomes L16–18) and a pure insertion after L295. So the Free check, the Freemius step, the publish step and the `wporg` job are byte-identical, and `ci.yml` is unchanged. The step's `uses:` is spelled as `ci.yml` spells it, lowercase `wordpress/`, so Row 13 compares the two strings exactly.
+- Row 13 checks one thing beyond the task's list: the publish step's `if` holds no status function (`always`, `failure`, `cancelled`, `success`). That check is what covers the matrix rows "`ERROR`" and "Scan cannot run" (a red scan skips the publish step). It finds the publish step by its `--draft=false`, not by its name, so bug 136 can rename it.
+- Verification (2026-12-08):
+  - **YAML.** PyYAML parses `release.yml`: jobs `release-please`, `package`, `wporg`; the new step's `with` reads as written.
+  - **actionlint** 1.7.12 (`uvx --from actionlint-py`, shellcheck off): no finding on `release.yml`, `ci.yml` or the throwaway workflow.
+  - **Harness sweep** on PHP 8.3.32: all 27 files green. `release-header-harness.php` has 83 checks, 76 before; Row 13 adds 7, and Row 12 is unchanged.
+  - **Row 13, mutation-tested.** Fourteen edits to `release.yml` or `ci.yml` each turned their target check red, and both files were restored byte for byte (same sha256 before and after). The edits:
+    - a second mention of the step's name;
+    - the step renamed;
+    - the step moved before the Free build's upload;
+    - `continue-on-error` added;
+    - the `if` loosened with `always()`;
+    - another commit in the step's `uses:`;
+    - `ci.yml`'s first pin moved;
+    - `strict: false`;
+    - a `slug` added;
+    - `exclude-directories: vendor` added;
+    - `include-low-severity-errors` dropped;
+    - `error-severity: 5`;
+    - `build-dir: ./postquality`;
+    - the publish step's `if` with `always()`.
+  - **`git diff adfa961 HEAD -- postquality src bin`**: empty. **`git diff --check`**: clean. **`tickets.py status`**: exit 0, story 131 `in-progress`.
+- **Criterion 4's proof (2026-12-08): the throwaway job contradicts the plan, and the build halts here.**
+  - **The run.** Workflow `story-131-scan-proof.yml`, run 48092246208 on PR #78's head `c85b633`; jobs 147568726845 (v4.0.0) and 147568726015 (v4.0.9). The job had `permissions: {}`, no secret and no environment. Each asset matched its release's recorded digest (`sha256sum -c`: OK):
+    - `post-quality-manager-4.0.0.zip`, `776cd175f513597c0282cdaaedd47a6a6b9f320c29710c3a28c1bc28d1b14c3b`, root `post-quality-manager/`;
+    - `postquality-4.0.9.zip`, `c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76`, root `postquality/`.
+  - **Plugin Check version.** 2.2.0 on both legs (the "Debugging information" group's plugin list: `plugin-check active none 2.2.0`), in wp-env with WordPress latest, PHP 8.3.37 and WP-CLI 3.0.1.
+  - **The command.** Both legs ran `wp plugin check <slug> --format=json --exclude-checks=prefixing --categories=plugin_repo --exclude-files=.wp-env.json --error-severity=7 --warning-severity=6 --include-low-severity-errors --require=./wp-content/plugins/plugin-check/cli.php`, and the action processed the results with `STRICT: true`. The slugs were `post-quality-manager` and `postquality`.
+  - **Verdict per asset.**
+    - v4.0.0: the step is green, but the plan expected red with bug 125's 32 `ERROR_LOW_SEVERITY` findings. The scan took 0.635 s, and its results file (`plugin-check-results` artifact 16181896562) is 0 bytes.
+    - v4.0.9: the step is green. The scan took 0.487 s, and its results file (artifact 16182262691) is 0 bytes.
+    - The only annotation on each job is a warning, "Failed to post/update comment: … Resource not accessible by integration": the action's PR comment, refused for lack of permission.
+  - **What the empty file means** (sources at the pins of the Code Map):
+    - Plugin Check prints "Success: Checks complete. No errors found." to stdout when it finds nothing (`Plugin_Check_Command.php` L332–335). An empty stdout therefore means it found something, but the severity filter (applied at L344–391, defined at L940–959) removed every result. Only a `WARNING` below severity 6 is dropped, because `--include-low-severity-errors` keeps every `ERROR`.
+    - So on 4.0.0's asset, in this environment, Plugin Check reported none of the `ERROR`s bug 125 recorded (22 `WordPress.WP.I18n.MissingTranslatorsComment`, 10 `WordPress.Security.EscapeOutput.OutputNotEscaped`).
+    - The action's `main.ts` (L21–49) parses an empty file as no results and sets no failure: only a missing file fails (L21–23). So the step passes whenever Plugin Check prints nothing.
+  - **Against CI on the same PR** (run 48092245876, job 147569532293 "Free build Plugin Check"): the same action and wp-env, on CI's own Free tree inside the workspace, with CI's arguments (all categories, `--exclude-directories=vendor`, no severity options). That scan took 8.808 s and printed 20 `WARNING`s.
+  - **The cause is not established.** The two runs differ in the arguments (the form's category, exclusion and severity options) and in where the plugin folder sits: `$RUNNER_TEMP`, outside the workspace where wp-env's config lives, against `build/free/` inside it. The sub-second scan suggests the PHPCS-based checks (`i18n_usage`, `late_escaping`, `plugin_review_phpcs`) ran on no file or did not run, but nothing in the log shows which. Reading the CLI and the runner at the pin (`get_checks_to_run()`, `Check_Categories::filter_checks_by_categories()`, the argv parsing) showed nothing that would drop them.
+  - **Consequence.** As built, the release step could pass a Free build that carries bug 125's findings: matrix rows "`ERROR`" and "`ERROR_LOW_SEVERITY` only" are not shown, and may not hold. Per step 03's matrix audit, an expectation is never edited to match, so the build halts here for the owner's decision.
+    - Nothing was changed to make the proof pass. The step, Row 13 and the records stay as built.
+    - The throwaway job was removed by its own commit after this record, as Decision 3 says.
+    - Possible next moves, for the owner: a diagnostic throwaway run that separates the two differences (the form's arguments on CI's own Free tree in the workspace; CI's arguments on the extracted 4.0.0 asset); a guard that fails the step on an empty results file; or Decision 1's option C (the command run directly, its output parsed).
+- Matrix audit (step 03), row by row:
+  1. Clean build: Row 13 (the step and its place). A clean verdict looked the same as the empty results above, so this row is not shown either.
+  2. `ERROR`: not shown, see the proof.
+  3. `ERROR_LOW_SEVERITY` only: not shown; 4.0.0's case passed.
+  4. `WARNING` only: Row 13 pins `strict: true`; `main.ts` L30–33 fails on any result with `strict`. Not run.
+  5. Free check red: Row 13 pins the `if` with no status function and the order after the check.
+  6. Scan cannot run: Row 13's keys check (no `continue-on-error`) and the publish step's `if`.
+  7. Manual dispatch: Row 13 pins the `if` on `release_created`.
+- Status: stays `in-progress`. The build is halted before step 04, with criterion 4 not met.
 
 ## Plan Change Log
 
