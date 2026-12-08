@@ -3,7 +3,7 @@ title: 'Story 160 — the Dashboard screenshot carries the PostQuality name'
 type: 'chore'
 ticket: '160'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -26,6 +26,8 @@ context: ['{project-root}/docs/local-verification.md', '{project-root}/docs/bran
 2. Owner, 2026-12-08: the site's `dashboard.png` and `dashboard.webp` belong to this story, in a second, small site PR.
 3. Owner, 2026-12-08: it runs now because story 96's first live deploy waits for it. Story 96's SVN password is stored only once this story is done.
 4. Ticket (owner, 2026-12-08, story 96's Open Question 6): a ticket of its own. Like story 159, it sits outside the review's code freeze, because no file the zip ships changes.
+5. Owner, 2026-12-08 (Open Question 1, A): the capture tool is `playwright-core` at the lockfile's version (1.65.0), alone, installed into the walk folder with npm's cache there too, and deleted with the folder.
+6. Owner, 2026-12-08 (Open Question 2, A): the page is captured as it draws. If the feedback card's edge shows in the frame, a second draft is also exported with the card hidden by the capture stylesheet, and the owner picks one at the look.
 
 ## Boundaries & Constraints
 
@@ -116,6 +118,8 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
   - The walk differs from the doc on four points: a core-update guard, a checksum list over the whole plugins folder, `wp-config.php` compared by `cmp`, and debug display off.
 - Skipped: a `docs/local-verification.md` section for a site still on `post-quality-manager/`. Add it when the showcase moves to `postquality/` for good.
 - Skipped: a harness for the pictures, since no code reads them (story 122's precedent).
+- Owner, 2026-12-08: approved, kept whole; Open Questions 1 and 2 answered (A each), now Decisions 5 and 6.
+- Implementation by an Opus subagent in the worktree and the site clone; the coordinating session (Fable 5.2) set the frame, checked the plan and runs the final checks.
 
 ## Plan Change Log
 
@@ -170,14 +174,7 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 
 ## Open Questions
 
-1. **Capture tool.**
-   - **A (recommended):** install `playwright-core@1.65.0` alone into `$S/pw`, with npm's cache in `$S`. It is the lockfile's version, one package with no dependencies and no install script, the tool stories 100, 111 and 122 walked, and it is deleted with `$S`.
-   - **B:** `npm ci` in the worktree. The whole lockfile, minutes and hundreds of MB, lasting as long as the worktree.
-   - **C:** a Node 22 script driving Edge over the DevTools protocol with Node's built-in WebSocket. No download, but new tooling no walk has used.
-2. **The frame's bottom edge.** The feedback card's top edge likely shows in the last ~7 CSS px.
-   - **A (recommended):** capture the page as it draws. If the edge shows, also export B as a second draft, and the owner picks at the look.
-   - **B:** the stylesheet also hides `.pqm-feedback`, giving October's grey edge but hiding a plugin element.
-   - Not possible: a shorter frame, since the site's 2048 × 1488 must hold.
+None open. The owner answered both on 2026-12-08: Open Question 1 (the capture tool, A) is Decision 5, Open Question 2 (the frame's bottom edge, A) is Decision 6.
 
 ## Verification
 
