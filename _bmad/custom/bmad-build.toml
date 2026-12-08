@@ -19,7 +19,7 @@ persistent_facts = [
 # the branch). These run at activation and bind every later step of the run.
 activation_steps_append = [
   "Branch guard: run `git branch --show-current`. If it prints `main`, HALT before any file change and ask the user for a branch name (prefix feat/, fix/ or chore/, derived from the intent); create it only after they answer. Never work on main.",
-  "Commit rule for this project (owner, 2026-10-29): the agent commits, pushes and opens the PR without asking; only the merge is the user's. Where a later step says to commit (step 05 'Commit and Complete', the oneshot 'Commit' section), commit on the feature branch with a Conventional Commits message derived from the plan title, push it with `git push https://github.com/vincentheimann/post-quality-manager.git <branch>`, and open a draft PR with `gh pr create --repo vincentheimann/post-quality-manager`. Report the commit hash and the PR link. Never merge, never push to main.",
+  "Commit rule for this project (owner, 2026-10-29): the agent commits, pushes and opens the PR without asking; only the merge is the user's. Where a later step says to commit (step 05 'Commit and Complete', the oneshot 'Commit' section), commit on the feature branch with a Conventional Commits message derived from the plan title, push it with `git push https://github.com/vincentheimann/postquality-plugin.git <branch>`, and open a draft PR with `gh pr create --repo vincentheimann/postquality-plugin`. Report the commit hash and the PR link. Never merge, never push to main.",
 ]
 
 # House rule: a plan the user approves before code, except for small changes.
