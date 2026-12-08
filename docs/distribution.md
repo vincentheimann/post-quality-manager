@@ -38,7 +38,7 @@ Account and submission:
 | Donate link | none at launch (Pro is the paid path) | ADR 0013 |
 | Tags (max 5) | `content quality`, `ai`, `editorial`, `review` (2026-10-13: `seo` dropped from the proposal, the Free build the directory hosts has no SEO agent). CHECK at submission | story 38 settles against the directory's tag rules |
 | Requires at least | 6.6 | as the header |
-| Tested up to | 7.1 (WordPress 7.1.3 current on api.wordpress.org, 2026-10-13); major.minor only. CHECK: re-tested on each release; a new WordPress major turns CI's Plugin Check red (`outdated_tested_upto_header`) until it is raised | story 95; `/release` |
+| Tested up to | 7.2 (WordPress 7.2 current on api.wordpress.org, 2026-12-08; walked on the showcase 2026-12-08, chore 162); major.minor only. CHECK: re-tested on each release; a new WordPress major turns CI's Plugin Check red (`outdated_tested_upto_header`) until it is raised | story 95; `/release` |
 | Requires PHP | 8.1 | as the header |
 | Stable tag | the release version, never `trunk`; release-please bumps it (a generic extra file, its block markers on two unknown `Release-please:` header lines the readme parser drops) | story 95; Plugin Check fails on a mismatch (`stable_tag_mismatch`) |
 | License / License URI | GPL-2.0-or-later / https://www.gnu.org/licenses/gpl-2.0.html | as the header |
