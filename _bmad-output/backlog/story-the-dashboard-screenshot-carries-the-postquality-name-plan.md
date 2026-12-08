@@ -3,13 +3,13 @@ title: 'Story 160 — the Dashboard screenshot carries the PostQuality name'
 type: 'chore'
 ticket: '160'
 created: '2026-12-08'
-status: 'in-review'
+status: 'built'
 baseline_revision: 'f0f7e57126c5690a9228db1b3675e2af4dab9244'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/local-verification.md', '{project-root}/docs/brand.md']
 ---
@@ -144,6 +144,7 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
   - 5: `git diff --name-only origin/main...HEAD` on the site: `README.md`, `assets/img/dashboard.png`, `assets/img/dashboard.webp`. `check_cost_copy.py` with the worktree's readme and cost example: `NO PROBLEMS`. The README's local build (`C:/Ruby32-x64`, `MSYSTEM` and `MSYS` unset, `JEKYLL_ENV=production PAGES_REPO_NWO=vincentheimann/postquality.com bundle exec jekyll build --baseurl ""`) exits 0, `_site/index.html` holds `dashboard.png" width="2048" height="1488"`, and `_site/` carries the two pictures byte for byte; the working tree stays clean. Pass.
   - 6: PR #73's checks on the pushed head, read after the push (hand-over).
 - Status `in-review`, not `built`: step 04's review has not run on this plan (`review` empty, `lenses_ran` empty); story 159 reached `built` only after its lens ran. The coordinator's review lenses come next, then `built`, then hitl step 5.
+- 2026-12-08, review: the Quick lens found nothing (Review Triage Log), so the plan is `built`. It waits for hitl step 5 (the owner merges site PR postquality.com#21 first, or both together, then #73) and the owner's done word.
 
 ## Plan Change Log
 
@@ -154,6 +155,15 @@ Lines checked on `2631e8e` and the site's `f812467`. `git diff v4.0.9 -- postqua
 5. 2026-12-08, the records before the walk: L65 and the site README give the capture date 2026-12-08, which the walk confirmed. `memory/naming.md` L17's "(2026-12-08, after the owner's look)" names the look's date ahead of it: task 6 corrects it if the approval falls on another day.
 
 ## Review Triage Log
+
+**Pass 1 (quick lens, the session model, run by hand from the workspace root by the coordinator, 2026-12-08): no finding. Nothing to patch.**
+
+What it read:
+- The plugin diff `4c6b696..71edc37`: six files, the plan, `EXPERIENCE.md`, `assets/screenshot-3.png`, `docs/distribution.md`, `memory/local-verification.md` and `memory/naming.md`. Nothing under `postquality/` or `src/`.
+- The site diff `origin/main...fa4daf1`: `README.md` and the two pictures.
+- The committed `assets/screenshot-3.png`, viewed: draft B, the menu reads "PostQuality", the bottom edge is the plain admin background. Its sha256 `7f144c02…4306` equals the site's `dashboard.png`.
+- The site's hero alt text (`index.html` L41: 68; 3, 7, 4, 12; Fix next led by 34) and the approval paragraph in `docs/distribution.md` match the frame.
+- The alt text names no trend shape, so the flat trend line needs no copy change.
 
 ## Design Notes
 
