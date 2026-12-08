@@ -4,7 +4,7 @@ type: story
 title: "Each release reaches the WordPress.org listing, and sites see the update"
 parent: none
 covers: [UV7]
-after: [58, 95, 70, 122, 154]
+after: [58, 95, 70, 122, 154, 159]
 assignee: ""
 refined: true
 hitl: true
@@ -88,6 +88,7 @@ Once story 38's listing is approved, every published release brings its checked 
 - Fact (WordPress.org, read 2026-10-29): the SVN password is separate from the account password. It is generated under the profile's Account & Security → SVN credentials; the account password still works for SVN "temporarily". Release Confirmations work on tags: each new tag waits for a committer's click on an emailed link, the email must reach the committer directly, and a released tag can no longer change.
 - Fact (WordPress core): the update check matches a site's plugin by its folder and main file, so a Free build installed from a GitHub Release is offered the listing's newer version. The Pro build's folder is `post-quality-manager-premium/`, and the Freemius SDK serves its updates.
 - Assumption (agent, 2026-12-07, story 154's dependency check): 154 joins `after`. The rename moves the plugin folder, the main file, the release asset and the Pro build's root (`post-quality-manager-premium/` above follows the Freemius slug), which this story's deploy and the Fact above rely on; both also change `release.yml` and the directory assets. Once 154 is done, a Free build installed from a 4.0.x GitHub Release (folder `post-quality-manager/`) is no longer matched by the listing (`postquality/`).
+- Assumption (agent, 2026-12-08, story 159's dependency check): 159 joins `after`. It re-renders the two banners this story moves and deploys, with the new name, and edits the same asset rows in `docs/brand.md` and `docs/distribution.md`; story 154's plan needs that artwork before this story's first deploy.
 - Fix (for this story): `docs/distribution.md`'s row "SVN deploy credentials" says "the wordpress.org username and password". It becomes `SVN_USERNAME` = `postquality` and `SVN_PASSWORD` = the SVN password.
 - Assumption: the eight directory files move from `assets/` into `.wordpress-org/`, one copy with no drift. `docs/brand.md` § Imagery and `docs/distribution.md` follow the new paths. `assets/` keeps `src/`, the lockups, `icon-512x512.png` and `portfolio/`.
 - Assumption: the README's "Install from WordPress.org" link and the support forum link in the issue forms' config land with the first deploy (audit #41, #42); a Free vs Pro table stays out.
