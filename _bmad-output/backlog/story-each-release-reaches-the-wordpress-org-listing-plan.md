@@ -3,13 +3,13 @@ title: 'Each release reaches the WordPress.org listing, and sites see the update
 type: 'feature'
 ticket: '96'
 created: '2026-12-08'
-status: 'in-review'
+status: 'built'
 baseline_revision: '74268a8020d8f3b0ed92c03fd50c91ffc6468658'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/distribution.md']
 ---
@@ -25,7 +25,12 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 **Decisions (owner, 2026-12-08, at the plan's checkpoint; Decision n answers the checkpoint's Open Question n, so the matrix's "Open Question 3" and "Open Question 4" read as Decisions 3 and 4):**
 1. The slug is set in the workflow by a PR: `SLUG: ''` in the `wporg` job's `env` now; an approval PR sets it and adds the README's "Install from WordPress.org" link and the issue forms' support link. Not chosen: a repository variable.
 2. No extra dry-run switch: slug empty → `plan`; slug set and no password → `dry-run`; password present → `live`, unless a manual dispatch keeps `wporg_dry_run` ticked (default ticked). Not chosen: a dry-run/live repository variable.
-3. The SVN password lives in a GitHub environment `wordpress-org` limited to `main`, holding only `SVN_PASSWORD`, with no required reviewers; `SVN_USERNAME` is the plain value `postquality`. This changes criterion 6's "repository secrets" and hitl step 1 (the ticket is updated separately). Not chosen: repository secrets; the environment plus the owner as required reviewer.
+3. The SVN password lives in a GitHub environment `wordpress-org` limited to `main`, holding only `SVN_PASSWORD`, ~~with no required reviewers~~; `SVN_USERNAME` is the plain value `postquality`. This changes criterion 6's "repository secrets" and hitl step 1 (the ticket is updated separately). Not chosen: repository secrets; ~~the environment plus the owner as required reviewer~~.
+   **Amended 2026-12-08, after the review** (owner: "required reviewer yes"), superseding the struck parts of the checkpoint answer above:
+   - The environment has the owner as its required reviewer, in addition to the `main`-only deployment branch rule. "Prevent self-review" is off, because the owner both merges the release PR and approves. "Allow administrators to bypass configured protection rules" is off.
+   - So no run of the `wporg` job can use the password until the owner approves that run on GitHub.
+   - Reason: the adversarial review found three gaps once the password is stored. Anyone with write access could replace a release's zip, or create a release, and start a live deploy on `main`. A re-run of an earlier automatic run would go live. Nothing enforced a dry run before an automatic live run.
+   - The YAML does not change.
 4. The deploy reads the published release's `postquality-<v>.zip` on both paths, replacing the owner's 2026-10-29 Q3 A (the run artifact, which expires).
 5. The eight directory files stay in `assets/`; the job copies them by name. No file moves. Not chosen: a `.wordpress-org/` folder.
 6. The screenshots' recapture becomes a ticket of its own that gates the first live deploy (filed separately on 2026-12-08); it is not part of this build. Not chosen: a second build of this story.
@@ -162,7 +167,17 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - The owner's order now gates the password on story 160 and Release Confirmations, since a stored password makes every release run live.
   - The Collisions line names story 160's edit of `docs/distribution.md` L58.
   - `/release` step 9, the SVN row of `docs/distribution.md` and `memory/delivery-pipeline.md` say the same.
-- Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review.
+- Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review. Superseded by `built` below.
+- Step 04 (2026-12-08): the lenses.
+  - Both lenses ran on Fable 5.2 as read-only subagents launched by the coordinating session.
+  - The method's Quick lens is recorded in `lenses_ran`. The adversarial lens is not one of this method's lens ids (`quick`, `edge-case-hunter`, `verification-gap`). It was an extra read ordered by the coordinator for a high-risk change, so it is named here and in the Review Triage Log, not in the frontmatter.
+- Owner's decision after the review (2026-12-08, "required reviewer yes"), on Adversarial 1–3:
+  - The `wordpress-org` environment gets the owner as its required reviewer, with "Prevent self-review" and the administrators' bypass off.
+  - Decision 3 is amended in the frozen block, with the earlier answer struck through, not deleted.
+  - The YAML does not change.
+  - Records updated: the owner's order (here), `/release` step 9, `docs/distribution.md`'s SVN row and release order, `memory/delivery-pipeline.md`, the PR body.
+  - The ticket file is not edited here: its criterion 6 and hitl step 1 get the reviewer through a separate PR.
+- Status `built` (step 05). The story is `done` only after the listing's approval, the first deploy and the first release after it (criteria 1 and 7), as Tasks & Acceptance says.
 - Step 04, the patches (2026-12-08). The coordinating session ran two lenses, its Quick lens and an adversarial one that read `deploy.sh` at the pinned commit; it triaged every finding and routed ten patches. Done by the implementer:
   1. **The job's `if`** is `!cancelled() && needs.package.result == 'success' && ((push && release_created) || (dispatch && wporg_version))`. A cancelled run never deploys, and a dispatch needs a green `package` too.
      - GitHub's docs (`content/actions/reference/workflows-and-actions/expressions.md`, `github/docs` at `b32e08f`, read 2026-12-08): "A default status check of `success()` is applied unless you include one of these functions." The same page recommends `if: ${{ !cancelled() }}` as the alternative to `always()`.
@@ -212,6 +227,29 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 ## Plan Change Log
 
 ## Review Triage Log
+
+Review of 2026-12-08. Two lenses ran on Fable 5.2 as read-only subagents launched by the coordinating session: the method's Quick lens, and an adversarial read that also read `deploy.sh` at the pinned commit. Verdicts are the coordinator's. Rows marked with several findings group the same claim made by more than one lens. Counts by row: high 0, medium 9, low 9, false 0, maybe-false 0.
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | Quick 1, Adversarial 9, 10 | The job's `always()` stays true on a cancelled run, and the dispatch path ignores `package` | medium | patch | Under `always()` a cancelled run or a red dispatch still reached the deploy step. The `if` is now `!cancelled() && needs.package.result == 'success' && (…)`. GitHub's `expressions.md` says a default `success()` "is applied unless you include one of these functions", so a skipped `release-please` still lets a dispatch run (`39fc1c1`). |
+| 2 | Quick 3 | A published pre-release would be deployed as stable | low | patch | The guard tested `isDraft` only. No `prerelease` key exists today, so the risk is low. The guard now tests `.isDraft or .isPrerelease` (`39fc1c1`; stubbed case 15). |
+| 3 | Quick 2 | A repeat deploy of a version that is tagged but no longer the newest ends red ("older than"), against criterion 4 | low | patch | The older-version guard ran before any tag check. An already-there branch now precedes it: "already in the listing: nothing to deploy", green, mode `plan` (`39fc1c1`; cases 10–11). |
+| 4 | Quick 4 (first half), Adversarial 13 | Row 12 pins the job's structure but none of the script's guards, bindings, the whole `if`, `BUILD_DIR` or wider secret use | medium | patch | A guard could be deleted or weakened, or `\|\| …` appended to the `if`, and the sweep stayed green. Row 12 now has 33 checks, and one edit per new check reddens exactly that check (`31a4cb1`). |
+| 5 | Quick 5 | `docs/distribution.md` L56 still gives each later release's Changelog entry to story 96, against Decision 7 | low | patch | It now names story 150 (`a54f672`). |
+| 6 | Quick 7 | `memory/lifecycle.md`'s CI row lists every action in use but not the 10up action, nor the `wporg` job's commit-pinned checkout | low | patch | A SHA pin never moves by itself, so this row is what prompts a later bump. Both are now added (`a54f672`). |
+| 7 | Quick 6 | `AGENTS.md` L30's release order does not name the new job | low | defer | The fix edits an agent-context file, which the method defers. An entry was appended to the initiative's `deferred-work.md` (`5fa037b`). |
+| 8 | Adversarial 1 | Once the password is stored, anyone with write access can replace a release's zip, or create a release, and start a live deploy on `main` | medium | intent_gap → owner | Root cause shared with rows 9 and 10: the secret's use was not gated. The fix changed Decision 3. The owner decided "required reviewer yes" (2026-12-08): every `wporg` run now waits for the owner's approval. |
+| 9 | Adversarial 2 | A re-run of an earlier automatic push run goes live once the password exists | medium | intent_gap → owner | Same root cause and decision as row 8. A re-run also waits for the owner's approval. |
+| 10 | Adversarial 3 | Nothing enforces a dry run before an automatic live run | medium | intent_gap → owner | Same root cause and decision as row 8. The owner's approval of each run is the enforced gate, after the dry-run dispatch of the owner's order. |
+| 11 | Adversarial 4 | `DRY` fails open: live was chosen by `[ "$DRY" != true ]` | medium | patch | Any other rendering went live. The script now binds `EVENT`, and chooses live only when `HAS_PASSWORD` is exactly `true` and either a push, or a dispatch with `DRY` exactly `false` (`39fc1c1`; cases 6–9 give dry-run). |
+| 12 | Adversarial 5 | A repository or organisation secret named `SVN_PASSWORD` would be used, since GitHub falls back to those, and a repository secret is readable from any branch's workflow file | medium | patch | The file cannot prevent it. Read-back (b) of the repository's secret names, before the first live deploy, was added to the owner's order, `/release` step 9 and the SVN row (`a54f672`, `5fa037b`). |
+| 13 | Adversarial 6 | The environment's configuration cannot be enforced from the file | medium | patch | Read-back (a) of the environment was added, before any password. Since Decision 3's amendment it also checks the reviewer and the two switches. |
+| 14 | Adversarial 7 | The runner holds the secret in every mode, not only the deploy step's env | low | patch | The header said the password "reaches only the deploy step"; it now says it "is passed only to the deploy step" (`39fc1c1`). Residual accepted: code running in the job could read it from the runner, and both `uses:` are SHA-pinned. |
+| 15 | Adversarial 8 | Two overlapping deploys can roll trunk back to the older build | medium | patch | The action rsyncs with `--delete` after its own checkout. The job now has `concurrency: { group: wordpress-org, cancel-in-progress: false }` (`39fc1c1`). GitHub cancels an older pending job in the group; recorded in memory. |
+| 16 | Adversarial 11 | The SVN `assets/` mirror removes files added there by hand | low | patch | The action rsyncs `assets/` with `--delete` (L180). A header sentence now says so (`39fc1c1`). |
+| 17 | Adversarial 12 | A dispatch for an older version stages the directory files of the run's ref | low | patch | The job copies `assets/` from its checkout. A header sentence now says so (`39fc1c1`). |
+| 18 | Quick 4 (second half) | The nine-case stubbed run is not in the repository | low | rejected | Row 12 now pins every guard line, so any edit to the script fails the sweep. The script is short, and the 16-case run is recorded in Implementation Notes. |
 
 ## Design Notes
 
@@ -286,23 +324,34 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 **What a mistake could publish.** A commit publishes trunk and `assets/` at once. Release Confirmations hold only the tag, which no longer changes once confirmed, readme included. So the guards run before the action: a published release, the Stable tag, root = slug, and no version below the newest tag. The owner reads the dry run before the first live run. A leaked password can change the listing's images and propose tags. The owner discards it by generating a new one (the handbook: every earlier SVN password is invalidated).
 
 **The owner's order (replaces hitl 1–2; since 2026-12-08 the ticket's hitl steps 1–4 say the same).**
-1. Before this build is merged, create the environment `wordpress-org`: deployment branches `main` only, no required reviewers, no secret yet. A run that names a missing environment creates it without that limit (GitHub docs).
+1. Before this build is merged, create the environment `wordpress-org` (Decision 3 as amended 2026-12-08):
+   - deployment branches limited to `main`;
+   - required reviewer: the owner;
+   - "Prevent self-review" off;
+   - "Allow administrators to bypass configured protection rules" off;
+   - no secret yet.
 
-   Check (a), by the coordinating session with a read-only `gh api` call, recorded, and before any password is stored: the environment is read back. It exists, its deployment branch policy is exactly `main`, and it holds no secret yet.
+   A run that names a missing environment creates it without those rules (GitHub docs).
+
+   Check (a), by the coordinating session with a read-only `gh api` call, recorded, and before any password is stored: the environment is read back. It exists, its deployment branch policy is exactly `main`, its required reviewer is the owner, both switches are off, and it holds no secret yet.
+
+   **Approval.** From the merge on, every `wporg` job run waits for the owner's approval on the run's page, in every mode, `plan` included: the environment gates the job, not the mode. A release before the listing's approval therefore also shows a waiting deploy job, and approving it there only runs the checks. A job that is rejected, or never approved, leaves the release published and untouched.
+
+   The job prints its mode line only after approval. So before approving, the owner checks the run's event, the version in its title or inputs and, for a dispatch, the dry-run box.
 2. After story 38's approval:
    - merge the approval PR;
-   - dispatch a dry run for the approved version and read `svn status`.
+   - dispatch a dry run for the approved version, approve the job, and read `svn status`.
 3. Once story 160 (the Dashboard screenshot's recapture, Decision 6) is done:
    - Turn on Release Confirmations. Per the Meta Trac help text this is on the plugin page's Advanced view, and turning them off takes a request to the plugins team.
    - Check that the account's mailbox reaches the owner directly. The handbook rules out shared and support inboxes, and that mailbox is also the support address.
    - Then generate the SVN password and store it as the environment's one secret.
 
-   From then on every release run is live, the automatic one included. That is why story 160 gates this step, not only the first dispatch.
+   From then on every approved release run is live, the automatic one included. That is why story 160 gates this step, not only the first dispatch.
 4. Right after step 3, before another release is published:
    - check (b), by the coordinating session, read-only, recorded: the repository's secret names are read back before the first live deploy. `SVN_PASSWORD` must never exist as a repository or organisation secret, because GitHub falls back to those and any branch's workflow file can read a repository secret;
-   - dispatch with `wporg_dry_run` unticked, then confirm: criteria 2 and 5;
-   - dispatch it again: criterion 4;
-   - confirm each new version from the emailed link; at the first release after approval, check criteria 1 and 7.
+   - dispatch with `wporg_dry_run` unticked, approve the job once its event, version and box read right, then confirm from the email: criteria 2 and 5;
+   - dispatch it again and approve: criterion 4;
+   - at each later release, approve its deploy job and confirm the new version from the emailed link; at the first release after approval, check criteria 1 and 7.
 
 **Records.** Not in this PR: the approval PR's lines (Code Map), and at done `docs/user-paths.md` A1 and A3 and the initiative's parked update-channel line (L96). No `docs/release-notes/unreleased.md` line: nothing that ships changes, and WordPress itself announces the update to GitHub installs. No new ADR: the choices are reversible workflow settings, recorded in this plan, the data sheet and memory; ADR 0014 gets its amendment line.
 
@@ -329,4 +378,5 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 - Search the diff for email addresses, ids and local URLs -- expected: only the two pinned SHAs and the sha256 prefix.
 
 **Manual checks (if no CLI):**
-- After the merge, with the owner's go, two dispatches on `main`. `wporg_version` 4.0.9: green, mode `plan`, the sha256 above, eight file names, the deploy step skipped. `wporg_version` 9.9.9: red, "v9.9.9 is not a published release".
+- After the merge, with the owner's go, two dispatches on `main`. `wporg_version` 4.0.9: green, mode `plan`, the sha256 above, eight file names, the deploy step skipped. `wporg_version` 9.9.9: red, "v9.9.9 is not a published release" (since the review's patches: "not a published stable release").
+- Each of the two waits for the owner's approval of the `wporg` job (Decision 3 as amended), and both need the owner's go first.
