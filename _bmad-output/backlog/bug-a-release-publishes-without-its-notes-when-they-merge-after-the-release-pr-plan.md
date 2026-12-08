@@ -3,13 +3,13 @@ title: 'Bug 136 — a release publishes with its notes, or stays a draft'
 type: 'bugfix'
 ticket: '136'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'f5814550ad248c8a97bcc285290ae39e846cefe5'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/memory/delivery-pipeline.md']
 ---
@@ -118,12 +118,82 @@ context: ['{project-root}/memory/delivery-pipeline.md']
   - Verification: the YAML parses (pyyaml); `actionlint` (actionlint-py, no shellcheck on `PATH`) reports nothing; `php -l` clean on every harness; the sweep (`for f in tests/harness/*.php; do php "$f" || break; done`, PHP 8.3.32) green in all 26 harnesses, `release-header-harness.php` 82 passed; `git diff --stat main -- postquality src bin` empty; `git diff main -- .github/workflows/release.yml` has hunks in the header (new L21–28) and the publish step only (new L302–330); `tickets.py status` exits 0; the six touched files hold no CR byte. `npm run test:unit` not run: no JavaScript changes.
   - Memory: `delivery-pipeline.md` L13 and L20 lose "when present"; L14 gets the rule, the three releases (4.0.3 and 4.0.4 seconds after the release PR, 4.0.6 after it, from story 38's plan), the `gh` and re-run facts and the two unverified points; `MEMORY.md` L18 gets one clause. L55 is untouched (story 131).
   - Nothing left incomplete. Risk: the first real proof is the next release (Manual checks); a release with no notes file now stays a draft until one is merged, by the owner's rule.
+- Status `in-review` was never written: step 04 ran outside this session. The coordinating session ran two lenses by hand on `adfa961..9ebdccc`, both at the session model: the method's Quick lens and an adversarial read. Only the Quick lens is recorded in `lenses_ran`. The adversarial read is not one of this method's lens ids, so it is named here and in the Review Triage Log, as in story 96. The coordinator triaged every finding: six patches, three deferrals, one rejection, no high. The implementer applied the patches in three commits: `ci(release)` `55fa57b`, `test(harness)` `4f5f88d`, `docs:` `18dfbbe`.
+  - **P1, symlink.** The tag test refuses a symlink.
+  - **P2, empty notes.**
+    - An `::error::` line after the `fi` fails on an empty settled file.
+    - Deviation from the brief's literal line, for the coordinator to confirm: the tag test also requires `-s`, so it reads `if [ -f "$FILE" ] && [ -s "$FILE" ] && [ ! -L "$FILE" ]; then`.
+    - Reason: with the brief's `if [ -f "$FILE" ] && [ ! -L "$FILE" ]`, an empty file in the tag would win over main's copy on every re-run. A re-run could then never recover the release, only a hand publish could. That is the review's own scenario (a renamed, emptied `unreleased.md`).
+    - With `-s`, an empty tag file counts as none, like a symlink. Main's copy is read instead, and an empty copy on main fails with "… is empty on main, …". So the remedy "merge the notes to main, then re-run the failed job" holds in every case.
+    - The frozen block's "When both copies exist, the tag's file wins" is read as "a tag file with notes in it" (Plan Change Log).
+  - **P3, the ref.** Main is read at `?ref=refs/heads/main`. A read-only GET with that ref returned `4.0.9.md` byte-identical to main's file, and a 404 (exit 1) for a missing path.
+  - **P4, Row 9's pins.** Row 9 now pins:
+    - the step's `if:` and `NOTES:` lines exactly;
+    - no `continue-on-error` on the publish step, nor at the `package` job's level (a 4-space key anywhere in the job);
+    - `--draft=false` once in the file, in the publish step;
+    - the whole script, in six blocks. Each block is found by its first line, and must directly follow the line before it, from `run: |` to the edit line. The edit must be the script's last line.
+
+    The old order check and the indentation check of the append were dropped: the consecutive tail block covers both. The `$next_are` helper went with them; the block loop compares slices directly.
+
+    The harness has 86 checks (82 after the build, 76 on main). Of Row 9's ten bug-136 checks, six are red on main's `release.yml`. The other four (`if`/`NOTES`, `continue-on-error`, `--draft=false`, the last line) hold on main too, because they guard against letting the defect back in.
+  - **P5, the header.** "A red step before the upload, the notes check included, leaves the release a draft …". The notes are "appended once" only "when the failed run stopped before the upload". The header also says "re-run the failed jobs, never all jobs".
+  - **P6, the docs.** `/release` step 5 and `memory/delivery-pipeline.md` now say:
+    - (a) Re-run failed jobs, never Re-run all jobs, with the reason; this is read from the workflow and not seen on a real run, as both say.
+    - (b) A hand publish attaches the run's Free artifact only, never the run's `postquality-<version>.zip` artifact, which is the full build.
+    - (c) Untick "Set as the latest release" when a later version is already published.
+  - **Red runs.** 22 edits of the committed `release.yml` (`55fa57b`), on a scratch copy of the tree, one edit per run. Every edit turns its intended check red, and no check outside the bug-136 set:
+    - the build's six, re-run against the new lines;
+    - P1–P3: the symlink guard dropped; the tag test as first built; `-s` dropped; the empty check removed; the ref put back to `main`;
+    - the lenses' eleven: `--notes-file` dropped; the view moved below the append; `FILE=/dev/null` after the `fi`; `touch "$NOTES"` before the settle; `NOTES: README.md`; `if: always() && …`; `continue-on-error` on the step; `continue-on-error` on the job; `command gh release edit … --draft=false` before the block; `gh release edit … --draft=false` in the Free check step; `set +e` after the `fi`.
+
+    Main's whole `release.yml` turns exactly six checks red.
+  - **The stubbed run, re-run on HEAD `18dfbbe`.** The step is extracted from the committed file (25 lines). The stub now expects `?ref=refs/heads/main`. 42 expectations, all ok. Cases 1–6 hold as before. The new cases:
+    7. The tag's file is a symlink to a stand-in for `/proc/self/environ`, and main has notes: exit 0, the log says "from main", and the body holds main's notes and none of the stand-in's text.
+    8. A symlink in the tag, nothing on main: exit 1 with the not-found error, the draft untouched.
+    9. A 0-byte file in the tag, nothing on main: exit 1 with the not-found error, the draft untouched.
+    10. A 0-byte file in the tag, notes on main: exit 0, "from main", published with main's notes (the recovery).
+    11. A 0-byte file on main, none in the tag: exit 1 with "… is empty on main, …", the draft untouched.
+
+    The symlinks are MSYS symlinks (`MSYS=winsymlinks:sys ln -s`), because a native Windows symlink needs a privilege this machine refuses ("Operation not permitted"). Bash's `-L`, `-f`, `-s` and `cat` treat them as symlinks, which is what the step's test exercises.
+
+    The same new cases on the first build's step (`831738d`):
+    - case 7 published the stand-in's text in the body (P1 was real);
+    - case 9 published with empty notes (P2 was real);
+    - case 11 failed only because the stub refused `?ref=main`.
+  - **Verification on the patched tree.** The YAML parses. `actionlint` reports nothing. `php -l` is clean on every harness. The sweep is green on PHP 8.3.32: 27 files, the 26 harnesses plus `fs-stub.php`, with `release-header-harness.php` at 86 checks. `git diff --stat main -- postquality src bin` is empty. The `wporg` job is byte-identical to main's. The word "secrets" is on 3 lines, as on main. The touched files hold no CR byte.
+  - **Deferred.** D1–D3 are appended to `_bmad-output/initiative-post-quality-manager/deferred-work.md`. Story 131, built in parallel, may append there too: a textual conflict at the file's end is possible at merge.
 
 ## Plan Change Log
 
 - 2026-12-08, the base moved (no review finding). The plan commit `b3a44463677e18c303d7592ca385c9df433e9bac` sits on `fix/136-release-publishes-with-its-notes`, cut from `f2caffdbb575f9f4484376018a209586f04815e6`; `main` moved to `adfa961ab85a3131faa3067add07fc84623a97a3` with records only (`docs/user-paths.md`, `memory/MEMORY.md`, `memory/user-paths.md`, initiative files, ticket 119). Per the house rule (no rebase, no force push) the build runs on a fresh branch `fix/136-release-notes-on-main` cut from the fetched `main`, with the plan commit cherry-picked; the first branch stays as pushed. The Code Map's line numbers were re-read on the new base and hold: `release.yml`, the harness, `/release` and `memory/delivery-pipeline.md` are unchanged; in `memory/MEMORY.md` only L20 (n8n provisioning) changed, so L18 is still the delivery-pipeline line. KEEP: the whole plan as approved.
+- 2026-12-08, the review's patches (no loopback, `review_loop_iteration` stays 0).
+  - The coordinator's decision of row 2 overrides the Design Notes' "Skipped: counting an empty notes file as missing", which is struck through there.
+  - The implementer's adjustment, for the coordinator to confirm:
+    - The tag test requires a non-empty file (`-s`), beside the brief's `-f` and `! -L`. So an empty or symlinked file in the tag counts as none, and main's copy is read.
+    - The frozen block's "When both copies exist, the tag's file wins" is read as "a tag file holding notes"; an empty file holds none.
+    - Known-bad state avoided: an empty file in the tag, which a re-run can never get past.
+  - KEEP: the settle-before-upload order, the unconditional append, the log lines, and the error text of the build.
 
 ## Review Triage Log
+
+Review of 2026-12-08 on `adfa961..9ebdccc`.
+- Two lenses ran at the session model, by hand, in the coordinating session: the method's Quick lens and an adversarial read. Their mutation copies were in the scratchpad.
+- Routes are the coordinator's. Severity grades are the implementer's reading of each verified outcome; the coordinator reported no high finding.
+- A row naming several findings groups the same claim made by both lenses.
+- Counts by row: high 0, medium 5, low 5, false 0, maybe-false 0; one of the low rows rejected. The brief named the lens for rows 1–4 only; the others say "not named".
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | Adversarial 2 | `[ -f ]` and `cat` follow symlinks, so a `docs/release-notes/<v>.md` symlink in the tag to `/proc/self/environ` writes the step's environment, `GH_TOKEN` included, into the public release body | medium | patch | Shown on the first build's step: stubbed case 7 published the stand-in's text. The tag test now refuses a symlink (`55fa57b`); Row 9 pins it; cases 7 and 8 pass. |
+| 2 | Quick, Adversarial | Empty notes publish a release with no notes (a renamed, emptied `unreleased.md` reproduces the bug) | medium | patch (coordinator's decision: overrides the Design Note that deferred it; the check is one line) | Shown on the first build's step: case 9 published empty notes. An empty copy on main now fails before the upload, and an empty tag file counts as none (implementer's adjustment, Plan Change Log) (`55fa57b`); cases 9–11 pass. Not accepted: "the path on main is a directory, the API returns JSON" (the version is regex-forced; too far-fetched). |
+| 3 | Adversarial 8 | `?ref=main` reads a tag named `main` if one exists | low | patch | Now `?ref=refs/heads/main` (`55fa57b`). A read-only GET with it returned `4.0.9.md` byte-identical to main's file, and a 404 for a missing path. Pin and memory updated. |
+| 4 | Quick, Adversarial | Row 9 lets the defect back in: the lenses' mutations stayed 82/82 green | medium | patch | Row 9 pins the step's `if` and `NOTES`, the whole script block after block, no `continue-on-error`, and `--draft=false` once (`4f5f88d`). All 22 edits, the lenses' eleven included, turn their check red. |
+| 5 | not named | Header L25–26: "A red step anywhere leaves the release a draft with its tag and no zip" is false after the upload and for the `wporg` job; "appended once" holds only when the failed run stopped before the upload | low | patch | Reworded (`55fa57b`). |
+| 6 | not named | The failure path in `/release` step 5 and memory is incomplete or wrong in three places | medium | patch | Three gaps: "Re-run all jobs" leaves the draft untouched with a green run (release-please finds the PR tagged; plausible, not tested on a real run); a hand publish could attach the full build, which holds premium code, under the release asset's name; "Latest" would move back to an older version. All three are now written in step 5 and memory (`18dfbbe`). |
+| 7 | not named | The notes are appended twice when `gh release edit` succeeds on GitHub but exits non-zero and the job is re-run, or when a green `package` job is re-run | low | defer | Pre-existing: the old step appended the same way. Entry in the initiative's `deferred-work.md`. |
+| 8 | not named | The error says "found neither … nor on main" also on a 5xx or a rate limit | low | defer | `gh`'s own line above the error names the cause (stubbed case 6). Entry in `deferred-work.md`. |
+| 9 | not named | `wporg` checks no premium code in the zip it deploys, so a hand-published full build would pass its guards | medium | defer | Outside this bug by the owner's Decision 3 (no change to `wporg`). The coordinator raises it with the owner as a possible ticket. Entry in `deferred-work.md`. |
+| 10 | not named | The exact-line pins break on a harmless reformat | low | rejected | The accepted cost of Decision 1 (text pins on exact lines); a reformat fails the sweep loudly, never silently. |
 
 ## Design Notes
 
@@ -171,7 +241,7 @@ Both are Row 12's lines, unchanged. After the re-run, `wporg` runs again as a de
 
 **Skipped:**
 - A helper script with a behaviour harness (Decision 1).
-- Counting an empty notes file as missing: add it when an empty file ever ships.
+- ~~Counting an empty notes file as missing: add it when an empty file ever ships.~~ Superseded at review (coordinator's decision, 2026-12-08, Review Triage Log row 2): an empty file in the tag counts as none, and an empty copy on main fails the step.
 - A CI check on release PRs: they run no CI (ticket Notes).
 
 **Unverified until a real run:**
