@@ -3,7 +3,7 @@ title: 'The GitHub repository, the workspace and the plugin''s clone carry the P
 type: 'chore'
 ticket: '156'
 created: '2026-12-08'
-status: 'draft'
+status: 'in-progress'
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -11,6 +11,7 @@ review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
 context: []
+baseline_revision: '765aa1ad37435843e0bc3075fd77ee65c949c892'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -135,6 +136,27 @@ Line numbers are checked against `091d420`; `<new>` = `vincentheimann/postqualit
 The build ran by hand from the workspace root (owner rule 2026-10-16): the skill was rendered once and followed step by step; subagents stand in for the skill's dispatches.
 
 An Opus 5.5 subagent planned this for the coordinating session. At plan time, the ticket's six open questions became dated Decision lines, on the owner's word of 2026-12-08. That follows story 154's precedent (7501e20), not Ticket resolution's "never write to a ticket file".
+
+**Approval (owner, 2026-12-08):** "approve and continue"; the plan is kept whole despite its size.
+
+**Build (2026-12-08):**
+- Built by the implementer subagent (Opus 5.5) in the plugin clone on `chore/156-repo-and-folders-renamed`, checked out at the remote's 765aa1a (the baseline), and in the site clone on `chore/plugin-repo-renamed` from `main` fetched by URL (bebf262). bmad-build rendered once more and step 03 followed by hand. The same deviation as story 154: step 03 says "no push", and the coordinator's brief has the implementer push and open both draft PRs. Step 04 (review) is the coordinator's, so the status stays `in-progress` until then, as story 154's did.
+- Plugin commits: d0de2fc `docs: agents push to and query vincentheimann/postquality-plugin`, 0e6fca0 `docs: links and records name the renamed repository and folders`, 2929f1e `test: the release-header harness explains the old address it allows`, then this `chore(tickets)` record. Draft PR: https://github.com/vincentheimann/post-quality-manager/pull/63.
+- Site commit: aea9a77 `chore: links and the cost-copy check follow the renamed plugin repository` (4 files). Draft PR: https://github.com/vincentheimann/postquality.com/pull/19; its body says it merges after #63 and after the GitHub rename.
+- The ticket's two decision lines name the follow-ups by id: story 157 (postquality.com carries the PostQuality name) and chore 158 (the shipped links name the renamed GitHub repository), both filed in draft PR #62, not yet on `main`.
+- Deviations from the plan, each small:
+  - `docs/brand.md`: the dated note sits in the Surface column of the new row; the kept row's example is `initiative-post-quality-manager`, since the old address is no longer a kept name.
+  - `memory/workspace-layout.md` L13 states decision 1 as what step 3 does before this chore merges, since the rules are removed after this build.
+  - The harness's comment grew by one line, so the `str_replace` exemption is now L213 (its comment L212).
+- Verification (2026-12-08):
+  - Grep 1 (`vincentheimann/post-quality-manager`, history excluded): exactly the expected hits: `postquality/readme.txt` L51 and L80, `src/dashboard/feedback.js` L34, `tests/js/dashboard-feedback.test.js` L285, the harness's `str_replace` (L213), the `-archive` lines (`MEMORY.md` L18, `delivery-pipeline.md` L67, `workspace-layout.md` L13), `delivery-pipeline.md` L66 and the redirect rule in `naming.md` L11.
+  - Grep 2 (`post-quality-manager` in the records): every hit is a kept name (the initiative folder and `project_name`, the old slug and zips up to 4.0.8, story 154's notes, the archive, the directory-preview inputs, Row 10's label and search string) or dated "until chore 156".
+  - `git diff --stat 765aa1a -- postquality src tests/js package.json CHANGELOG.md PORTFOLIO.md docs/release-notes _bmad/config.toml`: empty; against the branch base 091d420, `postquality/` and `src/` show no change.
+  - `php -l tests/harness/release-header-harness.php`: no syntax errors (PHP 8.3.32). Harness loop: all 27 files exit 0 (release-header 43 passed, 0 failed). No JS touched, so `node --check` and `npm run test:unit` were left to CI.
+  - Read back: ADR 0019's `Amended:` line and its italic amendment under the Decision's kept-names bullet; `naming.md`'s rule that no repository on the account takes the old name again.
+  - Site: `git grep -n post-quality-manager` is empty; the support page from L8 equals `docs/policies/support.md` from L3 on this branch (no diff); `python -I _tools/check_cost_copy.py --source ../post-quality-manager/docs/cost-example.md --readme ../post-quality-manager/postquality/readme.txt` prints `NO PROBLEMS`; with no arguments it prints `PROBLEM: C:\Git\Post Quality\postquality-plugin\docs\cost-example.md not found`, matrix row 3's expected state before step 5.
+  - `gh pr checks 63` on 2929f1e: the four checks pass (Build admin app, PHP lint and harness sweep, Plugin Check, Free build Plugin Check). The site repository has no CI.
+  - Matrix audit (step 03): rows 1 and 2 run only after steps 2 and 3 (coordinator, AC1 and AC2); row 3 is half run here (explicit paths and the expected failure) and finishes at step 7.
 
 ## Plan Change Log
 
