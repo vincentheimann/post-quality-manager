@@ -3,7 +3,7 @@ title: 'Each release reaches the WordPress.org listing, and sites see the update
 type: 'feature'
 ticket: '96'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_revision: '74268a8020d8f3b0ed92c03fd50c91ffc6468658'
 route: 'full'
 route_source: 'pinned'
@@ -70,13 +70,13 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.github/workflows/release.yml` -- the two dispatch inputs and the `wporg` job of Design Notes; the header paragraph (what it reads, the three modes, the dispatch) -- criteria 1–6.
-- [ ] `tests/harness/release-header-harness.php` -- Row 12, reading `release.yml` and `assets/`: every `uses:` of `wporg` pinned by a 40-hex SHA; `secrets.SVN_PASSWORD` named in `.github/` only in that job (the plan step's boolean and the deploy step's live-bound `env`); the deploy step's `if` is `mode != 'plan'` and `dry-run` is `mode != 'live'`; the staged list holds eight names, each in `assets/`, the icons 128 and 256 square and the banners 772 × 250 and 1544 × 500 (`getimagesize`) -- pins what a later edit could drop.
-- [ ] `.claude/skills/release/SKILL.md` -- step 9: the job and its modes, what its log says, the owner's confirmation, the dispatch for a version; story 96 replaces story 38 -- the ticket's consumer line.
-- [ ] `docs/distribution.md` -- the SVN row (username `postquality`, plain; `SVN_PASSWORD` from Account & Security → SVN credentials, scoped per Decision 3); Release order: the listing after the GitHub Release; L58 and L111 name story 96 and what it reads -- the ticket's Fix and Records.
-- [ ] `docs/brand.md` -- L98: story 96's deploy stages exactly these eight files.
-- [ ] `docs/adr/0014-two-builds-from-one-source.md` -- the amendment line: the SVN step is story 96's job, after the GitHub Release, reading its Free build.
-- [ ] `memory/delivery-pipeline.md`, `memory/MEMORY.md` -- the deploy paragraph with the action's facts, dated, at 2.3.0 (lessons 2026-10-16); L57 and L63 name story 96.
+- [x] `.github/workflows/release.yml` -- the two dispatch inputs and the `wporg` job of Design Notes; the header paragraph (what it reads, the three modes, the dispatch) -- criteria 1–6.
+- [x] `tests/harness/release-header-harness.php` -- Row 12, reading `release.yml` and `assets/`: every `uses:` of `wporg` pinned by a 40-hex SHA; `secrets.SVN_PASSWORD` named in `.github/` only in that job (the plan step's boolean and the deploy step's live-bound `env`); the deploy step's `if` is `mode != 'plan'` and `dry-run` is `mode != 'live'`; the staged list holds eight names, each in `assets/`, the icons 128 and 256 square and the banners 772 × 250 and 1544 × 500 (`getimagesize`) -- pins what a later edit could drop.
+- [x] `.claude/skills/release/SKILL.md` -- step 9: the job and its modes, what its log says, the owner's confirmation, the dispatch for a version; story 96 replaces story 38 -- the ticket's consumer line.
+- [x] `docs/distribution.md` -- the SVN row (username `postquality`, plain; `SVN_PASSWORD` from Account & Security → SVN credentials, scoped per Decision 3); Release order: the listing after the GitHub Release; L58 and L111 name story 96 and what it reads -- the ticket's Fix and Records.
+- [x] `docs/brand.md` -- L98: story 96's deploy stages exactly these eight files.
+- [x] `docs/adr/0014-two-builds-from-one-source.md` -- the amendment line: the SVN step is story 96's job, after the GitHub Release, reading its Free build.
+- [x] `memory/delivery-pipeline.md`, `memory/MEMORY.md` -- the deploy paragraph with the action's facts, dated, at 2.3.0 (lessons 2026-10-16); L57 and L63 name story 96.
 
 **Acceptance Criteria:**
 - At build (this PR): given the merged workflow with the slug empty, when a release runs or a dispatch names a published version, then the deploy step is skipped and the log reads mode `plan`; the harness sweep, Row 12 included, is green; no file under `postquality/` or `src/` changed.
@@ -89,6 +89,76 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 - Build run by hand from the workspace root, in a git worktree; plan phase by an Opus subagent.
 - Checkpoint (owner, 2026-12-08): the plan approved and kept whole. The owner answered the seven Open Questions as recommended; the answers are Decisions 1–7 in the frozen block, and the Open Questions section is gone (its reasoning stays in `74268a8`, the plan at its checkpoint). Decision 3 changes criterion 6's "repository secrets" and hitl step 1; another agent updates the ticket.
 - Implementation by an Opus subagent in the worktree; the coordinating session (Fable 5.2) set the frame, read the plan's job line by line and runs the final checks.
+- Commits (2026-12-08):
+  - `171f3dc` `chore(tickets)`: the approval record;
+  - `8a59d4c` `ci(release)`: the workflow;
+  - `6c1bccc` and `6c8ad5f` `test`: Row 12;
+  - `32e466b` `docs`: the skill, the data sheet, brand.md, ADR 0014 and memory;
+  - draft PR #70. Step 03 says "no push"; the coordinator's brief and the project's commit rule (`workflow.md` append step) had the implementer push and open the draft PR here.
+- Release-please (read 2026-12-08 in release-please 17.6.0, the version `release-please-action@v5`'s lockfile pins):
+  - The config sets no `changelog-sections`, so the defaults in `src/util/filter-commits.ts` apply. Visible: `feat`, `fix`, `perf`, `revert`. Hidden: `chore`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, unless a commit carries a breaking-change note.
+  - With only hidden commits since the last release, the notes are empty, and `src/strategies/base.ts` L331–337 skips the release PR ("No user facing commits found").
+  - None of this build's commits carries `!` or a `BREAKING CHANGE` footer.
+- Pins, read through the GitHub API on 2026-12-08:
+  - `10up/action-wordpress-plugin-deploy` tag `2.3.0` is the commit `54bd289b…66529c2` (a lightweight tag). Its `deploy.sh` and `action.yml` at that commit are byte-identical to the copies the plan read.
+  - `actions/checkout` tag `v7.0.1` is the commit `3d3c42e5…ba90b1`.
+- `release.yml`: the job is the Design Notes block line for line, except the three lines under deviation 1. `git diff` shows additions only, apart from the dispatch inputs and two header-comment lines: the dispatch sentence lost "only" and gained the `wporg_version` case.
+- Deviations from the plan:
+  1. Cosmetic lines in the job. Two step names were added, `Pick the build, the directory files and the mode` and `Deploy to the listing's SVN`, so the log the owner reads names both steps. The `environment:` comment says what the environment holds, instead of "Decision 3". Behaviour is unchanged.
+  2. Row 12 checks more than the task lists:
+     - `ASSETS_DIR: build/wporg-assets`. Without it the staged list proves nothing: a later `ASSETS_DIR: assets` would mirror `assets/src/`, the lockups and `portfolio/` into SVN.
+     - From step 03's matrix audit, the job's condition: `needs: [release-please, package]`, a green `package` on a release, `wporg_version` on a dispatch. This covers the row "Free build check failed".
+     - Also from the audit, `environment: wordpress-org` with `permissions: { contents: read }`. This covers the row "Dispatch on a branch"; the refusal itself is GitHub's and stays unverified.
+  3. `memory/delivery-pipeline.md` L57: "that ticket" became "story 38's ticket", because the line now names two stories.
+- Verification:
+  - **YAML.** PyYAML parses the file: jobs `release-please`, `package`, `wporg`.
+  - **actionlint** 1.7.12 (PyPI `actionlint-py`, run through `uvx` from uv's cache) reports no finding on `release.yml` or `ci.yml`, with its shellcheck integration off. With the integration on (`-shellcheck <path>`), actionlint hung twice on this Windows machine, so it was stopped: once by its background task, once by `timeout 60`.
+  - **shellcheck** 0.11.0 (PyPI `shellcheck-py`, uv's cache) ran directly on every `run:` script of the final file, with `${{ }}` blanked as actionlint does, `--shell=bash` and actionlint's exclusions.
+    - The `wporg` plan step reports nothing, with or without the exclusions.
+    - Two `package` steps report SC2116 (style) and SC2086 (info) on `$(echo $PRO_ROOTS)` and `$(echo $FREE_ROOTS)`. Their scripts are byte-identical on `db0f5cf` and stay untouched (Boundaries).
+  - **Harness sweep** (PHP 8.3.32): all 27 files green. `release-header-harness.php` has 58 checks, 43 before; Row 12 adds 15.
+  - **Row 12, mutation-tested.** Eleven edits were made to a copy of `release.yml`, and each turned one check red. The file was restored byte for byte. The edits:
+    - an unpinned checkout;
+    - the secret named in another job;
+    - a loosened `if`;
+    - a flipped `dry-run`;
+    - `ASSETS_DIR: assets`;
+    - a dropped file;
+    - an unbound password;
+    - no green-`package` clause;
+    - `needs` without `package`;
+    - no environment;
+    - `contents: write`.
+  - **The plan step, stubbed.** The script was extracted with PyYAML from the committed `release.yml` (`8a59d4c`, unchanged since) and run with `bash -eo pipefail` in Git Bash. It read the published 4.0.9 release asset, downloaded 2026-12-08 (sha256 `c757b8f9…ab76`, the same as the plan's artifact copy). `gh`, `sudo` and `svn` were stubbed, each logging its calls. Nine cases:
+    1. slug empty: `plan`, rc 0, sha256 logged, eight names, 0 `svn`/`sudo` calls;
+    2. slug set, no password: `dry-run` with the warning;
+    3. slug and password: `live`;
+    4. password, box ticked: `dry-run`, no warning;
+    5. tags 4.0.8 and 4.0.9: `live`, after which the action's bail applies (read, not run);
+    6. tags up to 4.0.10: refused, "4.0.9 is older than 4.0.10 in the listing";
+    7. slug `postquality-content-review-manager`: refused, the folder differs, 0 `svn` calls;
+    8. 9.9.9: refused, "v9.9.9 is not a published release";
+    9. `4.0.9; echo pwned`: refused, "not a version", nothing executed.
+  - **`npm run test:unit`**: not run, because no JavaScript changed.
+  - **`git diff --stat db0f5cf HEAD -- postquality src`**: empty. **`git diff --check db0f5cf HEAD`**: clean. **`tickets.py status`**: exit 0.
+  - **Hygiene search of the added lines.** No email and no local path. The only hex ids are the two pins and the baseline revision. The only URL is the public SVN address.
+- Matrix audit (step 03), row by row:
+  1. Release before approval: case 1 and Row 12.
+  2. No password: case 2.
+  3. Release after approval: case 3; the commit itself waits for a run.
+  4. Free build check failed: Row 12's condition check.
+  5. Version not published: case 8.
+  6. Version already tagged: case 5, plus `deploy.sh` L110–116, read only.
+  7. Older version: case 6.
+  8. Slug and folder differ: case 7.
+  9. Malformed input: case 9.
+  10. Run older than 90 days: every case reads the release asset, and the job has no artifact path.
+  11. Dispatch on a branch: Row 12's environment check; GitHub's refusal waits for the owner's environment and a run.
+
+  The stubbed run lives in the scratchpad, not in `tests/harness/`, as the plan's Verification designed it. That is a point for the review.
+- CI on PR #70 at `6c8ad5f` (`gh pr checks`): Build admin app, PHP lint and harness sweep, Plugin Check, and Free build Plugin Check all pass. `release.yml` runs on no pull request, so CI proves the job's structure through Row 12 (on PHP 8.1 and 8.3), not its run; its first run is the owner's dispatch on `main` after the merge (Manual checks).
+- Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review.
+- Not changed, for the record: `docs/distribution.md` L158, a dated open marker of 2026-10-09 ("story 38 uploads them"); the ticket lists it among its records at done. ADR 0014 L21 stays as written; ADRs are amended, never rewritten.
 
 ## Plan Change Log
 
