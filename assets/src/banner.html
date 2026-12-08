@@ -4,17 +4,16 @@
   re-laid by story 122, lockup C since story 159): the band #33496b full-bleed, lockup C beside a 64 px tile
   ("PostQuality" 600 over "Content Review Manager" 400, both lines within the tile's height), the tagline verbatim
   from docs/brand.md in white, a 40 px safe margin, no screenshot, no third-party mark, no domain line (the listing
-  names the plugin).
-  The icon is a copy of assets/icon.svg; the wordmark is Inter (installed locally, SIL OFL 1.1), the same face as the
-  outlined lockup SVGs. Never a web font.
+  names the plugin). The icon is a copy of assets/icon.svg; the wordmark is Inter (installed locally, SIL OFL 1.1),
+  the same face as the outlined lockup SVGs. Never a web font.
 
   Why the content sits at the top: in More Details (a window of 792 px or more) WordPress lays the plugin's name in a
   dark label over the banner's lower left (core's #plugin-information-title.with-banner h2: 26 px from the left,
   174 px from the top, 30 px type at line height 1.68, a 30 px glow; one line whatever the name's length, as core sets
-  white-space: nowrap), so everything here must end above y 174 with
-  band between. Hence the lockup at the top margin and the tagline 16 px under it, at 20 px over the full 692 px
-  measure, in two lines (at 22 px two lines do not fit); its descenders end at y 168 (169 in the 2x file). Below
-  792 px core moves the label over the lockup: out of scope, a limit of core's layout.
+  white-space: nowrap), so everything here must end above y 174 with band between. Hence the lockup at the top margin
+  and the tagline 16 px under it, at 20 px over the full 692 px measure, in two lines (at 22 px two lines do not fit);
+  its descenders end at y 168 (169 in the 2x file). Below 792 px core moves the label over the lockup: out of scope, a
+  limit of core's layout.
 
   Render (docs/brand.md § Imagery and the WordPress.org assets), with a fresh throwaway profile folder each time:
     msedge --headless=new --hide-scrollbars --disable-lcd-text --force-color-profile=srgb
@@ -25,6 +24,8 @@
   Font check (a missing Inter falls back to system-ui silently): render a copy of this page once more with
   font-family: Inter, monospace; identical PNG bytes mean Edge resolved the installed Inter, a different file means
   it did not.
+  The wordmark's two lines rely on text-box (Chromium and Edge 133 or later): an older engine renders the pair looser
+  without a word, which the font check cannot notice; comparing a re-render with the committed files catches it.
 -->
 <html lang="en">
 <head>
