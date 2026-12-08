@@ -68,6 +68,8 @@ Card preview approved 2026-11-10 (story 70): the owner reviewed the Add Plugins 
 
 Banner and screenshot 2 approved 2026-11-10 (story 122): the owner reviewed the re-laid banner pair and the recaptured screenshot 2 in the same preview on the showcase (WordPress 7.1.4, the Free build 3.13.2). In the real More Details dialog, 772 px wide, the banner shows its 772 file at device ratio 1 and its 1544 file at ratio 2. The name label's box runs from 26, 174 to 363, 224 (CSS px), and the banner's text ends at y 168. Screenshot 2 reads "✓ Review" and "✓ Takeaways".
 
+Banners with lockup C approved 2026-12-08 (story 159): the owner looked at both drafts, a mock of More Details with the full name at device ratios 1 and 2, and the looser line spacing not chosen, and approved the drafts as rendered, with the cap-trimmed line spacing. In the mock (core's WordPress 7.1.5 rules), the name label's box runs from 26, 174 to 588, 224 (CSS px) on one line, and the banner's text ends at y 168 (169 in the 1544 file).
+
 ## Licensing provider: Freemius (story 44)
 
 | Field | Value | Source / owner |
