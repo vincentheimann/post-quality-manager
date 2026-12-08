@@ -3,7 +3,7 @@ title: 'Story 131 — a release stops before it publishes when Plugin Check find
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'in-review'
+status: 'draft'
 baseline_revision: 'b1ffba132b825d1364e4ff56979cb3b4d196ff41'
 route: 'full'
 route_source: 'pinned'
@@ -20,7 +20,14 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
 **Problem:** Freemius re-prints every PHP file of the Free build, and only `release.yml`'s `package` job holds that re-print. CI's two Plugin Check jobs scan trees that keep every comment, so 4.0.0 shipped 32 findings the directory's form showed and CI did not (bug 125).
 
-**Approach** (adjusted 2026-12-08 for Decision 1's renegotiation; the earlier wording, "runs WordPress.org's scan" and "A finding stops the job", is in `fcd48e4`): One step in the `package` job runs Plugin Check on the Free build Freemius generated, with the configuration CI's "Free build Plugin Check" job proves on every PR, after the existing Free build check and before the publish step. A guard step follows it. An error, or a scan that prints nothing, stops the job: the release stays a draft with no zip, and the `wporg` job never starts. Warnings do not stop it. The log names each finding's file, line and code, and the Plugin Check version. Release-header harness Row 13 pins both steps.
+**Approach** (adjusted twice on 2026-12-08: for Decision 1's renegotiation, and for the scan's isolation after PR #81's review. The earlier wordings are in `fcd48e4`, "runs WordPress.org's scan", and in `6dd910b`, "One step in the `package` job"):
+- The release's `package` job splits into three jobs:
+  - `build` keeps today's steps up to the Free build's upload, with the secrets, and records the Free zip's sha256 as a job output;
+  - `scan` has no token permission and no secret. It downloads only that zip, checks its digest, runs Plugin Check on it with the configuration CI's "Free build Plugin Check" job proves on every PR, and then a guard;
+  - `package` publishes, as today, but only after a green scan, and it attaches the Free zip only once its digest matches.
+- An error, or a scan that did not report, stops the release: it stays a draft with no zip, and the `wporg` job never starts. Warnings do not stop it.
+- The log names each finding's file, line and code, and the Plugin Check version.
+- Release-header harness Row 13 pins the three jobs, and Row 9 pins the publish step.
 
 **Decisions (owner, 2026-12-08, at the plan's checkpoint, through the coordinating session: "both approved as recommended"; Decision n answers the checkpoint's Open Question n, each with option A):**
 1. ~~The scan runs through the action CI already pins, `wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e` (v1.1.9), with the form's exact arguments and `strict: true`, as a separate `uses:` step after the Free build check. Any result fails the step: `ERROR`, `ERROR_LOW_SEVERITY`, and a `WARNING` of severity 6 or more.~~ The owner was told this differs from the literal wording of the 2026-11-16 decision (the scan inside the "Check the Free build Freemius generated" step) and approved it. Not chosen: `ignore-warnings: true`; an own WP-CLI step.
@@ -32,6 +39,15 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
    - The reason, accepted by the owner: the form's command returns a silent empty first run in a fresh wp-env (runs 48092246208 and 48094864505). CI's defaults find bug 125's 32 errors on their first run. "Any finding fails" is unusable under the defaults, because 4.0.0 carries 40 warnings.
    - Not chosen: the form's arguments run twice; parking the story.
    - So Decision 3's "if the job finds anything there" reads "if the job finds an `ERROR` there". Warnings in 4.0.9 are recorded (count and codes), and the step passes. The proof adds a leg where an empty results file turns the guard red.
+
+   **Renegotiated again 2026-12-08, on the scan's isolation** (owner, through the coordinating session: "131 option 1, amend the ticket", after the review of PR #81). The configuration above is kept; where the scan runs changes.
+   - The reason: the action installs unpinned code at run time (`npm -g i @wordpress/env`, the latest Docker images, the latest Plugin Check). As built in `2ac31b8`, that code ran on the runner host, which has passwordless `sudo`, inside `package`. That is the job with `contents: write`, the token that `actions/checkout` persists on disk, `FREEMIUS_API_TOKEN` in the worker's memory and `ACTIONS_RUNTIME_TOKEN` in the environment. It ran between the Free build check and the publish step that attaches `$FREE_ZIP` from the workspace. `repo-token: ''` empties only the action's own input.
+   - **Option 1:** the scan runs in its own job, with no token permission and no secret, and receives only the Free zip. The release splits into three jobs: build and Freemius (with the secrets), scan, and publish.
+   - The scan's code must not be able to change what is published. An artifact is not a trust boundary by itself, so the publish job verifies the Free zip against the sha256 the build job records as a job output before attaching anything, and it fails closed.
+   - The owner knows that this is a real restructure, that harness rows change, that bug 136's publish step gets new inputs, and that the full path is proven only at the first real release.
+   - Not chosen: keeping the scan in the release job with `persist-credentials: false` and the residual risk recorded; parking the story.
+   - The ticket is amended to match (the owner approved it).
+   - The review's other patches, all accepted, are folded into this plan change: the guard means "the scan reported"; Row 13's holes; the docs; the plan's honesty (Review Triage Log).
 2. Plugin Check is the latest release, as the directory and CI take it; the action's plugin list in the log names its version. Not chosen: a pinned version.
 3. Criterion 4 is shown by a throwaway job in this story's PR. It runs the same action with the same inputs on the v4.0.0 and v4.0.9 Free release assets, downloaded from the public releases with no secret and no environment, after checking each asset's sha256 against the release's recorded digest. Its own commit adds it, and a later commit removes it before the PR leaves draft (about 6 Actions minutes). Freemius's re-print of the renamed 4.0.9 code has never been scanned: if the job finds anything there, the findings (file, line, code, severity) are recorded in this plan, the build stops, nothing in shipped code is fixed, and the owner decides before the merge. Not chosen: a Local replay.
 4. The upload form's other checks are out of scope. Its one gap stays a known gap, recorded in Design Notes, with no ticket: the header comment's fields after the re-print, where only `Version` is checked. Not chosen: a check of `process_upload()`'s offline content checks on the Free build.
@@ -41,12 +57,17 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 **Always:**
 - Only CI, harness and docs change. Nothing under `postquality/`, `src/` or `bin/` changes (code freeze during the WordPress.org review). A finding in shipped code is recorded for a ticket, never fixed here.
 - Commits use the types `ci`, `test`, `docs` and `chore` only; a `feat:` or `fix:` would open a release PR during the freeze.
-- The scan reads the folder the Free build check unzipped. Its slug is that folder's name, `postquality`, the one the `wporg` job requires the listing's slug to be.
-- Every `uses:` is pinned by a 40-hex commit.
+- The scan reads the Free zip the build job recorded. In its own job, once the digest matches, it unzips it to `${{ runner.temp }}/freemius-free/postquality`. Its slug is that folder's name, `postquality`, the one the `wporg` job requires the listing's slug to be.
+- Every `uses:` this story adds is pinned by a 40-hex commit.
 - The scan step's pin and inputs equal `ci.yml`'s "Free build Plugin Check" job's, `build-dir` aside, read from that file (Decision 1 as renegotiated).
+- The scan job has `permissions: {}`, no secret and no checkout.
+- Write permission is held only by the publish job (`package`) and, as today, by release-please's job.
+- Every checkout that no later `git` call needs sets `persist-credentials: false`.
+- The publish job attaches only a file whose sha256 equals the build job's output. Job outputs it reads come from the `build` and `release-please` jobs only.
 
 **Never:**
-- No change to the "Check the Free build Freemius generated" script (its comparison with `bin/build-free.php`), the Freemius step and its re-run guard, the publish-last order, or what a red step leaves (a draft, its tag, no zip).
+- No change to the "Check the Free build Freemius generated" script (its comparison with `bin/build-free.php`), the Freemius step and its re-run guard, the publish-last order, or what a red step leaves (a draft, its tag, no zip). These steps move into the `build` job unchanged.
+- Bug 136's publish step keeps its script byte for byte; only its `env:` values change, from `steps.*` to `needs.build.outputs.*` and the verified download. Row 9 is updated for those lines alone.
 - No change to the `wporg` job; Row 12 (story 96's guards) stays as it is, and green. No new occurrence of the word "secrets" in `release.yml`.
 - No change to `ci.yml`'s Plugin Check jobs or their arguments, and no CI `strict` (owner, 2026-11-16).
 - The agent triggers no workflow by hand and creates no tag, release, secret or environment; nothing runs against wordpress.org or Freemius.
@@ -55,75 +76,176 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Clean build | Release run; the scan finds nothing in the Free build | The scan prints its Success line and passes; the guard passes; the log shows the Plugin Check version; the release publishes and `wporg` follows, as today | none |
-| `ERROR` | A finding of type `ERROR` | The step goes red. Annotations give file, line and code. The guard and the publish step are skipped, so the release stays a draft with its tag and no zip, and `wporg` is skipped. The Free build artifact is kept | Fix in the source, ship as the next patch (`/release` step 8) |
+| Clean build | Release run; the scan finds nothing in the Free build | The scan prints its Success line and passes; the guard passes; the log shows the Plugin Check version; `package` verifies the digest and publishes; `wporg` follows, as today | none |
+| `ERROR` | A finding of type `ERROR` | The scan job goes red. Annotations give file, line and code (at most 10 per level; the log group and the `plugin-check-results` artifact hold every finding). The guard is skipped, and the `package` job with it, so the release stays a draft with its tag and no zip, and `wporg` is skipped. The Free build artifact is kept | Fix in the source, ship as the next patch (`/release` step 8) |
+| Tampered artifact | The zip `package` downloads is not the one `build` recorded (replaced, deleted or altered after the build) | `package` fails at the digest check, or at the download by ID, before anything is attached; the release stays a draft | Report to the owner; never publish by hand from that run |
 | Bug 125's findings | 4.0.0's case: 22 translator notes, 10 escapes | Reported as 32 `ERROR` (no severity options), so as `ERROR` | As `ERROR` |
 | `WARNING` only | Warnings, any severity | The scan passes, each warning annotated in the log; the guard passes (the results file holds them); the release publishes (Decision 1 as renegotiated) | none: read them in the log |
-| Scan prints nothing | The results file is empty (a silent run, as runs 48092246208 and 48094864505 showed) | The guard step goes red; the publish step and `wporg` are skipped; the draft stays | Re-run the failed job; a second empty run is reported to the owner |
-| Free check red | The existing check fails | The scan does not run; as today | As today |
-| Scan cannot run | wp-env, Docker or the Plugin Check download fails | The step goes red, as `ERROR`; the guard is skipped | Re-run the failed job: Freemius uploads nothing twice, and the scan reruns on the same build |
-| Manual dispatch | No release | The scan and the guard are skipped, as the Free build check is | none |
+| Scan did not report | The results file holds neither a `FILE: ` nor a `Success: ` line: empty (a silent run, as runs 48092246208 and 48094864505 showed) or unparsable | The guard goes red; `package` and `wporg` are skipped; the draft stays | Re-run the failed jobs; a second such run is reported to the owner |
+| Free check red | The existing check fails (in `build`) | `scan` and `package` are skipped; as today | As today: "Re-run failed jobs" re-runs `build` (Freemius finds the version and uploads nothing), then `scan` and `package` with the new run's digest |
+| Scan cannot run | wp-env, Docker or the Plugin Check download fails | The scan job goes red, as `ERROR`; the guard is skipped | "Re-run failed jobs" re-runs `scan` and then `package` on the same build: `build`'s outputs and artifact are kept, Freemius is not called |
+| Notes missing (bug 136) | The publish step finds no notes | `package` goes red before the upload; the draft stays | "Re-run failed jobs" re-runs `package` alone: it downloads and verifies the same artifact against the same digest |
+| Manual dispatch | No release | `build` runs (the zip as an artifact, no Freemius); `scan` is skipped; `package` runs with every step skipped, so `wporg`'s `needs.package.result == 'success'` still holds for a dispatch naming `wporg_version` | none |
 
 </frozen-after-approval>
 
 ## Code Map
 
-- `.github/workflows/release.yml` (main f2caffd)
-  - L239–285 "Check the Free build Freemius generated": untouched. It unzips into `$RUNNER_TEMP/freemius-free` and asserts the single root `postquality/` (L251–255), so the scan reads `${{ runner.temp }}/freemius-free/postquality`.
-  - L287–294 "Upload the Freemius Free build": untouched. The new step goes right after it, before L296 (the publish step's comment), so a red scan keeps the build for reading.
-  - L11–17 header paragraph: one sentence on the scan.
-  - `wporg` job L324–382: untouched. Its `if` needs `needs.package.result == 'success'` (L330), so a red scan skips it.
-- `.github/workflows/ci.yml` L157 and L192: the action pin to reuse, `wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9`. Untouched.
-- `tests/harness/release-header-harness.php`
-  - Docblock L20–46; Row 9 L195–209 (bug 136 rewrites it: leave it alone); Row 12 L259–341 (story 96's guards: unchanged).
-  - New Row 13 after Row 12. Reuse `$release` (L198) and Row 12's slicing: one step per `^      - ` split (L260–263); exact trimmed lines with `in_array` (L280–303).
-- Records: `.claude/skills/release/SKILL.md` step 8 (L17); `docs/distribution.md` L108 (Release order); `memory/delivery-pipeline.md` L55; `memory/MEMORY.md` L18; `memory/lifecycle.md` L13 (the action is also used by `release.yml`); `AGENTS.md` L30 (release.yml's order), with a hand-edit note in the marker comment (L4), as stories 96 and 154 did.
-- Third-party sources, read 2026-12-08:
-  - **WordPress.org** (`WordPress/wordpress.org@002769eddedc48ab04a49e3c01ca8830f56ddb58`, under `plugin-directory/`):
-    - `jobs/class-plugin-scan.php` L435–442 is the command, with a 45 s timeout. By L595, only type `ERROR` fails the form.
-    - The SVN release scan: `cli/class-import.php` L676–695 sets the version live first, then fires `wporg_plugins_imported`. `jobs/class-plugin-scan.php` L26–60 and L89–151 then scan trunk, the new tags and the stable tag with the same command. `ERROR`s go only to the reviewers' Slack; the email to committers is commented out (L145, "TODO: Enable").
-    - `shortcodes/class-upload-handler.php` `process_upload()` L204–571: the form's checks, in order (Decision 4).
-  - **Plugin Check Action** (`WordPress/plugin-check-action@10857da…`, v1.1.9, still the latest):
-    - `action.yml` L110–129: wp-env on Docker, latest WordPress. L94–98: the slug is the build directory's folder name. It sets up Node 24 for the rest of the job.
-    - `action.yml` L153–157: it installs the latest Plugin Check (there is no version input). L161–166: the "Debugging information" group prints `wp plugin list`, which carries that version. L189: the command.
-    - `src/main.ts` L30–49: without `strict`, only `ERROR` fails. With `strict`, any result fails. Each result is annotated with code, file and line.
-  - **Plugin Check** (`WordPress/plugin-check@6991fc474cefbc9867470ae272596be4ae9d1cbd`, 2.2.0, the latest):
-    - `includes/CLI/Plugin_Check_Command.php` L940–959: the severity filter (L945–955 before the build re-read it). L432–440: the exit code is 0 even when it finds something.
-    - `includes/Utilities/Plugin_Request_Utility.php` L165–182: `vendor` is ignored by default.
+Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the state as built before this plan change. They are re-read after the replay onto the main that carries chore 162.
+
+- `.github/workflows/release.yml`
+  - L1–58, the header. The story-131 sentence (L16–18) is rewritten for the three jobs. Bug 136's paragraph (L19–30) is kept, with "the publish step" now said to run in the `package` job.
+  - L73–86, `release-please`: unchanged. Its permissions (`contents`, `issues` and `pull-requests: write`) are what release-please-action needs to open the release PR, tag and draft the release; they are left as they are. No checkout.
+  - L88–327, today's `package`. It becomes two jobs:
+    - **`build`**: the job key changes, its steps L97–299 stay in order, and its permissions go from `contents: write` to `contents: read`. On L97, `actions/checkout@v7` gains `persist-credentials: false`; nothing in the job calls `git`.
+      - The Freemius step (L144–235), the Pro upload (L237–244), the Free check (L247–292) and the Free upload (L294–301): byte-identical, except that the Free upload gains `id: free_upload`.
+      - A new step "Record the Free build's digest" goes between the Free check and the Free upload, with the Free check's `if`.
+      - The job gains `outputs:` for `version`, `file`, `free`, `free_artifact_id` and `free_sha256`.
+    - **`scan`**: new. The two story-131 steps (L303–320) move into it, after a download and a digest check of their own.
+  - L329–364, bug 136's publish step, in the new **`package`** job. Only its `env:` changes: `ZIP` and `NOTES` read `needs.build.outputs.*`; `FREE_ZIP` points at the verified download. The `run:` script stays byte for byte.
+  - L366–421, `wporg`: byte-identical. It keeps `needs: [release-please, package]` and `needs.package.result == 'success'`, which is why the publish job keeps the key `package`.
+- `.github/workflows/ci.yml` L164–195, the `free-build` job: untouched. Its Plugin Check step (L191–195) is the configuration the scan mirrors. `plugin-check` (L142–162) has the same pin, and Row 13 checks that the two are equal.
+- `tests/harness/release-header-harness.php` (94 checks at `6dd910b`)
+  - Row 9 (bug 136, L212–284): `$package_job` (L234) now captures the publish job. Two pins change (Tasks); every pinned line of the script stays.
+  - Row 10 (L286–311): unchanged. Its lines (`F="$RUNNER_TEMP/freemius-free/postquality"`, the `FREE_ROOTS` test, and the Pro root's `grep` between the Freemius step and the Free check) stay in `build`, in the same order.
+  - Row 12 (L334–416): unchanged. The `wporg` job is byte-identical, and the file still names `secrets.FREEMIUS_API_TOKEN` once and `secrets.SVN_PASSWORD` twice.
+  - Row 13 (L418–end): rewritten for the three jobs (Tasks).
+- The third-party actions, read 2026-12-08:
+  - `actions/download-artifact`: tag `v8` is `9000827ccba6bdab643e8b6fd33ac0654aef8333` (latest release v8.0.2; the implementer pins the release tag's commit).
+    - Inputs `artifact-ids` ("Either `artifact-ids` or `name`") and `merge-multiple`.
+    - `digest-mismatch`, default `error`: the service's own digest of the artifact, recorded at upload, so a replaced artifact carries its own.
+    - Without `github-token` it downloads from the current run with the runtime token.
+  - `actions/upload-artifact`: tag `v7` is `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (latest v7.0.2).
+    - `overwrite` "If true, an artifact with a matching name will be deleted before a new one is uploaded".
+    - Outputs `artifact-id` and `artifact-digest`.
+  - `actions/checkout`: tag `v7` is `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1, the pin `wporg` already uses). `persist-credentials` defaults to true.
+  - Plugin Check 2.2.0 (`6991fc47…`), `includes/CLI/Plugin_Check_Command.php`:
+    - Each result file is printed as `FILE: <name>` through `WP_CLI::line` (L742–744).
+    - A clean run prints `WP_CLI::success( 'Checks complete. No errors found.' )` (L332–335, message L826–827), which WP-CLI prefixes with `Success: `.
+    - Whether that label carries color codes when piped through wp-env has not been seen yet: every run so far had findings. Proof leg A shows it.
+- Records:
+  - `.claude/skills/release/SKILL.md`, steps 4, 5 and 8 (L13, L14, L27 at `6dd910b`);
+  - `docs/distribution.md` L108;
+  - `AGENTS.md` L30 and its marker note L4;
+  - `memory/delivery-pipeline.md` L55–96;
+  - `memory/lifecycle.md` L13;
+  - `memory/MEMORY.md` L18.
 
 ## Tasks & Acceptance
 
-**Execution:**
-- [x] Rebuild for Decision 1 as renegotiated (2026-12-08), on the branch `feat/131-directory-scan-after-136` (`2ac31b8`, `b145eab`, `4efd698`):
-  - `.github/workflows/release.yml`: the scan step mirrors `ci.yml`'s "Free build Plugin Check" step (its pin, and its `with:` lines but `build-dir`), with `build-dir: ${{ runner.temp }}/freemius-free/postquality` and `repo-token: ''`, and no `strict`. Right after it comes the guard step "The scan printed something", with the same `if:`, running `test -s "$RUNNER_TEMP/plugin-check-results.txt"` else `::error::` and exit 1.
-  - Row 13 reads `ci.yml`'s Free build job and pins both steps. The publish step's `if` check is dropped, because bug 136's Row 9 pins that `if` exactly.
-  - The records say what the step is now.
-- [x] (Superseded by the rebuild above; kept as built first.) `.github/workflows/release.yml` -- add the step "Scan the Free build as WordPress.org does" after "Upload the Freemius Free build". It has the Free check's `if`, uses the pinned action, and passes `build-dir: ${{ runner.temp }}/freemius-free/postquality`, `categories: plugin_repo`, `exclude-checks: prefixing`, `error-severity: 7`, `warning-severity: 6`, `include-low-severity-errors: true` and `strict: true` (Decision 1). It passes no `slug` and no `exclude-directories`. Add a two-line comment naming story 131 and the memory file, plus the header sentence -- criteria 1–3.
-- [x] `tests/harness/release-header-harness.php` -- Row 13 and its docblock lines. Pin that the step:
-  - exists once;
-  - comes after the Free check and the Free artifact upload, and before the publish step;
-  - carries the `if` exactly;
-  - has a `uses:` equal to `ci.yml`'s Plugin Check pin;
-  - carries exactly the `with:` lines above.
+**Built before this plan change** (kept as history; `feat/131-directory-scan-after-136`):
+- [x] `2ac31b8` `ci(release)`: the scan step with CI's configuration and the guard, both inside `package`. Superseded by the job split below.
+- [x] `b145eab` `test`: Row 13 for those two steps, 8 checks. Superseded by the rewrite below.
+- [x] `4efd698` `docs`: the records for that design. They are rewritten below.
+- [x] Criterion 4, the scan itself, shown in run 48100210914 in a throwaway job:
+  - 4.0.0's Free asset fails with bug 125's 32 errors;
+  - 4.0.9's has no `ERROR` but the external `Tested up to` one, ruled out by the coordinator on 2026-12-08;
+  - the guard goes red on an empty scan.
 
-  Each check goes red on a copy with its line altered -- the guard.
-- [x] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof". **Re-proven with the final step (2026-12-08, run 48100210914): not met.** 4.0.0's asset fails with bug 125's 32 findings, and the guard goes red on an empty scan. 4.0.9's asset shows no `ERROR` other than the readme's `Tested up to` behind WordPress 7.2. The coordinator ruled that ERROR external and known (2026-12-08), so criterion 4 is shown. See Implementation Notes, "The final step's proof".
-- [x] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
+  The first proof (48092246208) did not show it: the scan printed nothing, which led to the diagnosis. What that run did and did not show is in Implementation Notes.
+
+**Execution, after this plan change is approved** (on a fresh branch after chore 162's replay, see the last task):
+- [ ] `.github/workflows/release.yml`, the job split (Design Notes, "The three jobs", gives the target):
+  - `build`:
+    - today's `package` steps through "Upload the Freemius Free build", in order;
+    - `permissions: contents: read`;
+    - its checkout with `persist-credentials: false`;
+    - the new step "Record the Free build's digest" (`id: free_digest`, the Free check's `if`) between the Free check and the Free upload;
+    - `id: free_upload` on the Free upload;
+    - `outputs:` `version`, `file`, `free`, `free_artifact_id`, `free_sha256`.
+  - `scan`:
+    - `needs: [release-please, build]`, `if: needs.release-please.outputs.release_created == 'true'` and `permissions: {}`, with no checkout;
+    - its steps: the download by `artifact-ids` (`actions/download-artifact` pinned by commit); "Check the Free build's digest and unzip it"; the scan step as built (same name, pin and `with:`); then the guard.
+  - The guard's script becomes `grep -qE '^(FILE: |Success: )' "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check did not report: no result and no Success line (story 131)"; exit 1; }`.
+  - `package` (the key is kept for `wporg`; display name "Publish the release"):
+    - `needs: [release-please, build, scan]`;
+    - the `if` `!cancelled() && needs.build.result == 'success' && (github.event_name == 'workflow_dispatch' || needs.scan.result == 'success')`;
+    - `permissions: contents: write`;
+    - its steps, each with the release `if`: checkout of the tag (pinned by commit, `persist-credentials: false`); the download by `artifact-ids`; "Check the Free build's digest"; bug 136's publish step with the new `env:` values.
+  - The header paragraph is rewritten for the three jobs.
+- [ ] `tests/harness/release-header-harness.php`:
+  - **Row 9 (bug 136's), exactly these pin changes, and nothing else:**
+    - L226, the check "the publish step's env takes steps.freemius.outputs.free" (a regex), becomes the exact line `FREE_ZIP: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}`, labelled "the publish step's env takes the Free build the package job downloaded and verified".
+    - L233, `NOTES: docs/release-notes/${{ steps.zip.outputs.version }}.md` becomes `NOTES: docs/release-notes/${{ needs.build.outputs.version }}.md`.
+    - Docblock L25, "takes steps.freemius.outputs.free", becomes "takes the Free build the package job verified".
+    - Unchanged:
+      - the publish step's `if` pin;
+      - the "after the Free check" order (the `build` job precedes `package` in the file);
+      - `$package_job` (L234), which now captures the publish job;
+      - the "no `continue-on-error` on the publish step or the `package` job" check;
+      - `--draft=false` once;
+      - every script block (L236–282).
+  - **Row 10**: unchanged (Code Map).
+  - **Row 12**: unchanged (Code Map).
+  - **Row 13**, rewritten. Docblock first, then the checks:
+    - **Shared helpers.** A job's text is its key's block. A step's lines are every non-blank line of its chunk down to the next step, minus the comment lines at the step indent that belong to the next step. A key is any line at the step's key indent (8 spaces), with surrounding quotes stripped, so `"continue-on-error": true` counts. Steps are compared line by line against an expected list, so a folded `if:` continuation or an extra key turns red.
+    - **The jobs.** The job keys are, in order, exactly `release-please`, `build`, `scan`, `package`, `wporg`. Each new job's head (`needs`, `if`, `permissions`, `outputs`) is compared whole. No `continue-on-error`, quoted or not, appears at job or step level in `build`, `scan` or `package`. No `secrets.` and no `github.token` appear in `scan`.
+    - **`build`.**
+      - `permissions` is exactly `contents: read`.
+      - Its checkout carries `persist-credentials: false` and the tag ref.
+      - "Record the Free build's digest" comes directly after "Check the Free build Freemius generated", and directly before "Upload the Freemius Free build", which carries `id: free_upload`. Its lines are compared whole.
+      - The five outputs are compared whole.
+    - **`scan`.**
+      - `permissions` is exactly `{}`, `needs` is exactly `[release-please, build]`, and the `if` is exact.
+      - No `actions/checkout` appears in it.
+      - The steps, in order and adjacent: download, digest-and-unzip, scan, guard. Each is compared whole.
+      - The download's `uses:` is a 40-hex pin, with `artifact-ids: ${{ needs.build.outputs.free_artifact_id }}` and the path.
+      - The digest line is `echo "$SHA256  $RUNNER_TEMP/free-zip/$FREE" | sha256sum -c -`, and the root check names `postquality`.
+      - The scan step:
+        - `uses:` equals the literal `wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e` and `ci.yml`'s `free-build` pin, and `ci.yml`'s two pins are equal;
+        - its `with:` keys come from the allow-list `repo-token`, `build-dir`, `exclude-directories`;
+        - its `with:` lines equal `ci.yml`'s `free-build` Plugin Check `with:` lines, read with the same `[^\s#]` rule on both sides, `build-dir` aside, plus the two lines of its own;
+        - a block or folded value (`|`, `>`) on either side turns red.
+      - The guard's one script line is the `grep -qE` line above.
+    - **`package`.**
+      - `needs` is exactly `[release-please, build, scan]`, the `if` is the folded string compared whole, and `permissions` is exactly `contents: write`.
+      - The steps, in order: the checkout (pinned, `persist-credentials: false`, `ref` = the tag, the release `if`), the download, the digest check, then the publish step.
+      - The digest check comes directly before the publish step, and its lines are compared whole.
+      - The publish step's `GH_TOKEN`, `TAG` and `ZIP` bindings are exact. Row 9 owns `NOTES` and `FREE_ZIP`.
+    - **The checkouts.** Every `actions/checkout` in `release.yml` sets `persist-credentials: false`.
+  - **The mutations.** One edit per check, turning exactly that check red (as in this story so far). The review's reproduced holes are among the edits:
+    - a quoted `"continue-on-error": true`;
+    - `"shell": …`;
+    - `&& false` folded under `if:`;
+    - a step inserted between the Free upload and the scan;
+    - `ignore-errors: true`, `checks: …`, or another 40-hex pin added to both files;
+    - and also: the digest step dropped or moved after the publish; `permissions: { contents: read }` on `scan`; a `secrets.` reference in `scan`; `persist-credentials` dropped on any checkout.
+- [ ] Proof, Decision 3's mechanism (throwaway workflow in its own commit, removed by a later commit; every job `permissions: {}`; no secret, no environment; assets checked against their release sha256). Its legs are in Verification.
+- [ ] Records:
+  - `/release` step 4: on merge day, compare api.wordpress.org's current major with `Tested up to`, and have the latest PR's "Free build Plugin Check" green before merging the release PR (WordPress 7.2's release on 2026-12-08 is the example).
+  - `/release` step 5: the three jobs and "Re-run failed jobs" (never all jobs). A hand publish only from a run whose scan and guard were green and whose `package` failed after its digest check; otherwise ship the next patch.
+  - `/release` step 8:
+    - the scan job's log: the version, the verdict and the guard;
+    - annotations show at most 10 per level; the "Run Plugin Check" log group and the `plugin-check-results` artifact hold every finding;
+    - a Freemius version orphaned by a red scan, a red guard or a red Free check stays pending and is never set Released (Open Question 2).
+  - `docs/distribution.md` L108 and `AGENTS.md` L30 (marker note): the order names `build` → `scan` → `package`.
+  - `memory/delivery-pipeline.md`:
+    - the three jobs and what `package` trusts;
+    - "Warnings fail neither" instead of "looser on warnings";
+    - the token statement narrowed to what is true: the action gets no `repo-token`, and the `scan` job's `GITHUB_TOKEN` has no permission, but `ACTIONS_RUNTIME_TOKEN` is in every job;
+    - the entry trimmed where it repeats this plan;
+    - the silent first run of the form's command, with its run ids, cause open.
+  - `memory/lifecycle.md` L13: Row 13 ties the scan's pin and inputs to `ci.yml`'s `free-build` step and checks that `ci.yml`'s two pins are equal. The new SHA pins (`download-artifact`, the publish job's checkout) are bumped with the rest.
+  - `memory/MEMORY.md` L18: the three-job order.
+- [ ] Replay: chore 162 (`Tested up to: 7.2`) merges first. Then, as the house rule says, a fresh branch from the new main, this story's commits cherry-picked without the throwaway pairs, and the Plan Change Log noting it. Never force-push.
 
 **Acceptance Criteria:**
-- Given this PR, when the harness sweep runs (CI on 8.1 and 8.3, locally on 8.3), then every harness is green, and Row 12 is unchanged.
+- Given the PR, when the harness sweep runs (CI on 8.1 and 8.3, locally on 8.3), then every harness is green, Row 12 is unchanged, and Row 9 changes only by the two pins listed above.
 - Given the diff, when it is read against main, then:
   - `git diff --stat main -- postquality src bin` is empty;
-  - the Free check step, the Freemius step, the publish step and the `wporg` job are byte-identical;
+  - the Freemius step, the Free check step and the `wporg` job are byte-identical;
+  - the publish step differs only in its `env:` lines;
   - `ci.yml` is unchanged at merge.
-- Given 4.0.0's and 4.0.9's Free assets, when the scan runs as the step runs it (Decision 3), then:
-  - 4.0.0's fails with the 32 findings of bug 125, reported as `ERROR` under CI's configuration;
-  - 4.0.9's passes, with warnings allowed and recorded by count and code;
-  - both logs name the Plugin Check version;
-  - and a leg whose results file is empty goes red on the guard.
-
-  If 4.0.9's asset shows an `ERROR`, it is recorded here (file, line, code, severity), the build stops and the owner decides before the merge, because a red scan would hold the next release. The one exception is an `ERROR` the coordinator rules external and known, which is recorded apart. On 2026-12-08 that was the readme's `Tested up to: 7.1` once WordPress 7.2 was out.
-- This build ends `built`. The story is `done` after the first release run past the merge shows the scan's version line and its verdict (hitl).
+- Given the throwaway proof run, when its legs finish (Verification), then:
+  - the clean build is green end to end;
+  - the `ERROR` build is red at the scan, with `package` skipped;
+  - the unreported scan is red at the guard, with `package` skipped;
+  - the tampered artifact is red in `package` before any publish step.
+- At the first release after the merge (hitl):
+  - the scan job shows the Plugin Check version, a green verdict and a green guard;
+  - `package` logs the digest's `OK` and publishes;
+  - `wporg` follows, waiting for the owner's approval as story 96 set it.
+- This build ends `built`. The story is `done` after that release (hitl).
 
 ## Implementation Notes
 
@@ -296,7 +418,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
     - The directory's form flags it too, since severity 7 is not below its threshold.
     - **A release cut today would be stopped by the new step on it,** before the publish step: the step doing its job on a real case.
     - The same `ERROR` turns CI's own two Plugin Check jobs red on every PR until the header moves. On PR #81 that is run 48100210723 (jobs 147598078681, 147598078809) and, on the final head `599102b`, run 48101508928 (jobs 147602576708, 147602576755), each with the one line "Tested up to: 7.1 < 7.2. …". The coordinator saw the same on PR #80 (run 48100703614).
-- Status: `in-review`, the state work awaiting step 04 carries (step 04 sets it at its start), as in story 96. The build stops before step 04's lenses, which the coordinating session runs.
+- Status (at that point): `in-review`, the state work awaiting step 04 carries (step 04 sets it at its start), as in story 96. The coordinating session then ran step 04's lenses on PR #81, which led to the plan change below and back to `draft`.
 - **Upstream report, a draft for the owner to send (not sent).** To WordPress/plugin-check, issues:
 
   > **`wp plugin check` with severity, category and exclusion options prints nothing on its first run in a fresh wp-env, then reports on a second identical run**
@@ -316,6 +438,25 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   > Expected: the first run reports the 32 findings, or the "Success" line when there are none. A silent exit 0 reads as a clean result to wrappers such as plugin-check-action, which passes on an empty results file.
   >
   > Workflow runs (public repository vincentheimann/postquality-plugin): 48092246208, 48094864505, 48100210914.
+
+- **What the proofs so far showed, and what they did not** (2026-12-08, the review's honesty patch):
+  - **Shown:**
+    - Run 48100210914 ran the scan step's exact inputs and the `test -s` guard in fresh wp-envs on real release assets.
+    - v4.0.0 is red with bug 125's 32 errors.
+    - v4.0.9 is red only on the external `Tested up to` error.
+    - An empty scan turns the guard red.
+  - **Not shown:**
+    - The proof ran in a separate throwaway job with `permissions: {}`, not inside `package` as built.
+    - Leg 1 scanned with the slug `post-quality-manager`, v4.0.0's root; the release's slug is `postquality`.
+    - No run has yet shown a green scan followed by a green guard, because no clean build exists under WordPress 7.2. So the `Success:` line's exact bytes under wp-env are unseen.
+    - The release workflow itself has never run with the scan.
+- **The plan change of 2026-12-08** (scan isolation, the owner's "131 option 1, amend the ticket"):
+  - written by the implementer subagent as the coordinator framed it, with no workflow or harness change;
+  - the plan is back at its checkpoint, status `draft`;
+  - the ticket is amended in the same commit series.
+  - The coordinator's design frame was checked against the files and the actions' sources at their tags. Two points are added, not contradicted:
+    - the publish job keeps the key `package` and must run on a dispatch with every step skipped (Open Question 1);
+    - the download goes by `artifact-ids`, because a name can be re-pointed by an `overwrite` from another job.
 
 ## Plan Change Log
 
@@ -340,12 +481,169 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - One conflict: `memory/MEMORY.md` L18. Bug 136's line is kept whole, with story 131's insertion applied to it.
   - `release.yml`, the harness and the other records merged without conflict next to bug 136's hunks. After the replay the sweep is green: 93 checks in `release-header-harness.php`.
   - `baseline_revision` keeps its value (`b1ffba1…`), as step 03 says to preserve it. On this branch the matching replayed commit is `944ff6f53fcc4a87a74fbed6f8bbb0fc55ab4ad1`, the base for the review's diff. Diffing from `b1ffba1` would show bug 136's changes as well.
+- 2026-12-08, after the review of PR #81: Decision 1 renegotiated again by the owner, on the scan's isolation ("131 option 1, amend the ticket"). The scan moves into its own job, `scan`, with `permissions: {}`. Today's `package` steps become `build`, and the publish step runs in a new `package` that verifies the Free zip's sha256 before attaching it.
+  - This is a real restructure: Row 13 is rewritten for three jobs, Row 9 changes two pins, and bug 136's publish step gets new `env:` values (its script is unchanged).
+  - The review's accepted patches are folded in.
+  - The plan returns to its checkpoint, status `draft`, with four Open Questions.
+  - The ticket is amended in the same change.
+  - The implementation waits for the owner's approval, and then for chore 162's merge and this branch's replay.
 - 2026-12-08, Decision 1 renegotiated by the owner (frozen block). The scan step is rebuilt to mirror `ci.yml`'s "Free build Plugin Check" step, with no `strict`. The guard step is added, Row 13 is reworked, and criterion 4 is re-proven with the final step.
 - 2026-12-08, the coordinator's request (b) after the diagnosis: the scan step also passes `repo-token: ''`. This adds a `with:` line beyond the form's arguments and `strict`, and Row 13 pins it. The action uses the token only to post pull-request comments, and the package job's token has `contents: write`. The step's comment grew from two lines to three to say why.
 
 ## Review Triage Log
 
+**Review of PR #81** (2026-12-08). The coordinating session ran the Quick and adversarial lenses at the session model, and triaged and decided the findings; they are recorded here as received.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The action installs unpinned code at run time (`npm -g i @wordpress/env` with caret ranges, the latest Docker images, the latest Plugin Check). As built, that code runs on the runner host (passwordless `sudo`) inside `package`. That job has `contents: write`, the token `actions/checkout` persists (L97, `persist-credentials` defaults to true), `FREEMIUS_API_TOKEN` in the worker's memory and `ACTIONS_RUNTIME_TOKEN`, and runs just before the publish step that attaches `$FREE_ZIP` from the workspace. A compromised npm release on release day could alter the zip or take the credentials, and `wporg` would deploy the altered zip to an immutable tag | Owner's decision, option 1: the scan in its own job with no permissions, the digest checked before publishing (frozen block, Design Notes) |
+| 2 | The guard's `test -s` passes a file holding only garbage, and the action exits 0 on lines it cannot parse | Patch: `grep -qE '^(FILE: \|Success: )'` (Tasks; the prefixes are read in Plugin Check's source, Code Map) |
+| 3 | Holes in Row 13, all reproduced at 94/94 green: a quoted key (`"continue-on-error": true`, `"shell": …`) escapes the key regex; `&& false` folded under `if:` disables both steps; a step inserted between the Free upload and the scan; `ignore-errors: true`, `checks: …` or another 40-hex pin added to both files passes | Patch: the rewrite in Tasks (keys with quotes stripped, steps compared line by line, a `with:` key allow-list, the literal pin, adjacency, the same `[^\s#]` rule on both sides, multi-line values refused), carried to the new jobs |
+| 4 | Docs: `/release` steps 4, 5 and 8; memory's "looser on warnings" and its "no token" statement; the life cycle record | Patch (Tasks, Records) |
+| 5 | Plan honesty: the AC4 task line contradicted itself; the matrix audit and the proof table overstated what was shown | Patch: one verdict in Tasks ("Built before this plan change"); Implementation Notes, "What the proofs so far showed"; the matrix audit is redone at implementation for the new design |
+| 6 | `vendor` is ignored at any depth by Plugin Check and the Free check's `grep` (the same in CI); a second `plugin-check-results` artifact on a re-run | Deferred, recorded only (Design Notes) |
+
 ## Design Notes
+
+**The three jobs** (the target for the plan change of 2026-12-08; `…` is today's text, unchanged):
+
+| Job | `needs` | `if` | `permissions` | Takes | Gives |
+|---|---|---|---|---|---|
+| `release-please` | none | `github.event_name == 'push'` | `contents`, `issues`, `pull-requests: write` (unchanged) | the push | `release_created`, `tag_name` |
+| `build` | `release-please` | today's `package` `if`: `always() && (dispatch \|\| release_created == 'true')` | `contents: read` | the tag's checkout (`persist-credentials: false`); `FREEMIUS_API_TOKEN` in the Freemius step only | artifacts: the full zip, Pro, Free. Outputs: `version`, `file`, `free` (the Free zip's name), `free_artifact_id`, `free_sha256` |
+| `scan` | `release-please`, `build` | `needs.release-please.outputs.release_created == 'true'` (the implicit `success()` also needs a green `build`) | `{}` | `build`'s Free artifact by ID, and its `free`, `free_artifact_id` and `free_sha256` outputs | a verdict only: its result, and the `plugin-check-results` artifact |
+| `package` | `release-please`, `build`, `scan` | `!cancelled() && needs.build.result == 'success' && (github.event_name == 'workflow_dispatch' \|\| needs.scan.result == 'success')` | `contents: write` | the tag's checkout (`persist-credentials: false`), `build`'s Free artifact by ID, `build`'s outputs, `scan`'s result | the published release |
+| `wporg` | `release-please`, `package` (unchanged) | unchanged | `contents: read` (unchanged) | unchanged | unchanged |
+
+```yaml
+  build:                                    # today's package job, renamed
+    name: Build, Freemius and the Free build check
+    needs: release-please
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.zip.outputs.version }}
+      file: ${{ steps.zip.outputs.file }}
+      free: ${{ steps.freemius.outputs.free }}
+      free_artifact_id: ${{ steps.free_upload.outputs.artifact-id }}
+      free_sha256: ${{ steps.free_digest.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      …                                     # Versions agree … Check the Free build Freemius generated
+      - name: Record the Free build's digest
+        id: free_digest
+        if: needs.release-please.outputs.release_created == 'true'
+        env:
+          FREE_ZIP: ${{ steps.freemius.outputs.free }}
+        run: |
+          set -euo pipefail
+          SHA=$(sha256sum "$FREE_ZIP" | cut -d ' ' -f 1)
+          echo "Free build $FREE_ZIP: sha256 $SHA"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Upload the Freemius Free build
+        id: free_upload
+        …                                   # unchanged
+
+  scan:
+    name: Plugin Check on the Free build
+    needs: [release-please, build]
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Download the Free build
+        uses: actions/download-artifact@<v8.0.x commit> # v8.0.x
+        with:
+          artifact-ids: ${{ needs.build.outputs.free_artifact_id }}
+          path: ${{ runner.temp }}/free-zip
+      - name: Check the Free build's digest and unzip it
+        env:
+          FREE: ${{ needs.build.outputs.free }}
+          SHA256: ${{ needs.build.outputs.free_sha256 }}
+        run: |
+          set -euo pipefail
+          echo "$SHA256  $RUNNER_TEMP/free-zip/$FREE" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/free-zip/$FREE" -d "$RUNNER_TEMP/freemius-free"
+          [ "$(ls "$RUNNER_TEMP/freemius-free")" = postquality ] || { echo "::error::the Free build's root is not postquality/"; exit 1; }
+      - name: Scan the Free build with Plugin Check, as CI does   # as built, without the release if
+      - name: The scan printed something                         # the grep -qE line, without the release if
+
+  package:
+    name: Publish the release
+    needs: [release-please, build, scan]
+    if: >-
+      !cancelled() && needs.build.result == 'success'
+      && (github.event_name == 'workflow_dispatch' || needs.scan.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.release-please.outputs.release_created == 'true'
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - name: Download the Free build
+        if: needs.release-please.outputs.release_created == 'true'
+        uses: actions/download-artifact@<v8.0.x commit> # v8.0.x
+        with:
+          artifact-ids: ${{ needs.build.outputs.free_artifact_id }}
+          path: ${{ runner.temp }}/free-zip
+      - name: Check the Free build's digest
+        if: needs.release-please.outputs.release_created == 'true'
+        env:
+          FREE: ${{ needs.build.outputs.free }}
+          SHA256: ${{ needs.build.outputs.free_sha256 }}
+        run: |
+          set -euo pipefail
+          echo "$SHA256  $RUNNER_TEMP/free-zip/$FREE" | sha256sum -c -
+      - name: Attach the Free build, append release notes, publish    # bug 136's step; env only:
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          ZIP: ${{ needs.build.outputs.file }}
+          FREE_ZIP: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}
+          NOTES: docs/release-notes/${{ needs.build.outputs.version }}.md
+```
+
+Where the download puts a single artifact fetched by ID (directly in `path`, or in `path/<name>/`) is read in `download-artifact` v8's source at implementation, and shown by the proof; `merge-multiple: true` is the fallback that forces the flat layout. Inside the scan job, the action's own steps run with `permissions: {}`. The `repo-token: ''` input stays: with no permission, the job's token could not post a comment anyway, and the empty input keeps the action from even trying.
+
+**What `package` trusts, and why:**
+- **`build`'s job outputs**, and `release-please`'s. Only their own steps set them; no other job can change another job's outputs. `build` is the job that already holds `FREEMIUS_API_TOKEN` and produced the zip, so its word on the zip is no weaker than the zip itself.
+- **The Free zip's bytes, but only after `sha256sum -c` against `needs.build.outputs.free_sha256` succeeds,** in the step right before the publish step. The artifact service is not trusted for this:
+  - code in `scan` holds `ACTIONS_RUNTIME_TOKEN`, and `upload-artifact`'s `overwrite` "deletes an artifact with a matching name";
+  - `download-artifact`'s own digest check compares the download only against the digest the service recorded for whatever artifact is there now.
+  - The download by `artifact-ids` means a same-named replacement is never fetched. A deleted original fails the download. Any other change fails the sha256. Each fails closed: the release stays a draft, which is a denial, never a tampered publish.
+- **The tag's checkout:** the release notes file and `release-please-config.json`, as today. That is git content at the tag, fetched by `actions/checkout`, not an artifact. Main's notes come through the API (bug 136).
+- **`scan`'s result.** It is trusted for its verdict only, and a compromised scan could lie about it (Open Question 3). It is not trusted for any byte.
+- The same check runs in `scan` before scanning, so the bytes scanned are the bytes `build` recorded, and so the bytes published.
+
+**Re-runs** (always "Re-run failed jobs". "Re-run all jobs" re-runs `release-please`, which then finds the PR already tagged, so the later jobs are skipped and the draft stays. That is bug 136's reading, not yet seen on a real run):
+- **A red scan or guard.** `scan` re-runs, then `package`. `build` is not re-run, so its outputs and artifacts from the first attempt are kept, and Freemius is not called. The digest is the same.
+- **Missing notes** (bug 136). `package` re-runs alone. It downloads the same artifact by the same ID and checks the same digest.
+- **A red Free check or Freemius step.** `build` re-runs:
+  - Freemius says "already on Freemius" and uploads nothing;
+  - the builds are fetched again;
+  - the uploads replace the first attempt's artifacts (`overwrite: true`, as today);
+  - the new attempt's outputs carry the new `free_artifact_id` and `free_sha256`;
+  - then `scan` and `package` run against those.
+- **Same-named artifacts.** A second `plugin-check-results` artifact from a re-run of `scan` does not fail it: two artifacts of that name in one run did not fail CI's run 48088224522. That is deferred, below.
+
+**The dispatch** (`workflow_dispatch`, with or without `wporg_version`):
+- `release-please` is skipped.
+- `build` runs, as `package` does today: it builds, zips and uploads the full zip as an artifact. Every Freemius and Free step is skipped by its own `if`.
+- `scan` is skipped, because `release_created` is not `'true'` and its needs are not all green.
+- `package` runs, because `build` is green and the event is a dispatch. Every step is skipped by the release `if`, and the job ends green.
+- `wporg` runs as today when `wporg_version` is set. A dispatch without it ends after `package`.
+
+**Deferred, recorded only:**
+- `vendor` is ignored at any depth, both by Plugin Check's default ignore list (`Plugin_Request_Utility::get_directories_to_ignore()` L165–182) and by the Free check's `grep -rn __premium_only --exclude-dir=vendor`. The same holds in CI.
+- A re-run of `scan` adds a second `plugin-check-results` artifact to the run. The evidence says this does not fail.
 
 **What the scan adds beyond today's CI** (read from the sources above):
 - **The tree.** Only the release job holds Freemius's re-print. `reprint-comments-harness.php` models two known re-print behaviours on the source; the scan covers any others.
@@ -366,15 +664,62 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 - CI `strict` (owner, 2026-11-16).
 - The SVN import's own checks (`Update URI`, `Requires Plugins`): the header carries neither. Add them when it does.
 
+## Open Questions
+
+1. **The jobs' names.**
+   - **A (recommended):** `build`, `scan` and `package`, with `package` displayed as "Publish the release". The key `package` is what keeps `wporg`, and Row 12, byte-identical. It also means `package` must run on a dispatch with every step skipped, because `wporg` requires `needs.package.result == 'success'`.
+   - **B:** the key `publish`, with `wporg`'s `needs` and `if` changed to match. That changes story 96's job and Row 12, which the owner's frame excludes.
+2. **A Freemius version left by a red scan, guard or Free check.**
+   - The repository holds no fact on what deleting a pending Freemius version does. `/release` step 7 names deletion only as the owner's choice in one case, a wrong Pro root. The pipeline does not need it either: the next patch has a new version number, so `tags/latest.json` differs and the job uploads.
+   - **A (recommended):** `/release` step 8 says the orphan stays pending and is never set Released. Deleting it stays the owner's choice in the dashboard, with no instruction.
+   - **B:** step 8 asks the owner to delete it. That needs a read of Freemius's documentation first.
+3. **The residual risks, to accept and record in `memory/delivery-pipeline.md`.**
+   - **A (recommended): accept all three.**
+     - **The verdict's integrity.** A compromised scan can pass a build it should fail, or fail one it should pass. It cannot change the bytes or reach a secret.
+     - **Actions cache entries.** `ACTIONS_RUNTIME_TOKEN`, which every job holds, can save cache entries in `main`'s scope. The only cache in this repository is `ci.yml`'s npm cache, and `npm ci` checks every tarball against `package-lock.json`'s integrity hashes, so a planted entry fails the install.
+     - **The build job's actions.** It still runs `actions/checkout@v7`, `setup-node@v7` and `upload-artifact@v7` by tag, with the secrets, as today; the life cycle record tracks them.
+   - **B:** pin the build job's actions by commit too, as one more task in this story.
+4. **The proof's size.**
+   - **A (recommended):** the five legs in Verification, about 15 Actions minutes, and what they leave for the first real release.
+   - **B:** fewer legs, with more left to that release.
+
 ## Verification
 
 **Commands:**
-- `uv run --no-project --with pyyaml python -I -c "import yaml; yaml.safe_load(open('.github/workflows/release.yml', encoding='utf-8'))"` -- expected: no error.
-- `uvx --from actionlint-py actionlint .github/workflows/release.yml` -- expected: no finding (shellcheck off, as in story 96).
-- `php -l tests/harness/release-header-harness.php`, then `for f in tests/harness/*.php; do php "$f" || break; done` -- expected: all green; each Row 13 check red on its mutated copy.
-- `git diff --stat main -- postquality src bin` -- expected: empty.
-- `uv run _bmad/method/scripts/tickets.py --project-root . status _bmad-output/backlog` -- expected: exit 0.
+- `uv run --no-project --with pyyaml python -I -c "import yaml; yaml.safe_load(open('.github/workflows/release.yml', encoding='utf-8'))"`: no error, and the jobs are `release-please`, `build`, `scan`, `package`, `wporg`.
+- `uvx --from actionlint-py actionlint -shellcheck= .github/workflows/release.yml`: no finding.
+- `php -l tests/harness/release-header-harness.php`, then `for f in tests/harness/*.php; do php "$f" || break; done`: all green. Each Row 13 check, and each changed Row 9 pin, goes red on its own mutated copy.
+- The guard line run in bash on five fixture files: one with only `Success: Checks complete. No errors found.`, one with a `FILE: x` line and a JSON array, an empty one, one with only garbage, and one with color codes before `Success:`. Expected: pass, pass, fail, fail, fail. The fifth fixture records what a colored label would do; leg A shows whether it happens.
+- `git diff --stat main -- postquality src bin`: empty. `git diff main -- .github/workflows/ci.yml`: empty.
+- `uv run _bmad/method/scripts/tickets.py --project-root . status _bmad-output/backlog`: exit 0.
+
+**Proof legs** (throwaway; one reusable workflow called once per leg, so each leg has its own three jobs and job outputs). Each leg has:
+- a **stub `build`**: it downloads a released Free asset, checks it against its release sha256, optionally edits a copy, re-zips it, records its sha256, uploads it with `id`, and exposes the five outputs;
+- the **real `scan` job**, lines as in `release.yml` apart from the `if`;
+- a **stub `package`**: the real download by ID and the real digest check, then a step that prints the verified file's sha256 instead of calling `gh`.
+
+| Leg | Input | Expected |
+|---|---|---|
+| A, clean | v4.0.9's asset with `readme.txt`'s `Tested up to` set to the current major in the stub's copy only (or a build of `main` after chore 162, if one exists by then) | scan green, with its first line `Success:` or `FILE:` shown; guard green; digest `OK`; `package` green |
+| B, `ERROR` | v4.0.9's asset as released (`Tested up to: 7.1 < 7.2`) | scan red; guard and `package` skipped |
+| C, no report | as A, but the scan with the form's arguments (every first run so far printed nothing: seven times in three runs) | scan green; guard red; `package` skipped |
+| D, tamper by the scan | as A; after its scan, the scan job uploads a different file under the Free artifact's name with `overwrite: true`, as compromised code with the runtime token could | `package` red, at the download by ID (the original deleted) or at the digest; never at the publish step. The log shows which, and so whether the runtime token can delete another job's artifact |
+| E, wrong digest | as A; the stub `build` exposes a wrong `free_sha256` | `package` red at the digest check |
+
+The proof does not show:
+- the real `build` job (Freemius, its outputs from real steps, the upload's `artifact-id`);
+- the real publish with `contents: write` and bug 136's notes step;
+- the `release-please` outputs;
+- the re-run paths;
+- the dispatch path through `package` to `wporg`.
 
 **Manual checks (hitl, the owner's):**
-- Merge the PR, after 136's.
-- At the first release past the merge (in practice the first after the directory's approval), the agent reads the `package` log: the Plugin Check version, the scan's verdict, then the publish. The `wporg` job then waits for the owner's approval, as story 96 set it.
+- Merge the PR, after chore 162's.
+- At the first release past the merge, the agent reads, in order:
+  - `build`'s digest line;
+  - `scan`'s Plugin Check version, verdict and guard;
+  - `package`'s digest `OK` and the publish.
+
+  `wporg` then waits for the owner's approval, as story 96 set it.
+- At the first `wporg_version` dispatch (story 96's first deploy), the agent confirms that `scan` is skipped, `package` runs with every step skipped and ends green, and `wporg` starts.
+- A re-run path is read only when a release needs one: "Re-run failed jobs", never all jobs.
