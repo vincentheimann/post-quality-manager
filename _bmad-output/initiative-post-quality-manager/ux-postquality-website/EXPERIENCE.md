@@ -191,7 +191,7 @@ Behaviour. Contrast ratios live in DESIGN.md § Colors.
 | ≥ `{spacing.bp-medium}` | Desktop header row. Centred hero; What you need and steps in three columns; pillars, plans and assurance items in two. |
 | `{spacing.bp-phone}` to `{spacing.bp-medium}` | Header: lockup B and the Menu. The pillar list and the review screenshot stack. |
 | < `{spacing.bp-phone}` | Lockup B at a 28 px tile. Hero left-aligned, h1 `{typography.display-mobile}`, actions full width and stacked (primary first), ticks stacked. The Dashboard screenshot switches to its phone crop and still overlaps the band. Every grid goes to one column; plan cards stack with full-width buttons; the flow diagram turns vertical. |
-| `{spacing.min-viewport}` | The design target: lockup B and the Menu share one row. |
+| `{spacing.min-viewport}` | The design target. Lockup B wraps onto two lines ("PostQuality" over "Content Review Manager"), and below 400 px the Menu takes a second row: from 360 px up to the 390 and 393 px phones the header is two rows, 120 px. |
 | `{spacing.reflow-floor}` | The floor: no horizontal scroll. The header wraps, the Menu on a second line; long URLs, code and headings wrap (DESIGN.md → Layout & Spacing). |
 
 - The direction's target for a 390 × 844 phone: the first screen shows the header, the hero, both actions, the ticks and the top of the Dashboard crop.
