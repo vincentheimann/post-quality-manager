@@ -157,6 +157,11 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
   The stubbed run lives in the scratchpad, not in `tests/harness/`, as the plan's Verification designed it. That is a point for the review.
 - CI on PR #70 at `6c8ad5f` (`gh pr checks`): Build admin app, PHP lint and harness sweep, Plugin Check, and Free build Plugin Check all pass. `release.yml` runs on no pull request, so CI proves the job's structure through Row 12 (on PHP 8.1 and 8.3), not its run; its first run is the owner's dispatch on `main` after the merge (Manual checks).
+- Aligned on 2026-12-08 with the ticket's update (draft PR #71, at the coordinator's request; no built file changed):
+  - Decision 6's ticket is story 160, "The Dashboard screenshot carries the PostQuality name". The frozen block still says "a ticket of its own", because step 03 makes it read-only.
+  - The owner's order now gates the password on story 160 and Release Confirmations, since a stored password makes every release run live.
+  - The Collisions line names story 160's edit of `docs/distribution.md` L58.
+  - `/release` step 9, the SVN row of `docs/distribution.md` and `memory/delivery-pipeline.md` say the same.
 - Status `in-review`, the state work awaiting step 04 carries, which `tickets.py` reads as review.
 - Not changed, for the record: `docs/distribution.md` L158, a dated open marker of 2026-10-09 ("story 38 uploads them"); the ticket lists it among its records at done. ADR 0014 L21 stays as written; ADRs are amended, never rewritten.
 
@@ -236,11 +241,25 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 
 **What a mistake could publish.** A commit publishes trunk and `assets/` at once. Release Confirmations hold only the tag, which no longer changes once confirmed, readme included. So the guards run before the action: a published release, the Stable tag, root = slug, and no version below the newest tag. The owner reads the dry run before the first live run. A leaked password can change the listing's images and propose tags. The owner discards it by generating a new one (the handbook: every earlier SVN password is invalidated).
 
-**The owner's order (replaces hitl 1–2).** (0) Create the environment before any password: a run that names a missing environment creates it without rules (GitHub docs). (1) At approval, merge the approval PR. (2) Dispatch a dry run for the approved version and read `svn status`. (3) Generate the SVN password and store it in the environment. Turn on Release Confirmations: per the Meta Trac help text, on the plugin page's Advanced view, and turning them off takes a request to the plugins team. Check that the account's mailbox reaches the owner directly: the handbook rules out shared and support inboxes, and that mailbox is also the support address. (4) Dispatch with `wporg_dry_run` unticked, then confirm: criteria 2 and 5. Dispatch it again: criterion 4. (5) At the first release after approval, confirm; then criteria 1 and 7.
+**The owner's order (replaces hitl 1–2; since 2026-12-08 the ticket's hitl steps 1–4 say the same).**
+1. Before this build is merged, create the environment `wordpress-org`: deployment branches `main` only, no required reviewers, no secret yet. A run that names a missing environment creates it without that limit (GitHub docs).
+2. After story 38's approval:
+   - merge the approval PR;
+   - dispatch a dry run for the approved version and read `svn status`.
+3. Once story 160 (the Dashboard screenshot's recapture, Decision 6) is done:
+   - Turn on Release Confirmations. Per the Meta Trac help text this is on the plugin page's Advanced view, and turning them off takes a request to the plugins team.
+   - Check that the account's mailbox reaches the owner directly. The handbook rules out shared and support inboxes, and that mailbox is also the support address.
+   - Then generate the SVN password and store it as the environment's one secret.
+
+   From then on every release run is live, the automatic one included. That is why story 160 gates this step, not only the first dispatch.
+4. Right after step 3, before another release is published:
+   - dispatch with `wporg_dry_run` unticked, then confirm: criteria 2 and 5;
+   - dispatch it again: criterion 4;
+   - confirm each new version from the emailed link; at the first release after approval, check criteria 1 and 7.
 
 **Records.** Not in this PR: the approval PR's lines (Code Map), and at done `docs/user-paths.md` A1 and A3 and the initiative's parked update-channel line (L96). No `docs/release-notes/unreleased.md` line: nothing that ships changes, and WordPress itself announces the update to GitHub installs. No new ADR: the choices are reversible workflow settings, recorded in this plan, the data sheet and memory; ADR 0014 gets its amendment line.
 
-**Collisions.** Story 131 edits `package`'s Free-check step: other lines, and a scan that fails there keeps `wporg` skipped. Chore 158 edits the harness's Row 10 and its docblock: a textual conflict only, and whichever PR merges second rebases. Story 150: Decision 7. release-please's files are untouched. Both rulesets cover only `main`: its four required CI contexts do not include the new job's name.
+**Collisions.** Story 131 edits `package`'s Free-check step: other lines, and a scan that fails there keeps `wporg` skipped. Chore 158 edits the harness's Row 10 and its docblock: a textual conflict only, and whichever PR merges second rebases. Story 160 edits `docs/distribution.md` L58 too, the assets line this PR rewords: a textual conflict only; whichever PR merges second rebases and keeps both changes on that line. Story 150: Decision 7. release-please's files are untouched. Both rulesets cover only `main`: its four required CI contexts do not include the new job's name.
 
 **Skipped:** a concurrency group (add it when two releases land minutes apart); `generate-zip`; actionlint in CI.
 
