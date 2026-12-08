@@ -3,7 +3,8 @@ title: 'Story 159 — the WordPress.org banners carry lockup C with the PostQual
 type: 'chore'
 ticket: '159'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-progress'
+baseline_revision: 'c3026ab8308713a80a9d7b4b2b0f45f636ee5fc5'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -77,10 +78,10 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `assets/src/banner.html` -- the Code Map's CSS, markup and comment; `chore(directory): the banner source sets lockup C with the PostQuality name (story 159)` -- AC1, AC5.
-- [ ] The records -- brand.md L76 and L110, distribution.md L58 and L64, naming.md L17; `docs: the banner records name lockup C (story 159)` -- AC5.
-- [ ] Drafts in `s159/`, by the recipe -- both sizes, a second render of each, the font check, Verification 1–2. For the sitting: `banner-772x250.png`, `banner-1544x500.png`, and the label mock at DPR 2 as `more-details-1544.png` -- AC1–AC3.
-- [ ] Push, then open the draft PR. Its body says the PNGs follow the owner's look and that L76 is shared with story 157. `gh pr checks` green, then hand over with status `in-progress` -- hitl step 1.
+- [x] `assets/src/banner.html` -- the Code Map's CSS, markup and comment; `chore(directory): the banner source sets lockup C with the PostQuality name (story 159)` -- AC1, AC5.
+- [x] The records -- brand.md L76 and L110, distribution.md L58 and L64, naming.md L17; `docs: the banner records name lockup C (story 159)` -- AC5.
+- [x] Drafts in `s159/`, by the recipe -- both sizes, a second render of each, the font check, Verification 1–2. For the sitting: `banner-772x250.png`, `banner-1544x500.png`, and the label mock at DPR 2 as `more-details-1544.png` -- AC1–AC3.
+- [x] Push, then open the draft PR. Its body says the PNGs follow the owner's look and that L76 is shared with story 157. `gh pr checks` green, then hand over with status `in-progress` -- hitl step 1.
 - [ ] Step 3, after the approval -- AC3, AC4:
   - Copy the approved drafts into `assets/`, re-render from the branch, and `cmp` both.
   - After distribution.md L69, add the approval paragraph: the date, the sitting, text ending at y 168 (169 at 2x), and the label 26, 174 → 588, 224.
@@ -95,6 +96,16 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
 - Plan-phase drafts (scratchpad `s159/r/`, Edge 158.0.4370.61): `draft.html` holds the Code Map's CSS and markup; its renders hash `982fca10…` (772) and `296d4cfb…` (1544), identical on a second render and under the font check. On this Edge the current source still reproduces both committed banners byte for byte. One of 13 Edge runs wrote its PNG and did not exit; it was stopped by its PID after 90 s.
 - Owner, 2026-12-08: approved as written, kept whole.
 - Implementation by an Opus subagent in the worktree; the coordinating session (Fable 5.2) set the frame, checked the plan and its drafts, and runs the final checks.
+- 2026-12-08, implementer: Execution tasks 1–4 done; stopped at hitl step 2. Commits `c3026ab` (the approval), `2889001` (task 1), `5a7c4f5` (task 2), pushed; draft PR #67. Step 03's baseline is `c3026ab`; its status `in-progress` was set in the working tree before task 1 and is committed with these notes at the hand-over. Deviations: (a) step 03 says "No push", and the plan's task 4 pushes and opens the draft PR for hitl step 1 (the coordinator's brief); (b) the plan's own records go in `chore(tickets):` commits, as every build's do, beside the Boundaries' `chore(directory):` and `docs:`; release-please cuts nothing for them either; (c) the comment's L10–11 addition ends one line short (L14), so the lines after it stay as they were. Plan Change Log: no entry, every edited line is in the Code Map.
+- Drafts in the coordinator's scratchpad, `s159/build/` (Edge 158.0.4370.61), rendered from the committed source (`assets/src/banner.html` at `5a7c4f5`, clean against HEAD). 12 Edge runs, each with its own fresh profile; each exited by itself, none was stopped. For the sitting: `banner-772x250.png`, `banner-1544x500.png`, `more-details-1544.png` (and `more-details-772.png`). For comparison, the line spacing not chosen (plain line boxes, Design Notes): `variant-notrim-772.png`, `variant-notrim-1544.png`.
+- Verification, 2026-12-08:
+  1. Measure: pass. Lowest non-band row 167 (772) and 337 (1544, CSS y 169); 0 non-band pixels from CSS y 170 down in both. Boxes as in Design Notes: tile 40–104; "PostQuality" x 129–293, y 47–77; "Content Review Manager" x 128–364, y 80–100; tagline x 40–666, y 123–168.
+  2. Label mock through `--dump-dom`, the full name: pass. DPR 1: 26.00, 174.00 → 587.78, 224.39; DPR 2: 26.00, 174.00 → 587.77, 224.40. Top 174.00, height 50.4, one line.
+  3. Second render and font check: pass. 772 `982fca10…`, 1544 `296d4cfb…`, each byte-identical on a second render and under `font-family: Inter, monospace` (run at both sizes), and identical to the plan phase's drafts. The step 3 comparison against `assets/banner-*.png`: not run yet (step 3).
+  4. Sizes: pass. Drafts 25,802 and 59,893 bytes. `wc -c assets/banner-*.png` reads the unchanged committed pair until step 3 (26,404 and 60,883).
+  5. The three greps: pass, nothing for each.
+  6. `php tests/harness/release-header-harness.php`: 43 passed, 0 failed. `gh pr checks 67`: Build admin app, Free build Plugin Check, PHP lint and harness sweep, Plugin Check, all pass.
+- Step 03's diff since `c3026ab`, read whole: the Code Map's lines and this plan's records only. Matrix audit: the rows Label DPR 1, Label DPR 2, Re-render, Font check and Size are covered by Verification 1–4, all run and passing; no harness, by the plan's choice (Design Notes, Skipped). Owner's look (hitl step 2) and Merge order (at the merge) cannot be checked before them.
 
 ## Plan Change Log
 
