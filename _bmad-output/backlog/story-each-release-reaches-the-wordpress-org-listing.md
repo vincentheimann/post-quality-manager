@@ -15,7 +15,7 @@ risk: high
 
 ## Description
 
-Once story 38's listing is approved, every published release brings its checked Free build to the WordPress.org listing from the release workflow, and sites running the Free build see the update under Dashboard → Updates (UV7, and A3's update channel). The first deploy, for the version the review team approved, is started by hand. Release Confirmations hold each new version until the owner confirms it. The owner stores the SVN credentials as repository secrets and confirms each new version (Notes, hitl).
+Once story 38's listing is approved, every published release brings its checked Free build to the WordPress.org listing from the release workflow, and sites running the Free build see the update under Dashboard → Updates (UV7, and A3's update channel). The first deploy, for the version the review team approved, is started by hand. Release Confirmations hold each new version until the owner confirms it. The owner stores the SVN password in the GitHub environment `wordpress-org` and confirms each new version (Notes, hitl).
 
 ## Acceptance Criteria
 
@@ -25,9 +25,9 @@ Once story 38's listing is approved, every published release brings its checked 
    **Then** that Free build becomes the listing's trunk and its version tag
    **And** the listing's icons, banners and screenshots are exactly the eight directory files, nothing else from the repository
 2. **The approved version is deployed once by hand**
-   **Given** the listing approved for a version whose release run passed its Free build check
+   **Given** the listing approved for a version whose release run passed its Free build check, and the listing's slug set in the workflow
    **When** the owner starts the deploy by hand for that version
-   **Then** it deploys that run's checked Free build as in criterion 1, and creates no release and no Freemius upload
+   **Then** it deploys the Free build that version's GitHub Release carries as in criterion 1, and creates no release and no Freemius upload
 3. **An unchecked build never reaches the listing**
    **Given** a release whose Free build check failed
    **When** the release run ends
@@ -41,10 +41,10 @@ Once story 38's listing is approved, every published release brings its checked 
    **When** a deploy tags a new version
    **Then** no site is offered that version until the owner confirms it from the directory's email
 6. **Credentials and third-party code are controlled**
-   **Given** the SVN credentials the deploy needs
+   **Given** the SVN password the deploy needs
    **When** the release workflow runs
-   **Then** they come from repository secrets only and never appear in the repository, a log or an artifact, and every third-party step the deploy adds is pinned by commit
-   **And** before approval the deploy runs as a dry run and needs no credentials
+   **Then** it comes only from the GitHub environment `wordpress-org`, which only `main` can use, and never appears in the repository, a log or an artifact, and every third-party step the deploy adds is pinned by commit
+   **And** while the listing's slug is not set (before approval), the deploy only checks and logs, runs no SVN command and needs no credentials
 7. **Free sites get the update; Pro sites never get the Free build**
    **Given** a site running an earlier Free build and a site running the Pro build
    **When** WordPress checks for updates after a confirmed version reached the listing
@@ -60,13 +60,14 @@ Once story 38's listing is approved, every published release brings its checked 
 ## References
 
 - requirements — docs/user-paths.md, A3 (the update channel)
-- prerequisite — _bmad-output/backlog/story-release-uploads-zip-to-freemius.md (story 58: the checked Free build artifact of the release run)
+- prerequisite — _bmad-output/backlog/story-release-uploads-zip-to-freemius.md (story 58: the release run's Free build check, before the GitHub Release publishes that build)
 - prerequisite — _bmad-output/backlog/story-free-build-meets-the-directory-rules-before-submission.md (story 95: the readme and build the listing shows)
 - listing — _bmad-output/backlog/story-wordpress-org-directory-listing.md (story 38: the approval this story's checks need)
 - consumer — _bmad-output/backlog/story-postquality-com-sells-pro-through-the-live-checkout.md (story 92, day L)
 - decision — docs/adr/0014-two-builds-from-one-source.md (release order)
 - data sheet — docs/distribution.md, § WordPress.org plugin directory (the SVN row), § Release order, § Launch plan rows 0 and L
 - assets — docs/brand.md, § Imagery and the WordPress.org assets (the eight directory files)
+- gate — _bmad-output/backlog/story-the-dashboard-screenshot-carries-the-postquality-name.md (story 160: the screenshot recapture before the first live deploy)
 - audit — _bmad-output/backlog/story-wordpress-org-directory-listing-audit.md (rows #11, #33, #35–#40; D4, D5)
 - skill — .claude/skills/release/SKILL.md (steps 7–9)
 - external — https://github.com/10up/action-wordpress-plugin-deploy (the SVN deploy action)
@@ -89,7 +90,7 @@ Once story 38's listing is approved, every published release brings its checked 
 - Fact (WordPress core): the update check matches a site's plugin by its folder and main file, so a Free build installed from a GitHub Release is offered the listing's newer version. The Pro build's folder is `post-quality-manager-premium/`, and the Freemius SDK serves its updates.
 - Assumption (agent, 2026-12-07, story 154's dependency check): 154 joins `after`. The rename moves the plugin folder, the main file, the release asset and the Pro build's root (`post-quality-manager-premium/` above follows the Freemius slug), which this story's deploy and the Fact above rely on; both also change `release.yml` and the directory assets. Once 154 is done, a Free build installed from a 4.0.x GitHub Release (folder `post-quality-manager/`) is no longer matched by the listing (`postquality/`).
 - Assumption (agent, 2026-12-08, story 159's dependency check): 159 joins `after`. It re-renders the two banners this story moves and deploys, with the new name, and edits the same asset rows in `docs/brand.md` and `docs/distribution.md`; story 154's plan needs that artwork before this story's first deploy.
-- Fix (for this story): `docs/distribution.md`'s row "SVN deploy credentials" says "the wordpress.org username and password". It becomes `SVN_USERNAME` = `postquality` and `SVN_PASSWORD` = the SVN password.
+- Fix (for this story): `docs/distribution.md`'s row "SVN deploy credentials" says "the wordpress.org username and password". It becomes the username `postquality`, a plain value in the workflow, and `SVN_PASSWORD`, the SVN password, the only secret of the GitHub environment `wordpress-org` (Decision 2026-12-08, Open Question 3).
 - Assumption: the eight directory files move from `assets/` into `.wordpress-org/`, one copy with no drift. `docs/brand.md` § Imagery and `docs/distribution.md` follow the new paths. `assets/` keeps `src/`, the lockups, `icon-512x512.png` and `portfolio/`.
 - Assumption: the README's "Install from WordPress.org" link and the support forum link in the issue forms' config land with the first deploy (audit #41, #42); a Free vs Pro table stays out.
 - Assumption (agent, 2026-10-29, the set's collision check; for the owner to confirm): this story is built after entry 4.8's launch PR, because both change the release workflow (the launch PR moves the publish step after the Free build check), and the dry run runs on the public repository. `tickets.py` cannot express that, so this line carries it. It is also built after story 70, because 70's approved changes can touch the directory images this story moves; 70 joined `after` (owner, 2026-11-10, at story 70's `validate.md` check).
@@ -97,9 +98,24 @@ Once story 38's listing is approved, every published release brings its checked 
 - Assumption: criterion 7 runs on the clean site story 38's pass used, with an earlier Free build installed, and on a site holding the Pro build of the same release.
 - Open question (for the build): how the deploy tells a dry run from a real one, so a release on the public repository before approval runs it without an SVN repository (a repository variable, or the SVN secrets being present).
 - Open question (for the build): the release run's artifact is kept 90 days. If the approval comes later, the manual deploy needs another source; a re-run of that release's `package` job fetches the Free build from Freemius again (story 58 AC3).
-- Consumers of the deploy: `/release` steps 7–9 add the confirmation step; `docs/distribution.md` § Release order names the listing after the Free build check; chore 87 AC7 compares the release workflow's secrets, and the SVN pair is created on the public repository by this story, not copied.
-- hitl (owner), in order:
-  1. After story 38's approval: generate the SVN password (Account & Security → SVN credentials) and store `SVN_USERNAME` and `SVN_PASSWORD` as secrets of the public repository.
-  2. Turn on Release Confirmations for the listing, start the first deploy by hand, and confirm each new version from the emailed link.
-- Records at done: `docs/user-paths.md` A1 (the listing is live) and A3 (the update channel); the initiative Notes' parked update-channel line, closed; `docs/distribution.md` (the SVN row, § Release order, the asset rows and the open marker that say "story 38 uploads", launch plan row 0); ADR 0014's "story 38 AC7" and `docs/brand.md` § Imagery's "story 38's deploy" name this story; `.claude/skills/release/SKILL.md` step 9 ("story 38"); `memory/delivery-pipeline.md`.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 1): a pull request at approval sets the listing's slug in the workflow. Until then `SLUG` is empty, and the deploy job only checks and logs, with no SVN command. The README's "Install from WordPress.org" link and the issue forms' support link land with that pull request, not with the first deploy (the Assumption above). Not chosen: a repository variable.
+- Fact (2026-12-08): the submission's slug is still `post-quality-manager`; the owner asked the reviewers on 2026-12-08 for `postquality` (story 38's Notes). The plan's guard (its I/O matrix) refuses a deploy whose build folder is not the slug, so a fallback slug holds every deploy until a build carries that folder.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 2): no extra dry-run switch. The slug empty: checks only. The slug set and no password: a dry run. The password present: live, unless a manual run keeps its dry-run box ticked. This answers the first Open question (for the build) above. Not chosen: a repository variable.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 3): the SVN password is stored in a GitHub environment `wordpress-org`, limited to `main`, holding only `SVN_PASSWORD`, with no required reviewers; the username `postquality` is a plain value in the workflow. Reason: a manual run of a branch's workflow file, which anyone with write access can start, reaches repository secrets. Criterion 6, the Description, hitl steps 1 and 3 and the Fix line above follow. Not chosen: repository secrets; the environment with the owner as required reviewer.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 4): the deploy reads the published release's `postquality-<version>.zip`, on the automatic and the manual path. The release publishes it only after the Free build check, and it does not expire. It replaces the run artifact, kept 90 days, of Q3 A (2026-10-29), of story 58's Decision (2026-10-12/13) and of the `after` line's reason for 58 (2026-10-29). 58 stays in `after` for its Free build check, and the job still runs after `package` in the release run. This answers the second Open question (for the build) above.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 5): the eight directory files stay in `assets/`, and the deploy job copies them by name. The Assumption above that they move into `.wordpress-org/` is dropped.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 6): the screenshot recapture is a ticket of its own, story 160, as the banners became story 159. Story 154's plan gave it to this story (Open Question 8, owner 2026-12-07), and this ticket never carried it; the first live deploy publishes `assets/` at once, since Release Confirmations hold only the tag. Story 160 gates this story's first live deploy, not its build, which merges in the checks-only mode. Once the SVN password is stored, every run is live, the automatic one included, so the gate sits on hitl step 3. Story 160 is not in `after`, because `tickets.py` would then hold the build too; hitl step 3 and story 160's Notes carry the gate. Not chosen: a second build of this story.
+- Decision (owner, 2026-12-08, the plan checkpoint, Open Question 7): the readme's Changelog for each release stays with story 150, which sets the rule and its `/release` step; this story leaves it out, although `deferred-work.md` L125–127 gives it the upkeep. The first deploy ships the approved readme as reviewed. Not chosen: story 150 joins `after` and this story adds the step.
+- Fact (2026-12-08, story 154 done): the Free build's folder is `postquality/` and the Pro build's `postquality-premium/`, since 4.0.9. They replace `post-quality-manager/` in the Decision of 2026-10-24 and `post-quality-manager-premium/` in the WordPress core Fact above.
+- Fact (2026-12-08, the plan; `10up/action-wordpress-plugin-deploy` 2.3.0, read at its tag): the action stops when the SVN username or password is empty, a dry run included, and the listing's SVN exists only after approval. So before approval only the checks-only mode runs, and the dry run of the Decision of 2026-10-24 and of the first Note ("built and dry-run while story 38's review is open") comes after approval (hitl step 2). Criterion 6's last line says so since 2026-12-08.
+- Fact (2026-12-08, the plan): 4.0.9 is the first Free build in the folder `postquality/`. So if the review team approves 4.0.9, no earlier Free build in that folder can be offered the update, and criterion 7, like criterion 1, can show only at the first release after approval. This replaces "Criteria 2–7" in the first Note, and the story is then done after criteria 1 and 7 (second Note).
+- Assumption (collision check, 2026-12-08): story 160 edits `docs/distribution.md` L58 too, the assets line this story's records reword; whichever pull request merges second keeps both changes on that line.
+- Consumers of the deploy: `/release` steps 7–9 add the confirmation step; `docs/distribution.md` § Release order names the listing after the Free build check; chore 87 AC7 compares the release workflow's secrets, and the SVN password is created in the public repository's `wordpress-org` environment by this story, not copied.
+- hitl (owner), in order (since 2026-12-08, the Decisions on Open Questions 1, 2, 3 and 6):
+  1. Before this story's build is merged: create the GitHub environment `wordpress-org`, its deployment branches limited to `main`, no required reviewers, no secret yet. A run that names a missing environment creates it without that limit (the plan, from GitHub's documentation).
+  2. After story 38's approval: merge the pull request that sets the slug (an agent writes it, with the README's install link and the issue forms' support link), start a dry run by hand for the approved version, and read its log.
+  3. Once story 160 is done: turn on Release Confirmations for the listing, and check that the account's email reaches the owner directly (the Fact of 2026-10-29 above). Then generate the SVN password (Account & Security → SVN credentials) and store it as `SVN_PASSWORD`, the environment's only secret. From then on every release run deploys live.
+  4. Right after step 3, before another release is published: start the first live deploy by hand for the approved version, the dry-run box unticked, and confirm each new version from the emailed link.
+- Records at done: `docs/user-paths.md` A1 (the listing is live) and A3 (the update channel); the initiative Notes' parked update-channel line, closed; `docs/distribution.md` (the SVN row, § Release order, the asset rows and the open marker that say "story 38 uploads", launch plan row 0, and the readme sections' Changelog row, whose "the entry for each later release is story 96's" names story 150 since the Decision of 2026-12-08 on Open Question 7); ADR 0014's "story 38 AC7" and `docs/brand.md` § Imagery's "story 38's deploy" name this story; `.claude/skills/release/SKILL.md` step 9 ("story 38"); `memory/delivery-pipeline.md`.
 - Refined 2026-10-29 (owner approved the nine defaults of the split; text reviewed in the PR).
+- Updated 2026-12-08 with the owner's seven answers at the plan checkpoint (the Decisions above). The `validate.md` check by a fresh agent the same day: its fixes applied, the main one the gate on hitl step 3, since the stored password makes every run live. `refined` stays true, the text reviewed in the PR.
