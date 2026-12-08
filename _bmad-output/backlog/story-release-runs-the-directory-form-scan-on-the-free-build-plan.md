@@ -175,10 +175,56 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   6. Scan cannot run: Row 13's keys check (no `continue-on-error`) and the publish step's `if`.
   7. Manual dispatch: Row 13 pins the `if` on `release_created`.
 - Status: stays `in-progress`. The build is halted before step 04, with criterion 4 not met.
+- **The diagnosis (2026-12-08, the coordinator's request under Decision 3).**
+  - **The action's source first.** `action.yml` L94 resolves `build-dir` with `realpath` and L114 maps that absolute path into `.wp-env.json`. Nothing joins it to `GITHUB_WORKSPACE`, so the source did not rule out a folder in `$RUNNER_TEMP`.
+  - **The run.** Throwaway workflow `story-131-scan-diagnosis.yml` (commit `f758f05`, removed by its own later commit), run 48094864505 on head `f758f05`. Four matrix legs on v4.0.0's Free asset, sha256 `776cd175…1c3b`, `sha256sum -c` OK. Each leg had `permissions: {}`, `repo-token: ''`, no secret and no environment.
+  - **After each scan,** a step with `if: always()` read the action's results file and counted the PHP files the cli container sees. It then ran six probes in the same wp-env, each with one argument group: the form's full set; `--categories=plugin_repo`; `--exclude-checks=prefixing`; the three severity options; `--checks=i18n_usage`; and none.
+
+  | Leg | Arguments | Folder | Action's scan | Results file | Types | PHP files seen in the container |
+  |---|---|---|---|---|---|---|
+  | 1 (job 147578110596) | form | `$RUNNER_TEMP` | 0.691 s | 0 bytes | none | 160 |
+  | 2 (job 147578110629) | form | workspace | 0.629 s | 0 bytes | none | 160 |
+  | 3 (job 147578110552) | defaults | `$RUNNER_TEMP` | 9.625 s | 20,824 bytes | 32 `ERROR`, 40 `WARNING` | 160 |
+  | 4 (job 147578110105) | defaults | workspace | 8.134 s | 20,824 bytes | 32 `ERROR`, 40 `WARNING` | 160 |
+
+  - Legs 3 and 4 found the same codes:
+    - 22 `WordPress.WP.I18n.MissingTranslatorsComment` and 10 `WordPress.Security.EscapeOutput.OutputNotEscaped`: the 32 `ERROR`s, bug 125's;
+    - and the `WARNING`s: 17 `WordPress.DB.DirectDatabaseQuery.DirectQuery`, 16 `…NoCaching`, 2 `…SchemaChange`, 1 `WordPress.DB.SlowDBQuery.slow_db_query_meta_key`, 2 `WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound`, 1 `WordPress.Security.NonceVerification.Recommended`, 1 `PluginCheck.CodeAnalysis.AIProvider.DirectIntegration`.
+  - Legs 3 and 4 went red (the action fails on `ERROR` without `strict`), as expected for 4.0.0.
+  - **The probes,** identical within each pair of legs:
+    - Legs 1 and 2 ran them after an empty form scan. The form's full set took 4.6 s and 5.9 s and printed 32 `ERROR_LOW_SEVERITY` (13,125 bytes). Categories alone: 32 `ERROR` and 38 `WARNING`. Exclusion alone: the same. Severity options alone: 32 `ERROR_LOW_SEVERITY` and 2 `WARNING`. `i18n_usage`: 22 `ERROR`. None: 32 `ERROR` and 40 `WARNING`.
+    - Legs 3 and 4 ran them after a full default scan. The form's full set took 0.8 s and 0.7 s with 0 bytes, and the five other probes printed the same as in legs 1 and 2.
+  - **Outcome: neither of the brief's two branches.**
+    - The folder's place is not the cause: legs 1 and 2 match, legs 3 and 4 match, and the container saw all 160 PHP files in every leg.
+    - The form's arguments are not the cause as such: the identical command found bug 125's 32 on a second run in the same environment.
+    - What the data shows is that **the first run of the form's command in a wp-env exits 0 with no stdout and no stderr in under a second**, whether it is the first scan in that environment (legs 1, 2) or follows a full default scan (legs 3, 4). The release step runs once in a fresh wp-env, so it always gets that silent run.
+    - By the brief, "anything else" stops the build.
+  - **Not established: the mechanism.** Plugin Check's `cli.php` copies its `object-cache.php` drop-in on `after_wp_config_load` and removes it in `after_invoke`. The drop-in hooks the runner's `prepare()` on `muplugins_loaded` (`Plugin_Request_Utility::initialize_runner()` L110–129), and `prepare()` sets up the runtime environment only when the check set holds a runtime check (`Abstract_Check_Runner.php` L383–425). A silent exit that skips `after_invoke` would leave the drop-in in place for the next run, which fits the data, but nothing here proves it.
+  - **For the owner, unbuilt:**
+    - a guard that fails closed on an empty results file, as (a) below;
+    - the scan run twice in the step, keeping the second (a workaround of unknown cause);
+    - Decision 1's option C, the command run directly and its output parsed;
+    - a report to Plugin Check upstream.
+- **(a) Fail-closed on an empty results file, for the coordinator's decision (unbuilt).**
+  - The action writes its results to `${{ runner.temp }}/plugin-check-results.txt` (`action.yml` L189) and leaves the file there. Run 48094864505's following step read it (0 and 20,824 bytes), so a later step of the same job can read it.
+  - The action has no input that fails on empty output: `main.ts` L21–23 fails only on a missing file.
+  - The smallest guard is one step right after the scan:
+    ```yaml
+          - name: The scan printed something
+            if: needs.release-please.outputs.release_created == 'true'
+            run: test -s "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check printed nothing: the scan did not report (story 131)"; exit 1; }
+    ```
+  - A clean scan prints "Success: Checks complete. No errors found.", so a clean build still passes. An empty file also arises when every result is a `WARNING` below severity 6, which the form shows as clean, so the guard is stricter than the form there.
+  - With today's behaviour, it would turn every release red until the silent first run is fixed. Row 13's keys check would need the step named and pinned.
+- **(b) No write token for the action (built).**
+  - Every diagnosis leg passed `repo-token: ''`. The composite received it empty (`INPUT_REPO_TOKEN:` empty in the "Process results" env), the action logged "No GitHub token provided, skipping PR comment", and the scans behaved as with the token (legs 1 and 2 as run 48092246208).
+  - So the step now passes `repo-token: ''` (`85daa84`), and Row 13's exact `with:` list pins it (`ec24979`).
+  - Two more mutations went red: the line dropped, and `repo-token: ${{ github.token }}`. That makes 16, and the harness still has 83 checks (Row 13 compares the whole list).
 
 ## Plan Change Log
 
 - 2026-12-08, the base moved. The plan's commit `4784713` sits on `feat/131-release-runs-the-directory-scan`, cut from `f2caffd`; main moved to `adfa961` (records only: `docs/user-paths.md`, `memory/MEMORY.md` L20, `memory/user-paths.md`, the initiative files, ticket 119). By the house rule (never rebase, never force-push), the build runs on a fresh branch `feat/131-directory-scan-on-main` from `adfa961`, with the plan's commit cherry-picked as `01f252b`; the first branch stays as pushed. Every Code Map line number was re-read on `adfa961` and holds: none of the mapped files changed.
+- 2026-12-08, the coordinator's request (b) after the diagnosis: the scan step also passes `repo-token: ''`. This adds a `with:` line beyond the form's arguments and `strict`, and Row 13 pins it. The action uses the token only to post pull-request comments, and the package job's token has `contents: write`. The step's comment grew from two lines to three to say why.
 
 ## Review Triage Log
 
