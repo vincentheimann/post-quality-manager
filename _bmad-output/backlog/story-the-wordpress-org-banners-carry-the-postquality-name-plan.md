@@ -3,13 +3,13 @@ title: 'Story 159 — the WordPress.org banners carry lockup C with the PostQual
 type: 'chore'
 ticket: '159'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'c3026ab8308713a80a9d7b4b2b0f45f636ee5fc5'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/brand.md']
 ---
@@ -82,7 +82,7 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
 - [x] The records -- brand.md L76 and L110, distribution.md L58 and L64, naming.md L17; `docs: the banner records name lockup C (story 159)` -- AC5.
 - [x] Drafts in `s159/`, by the recipe -- both sizes, a second render of each, the font check, Verification 1–2. For the sitting: `banner-772x250.png`, `banner-1544x500.png`, and the label mock at DPR 2 as `more-details-1544.png` -- AC1–AC3.
 - [x] Push, then open the draft PR. Its body says the PNGs follow the owner's look and that L76 is shared with story 157. `gh pr checks` green, then hand over with status `in-progress` -- hitl step 1.
-- [ ] Step 3, after the approval -- AC3, AC4:
+- [x] Step 3, after the approval -- AC3, AC4:
   - Copy the approved drafts into `assets/`, re-render from the branch, and `cmp` both.
   - After distribution.md L69, add the approval paragraph: the date, the sitting, text ending at y 168 (169 at 2x), and the label 26, 174 → 588, 224.
   - If 157 merged first, rebase and resolve L76.
@@ -106,10 +106,28 @@ Lines checked on `40f07ee`; the ticket's sweep holds line for line.
   5. The three greps: pass, nothing for each.
   6. `php tests/harness/release-header-harness.php`: 43 passed, 0 failed. `gh pr checks 67`: Build admin app, Free build Plugin Check, PHP lint and harness sweep, Plugin Check, all pass.
 - Step 03's diff since `c3026ab`, read whole: the Code Map's lines and this plan's records only. Matrix audit: the rows Label DPR 1, Label DPR 2, Re-render, Font check and Size are covered by Verification 1–4, all run and passing; no harness, by the plan's choice (Design Notes, Skipped). Owner's look (hitl step 2) and Merge order (at the merge) cannot be checked before them.
+- The owner's look, 2026-12-08 (hitl step 2): the two banner drafts, the More Details label mocks at DPR 1 and 2, and the line-spacing variant. The owner's words: "banners approved, image 6". Image 6 on the look page was `banner-772x250.png`, the cap-trimmed line spacing as built; the looser variant is not chosen.
+- Review (step 04): the Quick lens, run by a read-only subagent on Fable 5.2 that the coordinating session launched. Three low findings, all patched (Review Triage Log); no unmet criterion, no broken rule, no bug. The coordinator confirmed deviation (b): the `chore(tickets):` commits touch only this plan.
+- Step 3, 2026-12-08, implementer: the patches `d9f9d2b` (`chore(directory):`, R1 and R2) and `58120f3` (`docs:`, R3). Main fetched: FETCH_HEAD is `40f07ee`, this branch's base, so no rebase (story 157's #66 is not merged). `8c59fe5` commits the approved pair, byte copies of the drafts, with the approval paragraph after distribution.md L69, in one commit as the task words it. 6 more Edge runs, each with its own fresh profile; each exited by itself, none was stopped.
+- Step 3 Verification, 2026-12-08:
+  - After the comment patch: both sizes re-rendered from `d9f9d2b` give `982fca10…` and `296d4cfb…`, byte-identical to the approved drafts.
+  - 1 on the committed files: lowest non-band row 167 (772) and 337 (1544); 0 non-band pixels from CSS y 170 down. Pass.
+  - 3: a re-render from the branch at both sizes `cmp`-identical with the committed `assets/banner-772x250.png` and `assets/banner-1544x500.png`, and the font check at both sizes identical too. Pass.
+  - 4: `wc -c assets/banner-*.png`: 25,802 and 59,893 bytes. Pass.
+  - 5: the three greps find nothing; since `40f07ee` nothing changed under `postquality/`, `src/`, the icon, the lockup SVGs or the screenshots. Pass.
+  - 6: `release-header-harness.php` 43 passed, 0 failed; `git diff --check 40f07ee HEAD` clean. `gh pr checks 67` on `8c59fe5`: the four checks pass; this commit's own checks are read after its push.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens, Fable 5.2, a read-only subagent launched by the coordinating session, 2026-12-08): 3 findings — high 0, medium 0, low 3, false 0, maybe-false 0; 3 → patch, verified by the coordinator and applied by the implementer. No unmet criterion, no broken rule, no bug.**
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---|---|---|---|
+| R1 | `assets/src/banner.html` L53: the wordmark's spacing relies on `text-box: trim-both cap alphabetic`; an engine without it (Chromium before 133) renders the looser line boxes without a word, the font check cannot notice, and neither the comment nor the recipe names the dependency | low | patch | The variant render (plain line boxes) moves only the two wordmark lines, so only a compare with the committed files sees it. One sentence in the source's comment names the dependency and that check (`d9f9d2b`); no `@supports`, the recipe unchanged. |
+| R2 | `assets/src/banner.html` L13–15: the comment's re-wrap left a short line | low | patch | The comment's first two paragraphs re-wrapped (`d9f9d2b`). Comment only: both sizes re-rendered from `d9f9d2b` are byte-identical to the approved drafts. |
+| R3 | `docs/brand.md` L110 names the wider label but not that its faint glow (10 % white) now runs along the tagline's second line, to about x 618 | low | patch | Design Notes measured x 618 (x 393 with the old name). The half sentence added to L110 (`58120f3`). distribution.md L64's "clearance unchanged" stays true (the text ends at y 168, the label's box starts at 174), so L64 is unchanged. |
 
 ## Design Notes
 
