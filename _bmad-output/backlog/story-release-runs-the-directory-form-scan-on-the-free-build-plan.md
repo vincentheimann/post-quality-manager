@@ -94,7 +94,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Rebuild for Decision 1 as renegotiated (2026-12-08), on the branch `feat/131-directory-scan-after-136`:
+- [x] Rebuild for Decision 1 as renegotiated (2026-12-08), on the branch `feat/131-directory-scan-after-136` (`2ac31b8`, `b145eab`, `4efd698`):
   - `.github/workflows/release.yml`: the scan step mirrors `ci.yml`'s "Free build Plugin Check" step (its pin, and its `with:` lines but `build-dir`), with `build-dir: ${{ runner.temp }}/freemius-free/postquality` and `repo-token: ''`, and no `strict`. Right after it comes the guard step "The scan printed something", with the same `if:`, running `test -s "$RUNNER_TEMP/plugin-check-results.txt"` else `::error::` and exit 1.
   - Row 13 reads `ci.yml`'s Free build job and pins both steps. The publish step's `if` check is dropped, because bug 136's Row 9 pins that `if` exactly.
   - The records say what the step is now.
@@ -107,7 +107,7 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
   - carries exactly the `with:` lines above.
 
   Each check goes red on a copy with its line altered -- the guard.
-- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof".
+- [ ] AC4's proof, as Decision 3 sets it: the throwaway job in its own commit, its results recorded here, then its removal in a later commit -- criterion 4. **Not met (2026-12-08):** the job ran and was removed, but 4.0.0's asset passed; see Implementation Notes, "Criterion 4's proof". **Re-proven with the final step (2026-12-08, run 48100210914): not met.** 4.0.0's asset fails with bug 125's 32 findings, and the guard goes red on an empty scan. But 4.0.9's asset shows one `ERROR`, the readme's `Tested up to` behind WordPress 7.2. See Implementation Notes, "The final step's proof". The build stops for the owner.
 - [x] Records -- the release skill's step 8 (the log lines, what a red scan means); `docs/distribution.md` L108; `memory/delivery-pipeline.md` L55 and a dated facts line (the scans above, with their SHAs); `memory/MEMORY.md` L18; `memory/lifecycle.md` L13; `AGENTS.md` L30 and its marker note.
 
 **Acceptance Criteria:**
@@ -239,7 +239,72 @@ context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/dis
 - **(b) No write token for the action (built).**
   - Every diagnosis leg passed `repo-token: ''`. The composite received it empty (`INPUT_REPO_TOKEN:` empty in the "Process results" env), the action logged "No GitHub token provided, skipping PR comment", and the scans behaved as with the token (legs 1 and 2 as run 48092246208).
   - So the step now passes `repo-token: ''` (`85daa84`), and Row 13's exact `with:` list pins it (`ec24979`).
+  - (On `feat/131-directory-scan-after-136` these two commits are `6dbd8c2` and `b58dd6e`.)
   - Two more mutations went red: the line dropped, and `repo-token: ${{ github.token }}`. That makes 16, and the harness still has 83 checks (Row 13 compares the whole list).
+- **The rebuild (2026-12-08, Decision 1 as renegotiated), on `feat/131-directory-scan-after-136` from main `e8a39ca`, draft PR #81** (PR #78 is superseded; its body says so, and closing it is the owner's):
+  - `2ac31b8` `ci(release)`:
+    - The scan step is renamed "Scan the Free build with Plugin Check, as CI does". Its `with:` is `repo-token: ''`, `build-dir: ${{ runner.temp }}/freemius-free/postquality` and `exclude-directories: vendor`, which is `ci.yml`'s Free build step with `build-dir` swapped and the empty token added.
+    - The guard step "The scan printed something" follows it. The guard's run is a block scalar, because the line's `": "` is not valid in a plain YAML scalar.
+    - The header sentence and the step comment say the same.
+  - `b145eab` `test`: Row 13 rewritten, 8 checks (7 before; the publish step's `if` check is dropped because bug 136's Row 9 pins that `if` exactly), so the harness has 94 checks.
+    - The checks: both names once; the order Free check → upload → scan → guard (directly) → publish; the scan's keys and the guard's keys (no `continue-on-error`); the Free check's `if` on both; the guard's one-line script; the scan's `uses:` equal to `ci.yml`'s Free build step's; its `with:` equal to that step's, `build-dir` aside, plus the folder and the empty token (so no `strict`).
+    - 17 mutations each turned their target check red, and both files were restored byte for byte. The edits:
+      - the scan's name repeated;
+      - the guard renamed;
+      - the scan moved before the upload;
+      - a step between the scan and the guard;
+      - `continue-on-error` on the scan;
+      - `continue-on-error` on the guard;
+      - `always()` in the scan's `if`;
+      - `always()` in the guard's `if`;
+      - `test -f` for `test -s`;
+      - a trailing `true` line;
+      - another commit in the scan's `uses:`;
+      - `ci.yml`'s Free build pin moved;
+      - `strict: true` added;
+      - the empty token dropped;
+      - `exclude-directories` dropped;
+      - `ci.yml`'s Free build step gaining an input;
+      - `build-dir: ./postquality`.
+    - All 27 harness files pass on PHP 8.3.32; actionlint and PyYAML report nothing.
+  - `4efd698` `docs`: the records.
+  - **The guard's `if`.** It holds no status function, so GitHub applies `success()` (GitHub docs, `expressions.md`, as read for story 96): a red scan skips it, and it never runs after a failure. The action writes the results file through a `>` redirect (`action.yml` L189), so the file exists, possibly empty, whenever the scan ran.
+- **The final step's proof (2026-12-08): criterion 4 is not met, and the build stops.**
+  - **The run.** Throwaway `story-131-final-proof.yml` (`c4387f1`, removed by its own later commit), run 48100210914 on PR #81's head `4efd698`. Each leg ran in a fresh wp-env, with `permissions: {}`, no secret and no environment, and each asset matched its release's sha256. Plugin Check was 2.2.0 on every leg, under wp-env's latest WordPress, which is 7.2 since 2026-12-08: api.wordpress.org's version check offers 7.2.
+  - **Leg 1, v4.0.0, the final step** (job 147597192109):
+    - The scan took 10.307 s, and its results file is 21,328 bytes: 33 `ERROR` and 40 `WARNING`. The step went red, and the guard was skipped.
+    - The `ERROR`s are bug 125's 32 (22 `WordPress.WP.I18n.MissingTranslatorsComment` and 10 `WordPress.Security.EscapeOutput.OutputNotEscaped`, each severity 5) plus 1 `outdated_tested_upto_header` (`readme.txt`, line 0, severity 7).
+    - The `WARNING`s: 17 `WordPress.DB.DirectDatabaseQuery.DirectQuery`, 16 `…NoCaching`, 2 `…SchemaChange`, 1 `WordPress.DB.SlowDBQuery.slow_db_query_meta_key` and 1 `WordPress.Security.NonceVerification.Recommended` (all severity 5); 1 `PluginCheck.CodeAnalysis.AIProvider.DirectIntegration` (severity 5); 2 `WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound` (severity 6).
+  - **Leg 2, v4.0.9, the final step** (job 147597191946):
+    - The scan took 8.194 s, and its results file is 4,998 bytes: **1 `ERROR`** and 22 `WARNING`. The step went red, and the guard was skipped.
+    - **The `ERROR`, exactly:** file `readme.txt`, line 0, code `outdated_tested_upto_header`, severity 7. The message: "Tested up to: 7.1 < 7.2. The "Tested up to" value in your plugin is not set to the current version of WordPress. This means your plugin will not show up in searches, as we require plugins to be compatible and documented as tested up to the most recent version of WordPress."
+    - The `WARNING`s: 11 `WordPress.DB.DirectDatabaseQuery.DirectQuery`, 10 `…NoCaching` and 1 `PluginCheck.CodeAnalysis.AIProvider.DirectIntegration`, each severity 5.
+    - No re-print finding: none of bug 125's codes and no other code error.
+  - **Leg 3, v4.0.0, the form's arguments as a first run** (job 147597191447): the scan took 0.624 s, its results file is 0 bytes, and the step went green. Then **the guard went red**, with "Plugin Check printed nothing: the scan did not report (story 131)". So the guard is seen working.
+  - **Why the build stops.** The brief and Decision 3 stop on any `ERROR` in 4.0.9.
+    - The error is not in the re-print. WordPress 7.2 was released after the last green CI run (PR #78's, 15:40 UTC), and `postquality/readme.txt` L5 says `Tested up to: 7.1`.
+    - The same `ERROR` now turns CI's own two Plugin Check jobs red on PR #81 (run 48100210723, jobs 147598078681 and 147598078809), and on every PR until the header moves. A release would stop on it too.
+    - The fix is in `postquality/readme.txt`, under the code freeze, and the directory's form flags it as well (severity 7 is not below the form's threshold). Nothing was fixed; the owner decides.
+- Status: stays `in-progress` (stopped before step 04, with criterion 4 not met on 4.0.9's `ERROR`).
+- **Upstream report, a draft for the owner to send (not sent).** To WordPress/plugin-check, issues:
+
+  > **`wp plugin check` with severity, category and exclusion options prints nothing on its first run in a fresh wp-env, then reports on a second identical run**
+  >
+  > Plugin Check 2.2.0 (`6991fc474cefbc9867470ae272596be4ae9d1cbd`), run by `WordPress/plugin-check-action` v1.1.9 (`10857da14b6c2246d15402b3e69f777edcf8c12e`): wp-env on Docker, WordPress latest (the 7.1 branch in the first two runs, 7.2 in the third), PHP 8.3.37, WP-CLI 3.0.1, on GitHub's `ubuntu-latest`.
+  >
+  > Command (the one WordPress.org's upload form runs, plus the action's `--exclude-files`):
+  > `wp plugin check <slug> --format=json --exclude-checks=prefixing --categories=plugin_repo --exclude-files=.wp-env.json --error-severity=7 --warning-severity=6 --include-low-severity-errors --require=./wp-content/plugins/plugin-check/cli.php`
+  >
+  > Observed, on a plugin with 22 `WordPress.WP.I18n.MissingTranslatorsComment` and 10 `WordPress.Security.EscapeOutput.OutputNotEscaped` errors (severity 5):
+  > - The first run of this command in a fresh environment exits 0 in about 0.4–0.6 s, with nothing on stdout or stderr. We saw this seven times in three workflow runs.
+  > - The identical command run again in the same environment takes 4.6–5.9 s and prints the 32 findings as `ERROR_LOW_SEVERITY`.
+  > - The first run is silent even when a full `wp plugin check <slug> --format=json` ran just before it in the same environment (that one reports 32 `ERROR` and 40 `WARNING`).
+  > - Each argument group alone (`--categories=plugin_repo`; `--exclude-checks=prefixing`; the three severity options) reports normally on a later run.
+  > - The plugin folder's location (inside or outside the workflow's workspace) makes no difference, and the container sees every PHP file.
+  >
+  > Expected: the first run reports the 32 findings, or the "Success" line when there are none. A silent exit 0 reads as a clean result to wrappers such as plugin-check-action, which passes on an empty results file.
+  >
+  > Workflow runs (public repository vincentheimann/postquality-plugin): 48092246208, 48094864505, 48100210914.
 
 ## Plan Change Log
 
