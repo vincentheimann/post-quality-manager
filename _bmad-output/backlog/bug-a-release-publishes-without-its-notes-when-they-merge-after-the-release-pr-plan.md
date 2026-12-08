@@ -3,7 +3,7 @@ title: 'Bug 136 — a release publishes with its notes, or stays a draft'
 type: 'bugfix'
 ticket: '136'
 created: '2026-12-08'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -20,6 +20,12 @@ context: ['{project-root}/memory/delivery-pipeline.md']
 **Problem:** `release.yml`'s publish step reads `docs/release-notes/<version>.md` only from the checkout of the tag, and it skips a missing file without a word. So notes merged after the release PR never reach the release: 4.0.3, 4.0.4 and 4.0.6 went out without them and were completed by hand (`gh release edit`).
 
 **Approach:** The publish step settles the notes before it attaches anything: the tag's file, else main's file as it is when the step runs (read through the GitHub API), else an error that names the file and says to re-run the failed job once the notes are on main. The release then stays a draft with no zip, and the `wporg` job never starts. The log says where the notes came from. Row 9 of the release-header harness pins these lines and their order. This is the owner's decision of 2026-11-18 (ticket Notes).
+
+**Decisions (owner, 2026-12-08, at the plan's checkpoint, through the coordinator: "both approved as recommended"; Decision n answers the checkpoint's Open Question n, each with option A):**
+1. Criterion 5's checks are text pins in Row 9 of `tests/harness/release-header-harness.php` (the exact lines and their order), each red on today's step, plus a stubbed run of the extracted step at build, recorded in Implementation Notes. Not chosen: B, a script the step calls with a harness of its own.
+2. Criteria 3 and 4 are shown by that stubbed run at build: notes nowhere fails, then a second run with the file on main passes. In production they show only if a release ever misses its notes. No test tag, no dispatch, no release. Not chosen: B, holding a real release as a draft on purpose.
+3. No change to the `wporg` job. `/release` step 5 says that a hand publish carries the notes. Not chosen: B, a second notes check in the `wporg` plan step.
+4. The plan is kept whole (about 3,900 tokens against the template's 1,600; the size gate's "keep full plan").
 
 ## Boundaries & Constraints
 
@@ -93,8 +99,11 @@ context: ['{project-root}/memory/delivery-pipeline.md']
 ## Implementation Notes
 
 - The session runs from the workspace root, so the workflow is applied by hand, subagents in place of the skill's dispatches. An Opus subagent ran the plan phase in the worktree `wt-136-release-notes` and stopped at the checkpoint.
+- 2026-12-08, approval: the owner approved the plan through the coordinator, every Open Question at option A, the plan kept whole (Decisions 1–4 in the frozen block). An Opus subagent builds it in the same worktree, standing in for step 3's implementation dispatch, and stops before step 4's review. Step 3's rule "No push. No remote ops." is overridden by the coordinator's brief: the build is pushed and opened as a draft PR, as in stories 96 and 160.
 
 ## Plan Change Log
+
+- 2026-12-08, the base moved (no review finding). The plan commit `b3a44463677e18c303d7592ca385c9df433e9bac` sits on `fix/136-release-publishes-with-its-notes`, cut from `f2caffdbb575f9f4484376018a209586f04815e6`; `main` moved to `adfa961ab85a3131faa3067add07fc84623a97a3` with records only (`docs/user-paths.md`, `memory/MEMORY.md`, `memory/user-paths.md`, initiative files, ticket 119). Per the house rule (no rebase, no force push) the build runs on a fresh branch `fix/136-release-notes-on-main` cut from the fetched `main`, with the plan commit cherry-picked; the first branch stays as pushed. The Code Map's line numbers were re-read on the new base and hold: `release.yml`, the harness, `/release` and `memory/delivery-pipeline.md` are unchanged; in `memory/MEMORY.md` only L20 (n8n provisioning) changed, so L18 is still the delivery-pipeline line. KEEP: the whole plan as approved.
 
 ## Review Triage Log
 
@@ -125,7 +134,7 @@ else echo "::error::$NOTES is in neither $TAG nor main, so the release stays a d
 - On a push, the job needs `needs.package.result == 'success'`, and the publish step is the last step of `package`.
 - On a dispatch, the plan step refuses a draft ("not a published stable release").
 
-Both are Row 12's lines, unchanged. After the re-run, `wporg` runs again as a dependent and waits for the owner's approval in `wordpress-org`. It stays in plan mode until the slug is set. Only a release published by hand could go out without notes and reach the listing by a dispatch (Open Question 3).
+Both are Row 12's lines, unchanged. After the re-run, `wporg` runs again as a dependent and waits for the owner's approval in `wordpress-org`. It stays in plan mode until the slug is set. Only a release published by hand could go out without notes and reach the listing by a dispatch (Decision 3).
 
 **Collisions with story 131 (sequencing).**
 - This PR touches:
@@ -143,45 +152,13 @@ Both are Row 12's lines, unchanged. After the re-run, `wporg` runs again as a de
 - `docs/distribution.md` stays as it is: its release order does not mention the notes.
 
 **Skipped:**
-- A helper script with a behaviour harness (Open Question 1).
+- A helper script with a behaviour harness (Decision 1).
 - Counting an empty notes file as missing: add it when an empty file ever ships.
 - A CI check on release PRs: they run no CI (ticket Notes).
 
 **Unverified until a real run:**
 - The `gh api` read with the job's token on the runner.
 - Whether GitHub re-runs the `wporg` job, which was skipped after a red `package`, as a dependent. The docs say dependents are re-run, but do not mention skipped ones.
-
-## Open Questions
-
-1. **How criterion 5's checks are made.** `release.yml` runs on no pull request, so CI can only read its text.
-   - **A (recommended):**
-     - Text pins in Row 9 (the exact lines and their order), each red on today's step.
-     - Plus the stubbed run of the extracted step at build, recorded in Implementation Notes.
-     - This is story 96's way: Row 12, its 16 stubbed cases, and its review's row 18. It needs the least code and stays inside the boundary.
-   - **B:** move the notes logic into a script that the step calls, and add a harness that runs it on the three cases.
-     - CI then checks the behaviour.
-     - But it adds a script, under `.github/` (in `bin/` it would break the boundary).
-     - And the step's glue (the API call, the order) would still be pinned only as text.
-2. **How criteria 3 and 4 are shown without a real release** (the ticket's own open question).
-   - **A (recommended):**
-     - At build: the stubbed run, nowhere first, then the re-run with the file on main.
-     - In production they show only if a release ever misses its notes. Then the owner merges the notes and re-runs the failed job, and the coordinator records it.
-   - **B:** at the next real release, the owner merges the notes PR on purpose after the publish step has failed, to see criteria 3 and 4 live.
-     - This proves them.
-     - But it holds the first release after the directory's approval as a draft for a while, its `wporg` job too.
-   - **Not offered: a dispatch against a test tag.**
-     - The publish step runs only on a release.
-     - A dispatch path that publishes would weaken story 96's guards and create a tag and a release.
-     - A published version number is never reused.
-3. **A release the owner publishes by hand** (`/release` step 5's fallback) could go out without notes, then reach the listing by a dispatch.
-   - **A (recommended):** no change to the `wporg` job.
-     - `/release` step 5 says that a hand publish carries the notes.
-     - The hand publish is the fallback only when a re-run cannot fix the run.
-     - The dispatch is the owner's own act, and the owner approves it. Row 12 stays untouched.
-   - **B:** the `wporg` plan step also refuses a release whose body lacks the text of the notes file.
-     - That puts a second copy of the notes rule in another job.
-     - Row 12 has to grow.
-     - The `wporg` job would become a second place where this PR and story 131 can collide.
 
 ## Verification
 
