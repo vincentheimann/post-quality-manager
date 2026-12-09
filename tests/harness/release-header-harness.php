@@ -65,7 +65,8 @@
  * directly before the publish step, whose env reads the build job's outputs.
  * Heads and new steps are compared line by line, so a quoted key or a folded
  * line turns red; no continue-on-error, quoted or not, in the three jobs; every
- * checkout persists no credentials. Row 9 pins the publish step's script.
+ * checkout persists no credentials; nothing above jobs: sets env: or defaults:,
+ * which would reach the scan job. Row 9 pins the publish step's script.
  */
 
 require __DIR__ . '/lib/wp-stubs.php'; // the runner (check(), harness_exit()); no plugin code is loaded here
@@ -425,6 +426,10 @@ $jobs_block = (string) strstr($release, "\njobs:\n");
 preg_match_all('/^  ([\w-]+):\s*$/m', $jobs_block, $m);
 check("release.yml's jobs, in order: release-please, build, scan, package, wporg (" . implode(', ', $m[1]) . ')',
     $m[1] === ['release-please', 'build', 'scan', 'package', 'wporg']);
+// A top-level env: or defaults: reaches every job, the scan job included, so the workflow above jobs: holds neither.
+$above_jobs = strstr($release, "\njobs:\n", true);
+check('no top-level env: or defaults:, quoted or not, above jobs: (they would reach the scan job)',
+    $above_jobs !== false && preg_match('/^["\']?(env|defaults)["\']?\s*:/m', $above_jobs) !== 1);
 // A job's text runs from its key to the next line indented two spaces (a job or the comment above one).
 $job_text = static fn(string $key): string => preg_match('/^  ' . preg_quote($key, '/') . ':\n(.*?)(?=^  \S|\z)/ms', $jobs_block, $j) ? $j[1] : '';
 // A job's head: its lines before steps:, indentation kept, blank and comment lines dropped.
