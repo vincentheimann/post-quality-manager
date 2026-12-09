@@ -98,4 +98,4 @@ Story 96's deploy job sends the zip of a published GitHub Release to the WordPre
   2. Agent (the build): the change, the harness row, the stubbed run of criterion 6 and the records, in a draft pull request.
   3. Owner: merges it. Then a run of the deploy job for the release of criterion 7 (a dispatch naming it, dry-run box ticked, or the next release run) waits in `wordpress-org`; the owner approves it, and the agent reads its log.
 - Records at done: `/release` steps 5 and 9; `memory/delivery-pipeline.md`, story 96's section; `docs/distribution.md` § Release order; the release workflow's header comment; bug 136's `deferred-work.md` entry gets its `resolved:` line.
-- Handoff: bug 136's `deferred-work.md` entry on this gap (L230–232) gets a `ticket:` line naming this story, as filed entries do (bugs 97 and 121). This ticket's branch was cut before bug 136 merged, so the line lands with the next records change on `main`.
+- Handoff: bug 136's `deferred-work.md` entry on this gap (L230–232) gets a `ticket:` line naming this story, as filed entries do (bugs 97 and 121). This ticket's branch was cut before bug 136 merged, so the line landed with PR #83, 2026-12-09.
