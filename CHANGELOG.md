@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.10](https://github.com/vincentheimann/postquality-plugin/compare/v4.0.9...v4.0.10) (2026-12-09)
+
+
+### Bug Fixes
+
+* **release:** story 131's review patches ([4d0543f](https://github.com/vincentheimann/postquality-plugin/commit/4d0543f2f9d40361f3848a98a6f1089768f6aa86))
+
 ## [4.0.9](https://github.com/vincentheimann/post-quality-manager/compare/v4.0.8...v4.0.9) (2026-12-07)
 
 
