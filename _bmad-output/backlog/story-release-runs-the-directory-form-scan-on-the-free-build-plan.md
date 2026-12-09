@@ -236,7 +236,7 @@ Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the 
     - the silent first run of the form's command, with its run ids, cause open.
   - `memory/lifecycle.md` L13: Row 13 ties the scan's pin and inputs to `ci.yml`'s `free-build` step and checks that `ci.yml`'s two pins are equal. The new SHA pins (`download-artifact`, the publish job's checkout) are bumped with the rest.
   - `memory/MEMORY.md` L18: the three-job order.
-- [ ] Replay: chore 162 (`Tested up to: 7.2`) merges first. Then, as the house rule says, a fresh branch from the new main, this story's commits cherry-picked without the throwaway pairs, and the Plan Change Log noting it. Never force-push.
+- [x] Replay: chore 162 (`Tested up to: 7.2`) merges first. Then, as the house rule says, a fresh branch from the new main, this story's commits cherry-picked without the throwaway pairs, and the Plan Change Log noting it. Never force-push.
 
 **Acceptance Criteria:**
 - Given the PR, when the harness sweep runs (CI on 8.1 and 8.3, locally on 8.3), then every harness is green, Row 12 is unchanged, and Row 9 changes only by the two pins listed above.
@@ -565,6 +565,7 @@ Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the 
 
 ## Plan Change Log
 
+- 2026-12-09, the base moved for the third time: chore 162 merged (PR #82), and main is `11d950c`. A fresh branch `feat/131-directory-scan-on-main-162` was cut from it in the worktree `wt-131-on-main`, and story 131's commits were cherry-picked without both throwaway pairs (`c4387f1`/`599102b`, `906dad4`/`c164608`; each pair nets to nothing). Three conflicts, all in `memory/lifecycle.md`'s CI row, which chore 162 also changed: main's line kept, story 131's words applied to it. `944ff6f` became `9fa1455`, the base for the review's diff. Draft PR #84 replaces #81.
 - 2026-12-08, the three-job proof:
   - Leg E's wrong digest goes to the stub `package` only. The `scan` job checks the same `free_sha256` before scanning, so a wrong value there would have stopped the leg in `scan`, and `package`'s own check would not have been exercised.
   - Each leg's `scan` job also ran a probe with one static check, to see the `Success:` line's bytes. Leg A could not show them: it has warnings, so its first line is `FILE:`.
