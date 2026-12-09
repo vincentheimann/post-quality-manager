@@ -3,13 +3,13 @@ title: 'Story 131 — a release stops before it publishes when Plugin Check find
 type: 'feature'
 ticket: '131'
 created: '2026-12-08'
-status: 'in-review'
+status: 'built'
 baseline_revision: 'b1ffba132b825d1364e4ff56979cb3b4d196ff41'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick', 'adversarial']
 review_loop_iteration: 0
 context: ['{project-root}/memory/delivery-pipeline.md', '{project-root}/docs/distribution.md']
 ---
@@ -612,6 +612,25 @@ Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the 
 | 4 | Docs: `/release` steps 4, 5 and 8; memory's "looser on warnings" and its "no token" statement; the life cycle record | Patch (Tasks, Records) |
 | 5 | Plan honesty: the AC4 task line contradicted itself; the matrix audit and the proof table overstated what was shown | Patch: one verdict in Tasks ("Built before this plan change"); Implementation Notes, "What the proofs so far showed"; the matrix audit is redone at implementation for the new design |
 | 6 | `vendor` is ignored at any depth by Plugin Check and the Free check's `grep` (the same in CI); a second `plugin-check-results` artifact on a re-run | Deferred, recorded only (Design Notes) |
+
+**Review of PR #84** (2026-12-09, the replay on main after chore 162; diff `9fa1455..365d1af`). The coordinating session ran the Quick lens and an adversarial lens at the session model (Opus), and triaged the findings. The adversarial lens mutated a scratch copy of the harness to prove each harness gap. Neither lens found a path that publishes a Free build that skipped the scan or differs from the scanned one. Patched in `aa5d885` and `db700b8` (harness 111/111, PR checks green on run 48257509712).
+
+| # | Lens | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 1 | Quick | `docs/distribution.md` L108 and the Upload row still gave Freemius and the Free checks to `package`; the Records task asks for `build` → `scan` → `package` | medium | Patch (`aa5d885`) |
+| 2 | Quick | `/release` L8 and step 7 still said `package` deploys to Freemius, against step 5; step 7's re-run named the wrong job | medium | Patch (`aa5d885`). A skill file, but the plan's Records task already covers `/release`: a correction of facts, no new rule |
+| 3 | Quick | `memory/delivery-pipeline.md` L55 still gave Freemius and the publish to `package` | medium | Patch (`aa5d885`) |
+| 4 | Quick | `release.yml` L152 comment named the `package` job inside `build` | low | Patch (`aa5d885`), a direct correction |
+| 5 | Quick | The Replay task unticked, no Plan Change Log entry; the Code Map's line numbers still those of `6dd910b` | low | Task and Change Log: the implementer's own replay task, done in `db700b8`. Code Map: rejected (its fix edits this plan) |
+| 6 | Quick | Row 13: a job-level key placed after `steps:` in `build` falls into its last step's lines, unchecked | low | Rejected: an edit nobody makes in everyday work, and the fix needs a stricter job and step boundary than the harness's line rules |
+| 7 | Adversarial | Nothing pinned what sits above `jobs:`: moving `FREEMIUS_API_TOKEN` to a top-level `env:` puts it in the scan job, harness 110/110 | medium | Patch (`aa5d885`): one Row 13 check, no `env:` or `defaults:` above `jobs:`; red on the mutation, 111/111 on the file |
+| 8 | Adversarial | A two-space comment line ends the harness's view of a job, so a step after it goes unchecked (proven: a fifth `package` step swapping the asset, 110/110) | low | Rejected, with 6 and 9: deliberate edits, visible in review; the fix is a YAML parse the harness does not have |
+| 9 | Adversarial | A quoted job key, or a comment after a job key, hides a job from the job-order check (proven: a `"hotfix"` job publishing through `gh api`, 110/110) | low | Rejected, as 8 |
+| 10 | Adversarial | The Free check step (premium code, version, templates, the strip diff) is not pinned by any harness: neutralising it keeps 110/110, and nothing else stops premium code | medium | Deferred: the step is story 58's, untouched here (`deferred-work.md`) |
+| 11 | Adversarial | A dispatch with `wporg_version` deploys a published release made before this change, never scanned at release time | medium | Deferred: story 96's path, not caused here; plan mode while `SLUG` is empty (`deferred-work.md`) |
+| 12 | Adversarial | `wporg` downloads the release asset by name and only logs its sha256, never comparing it with the scanned digest | medium | Rejected here: story 161 is that ticket |
+| 13 | Adversarial | The jobs holding the secret or write access use tag pins; the harness requires `actions/checkout@v7` | low | Rejected: Decision 7, the owner chose not to pin the build job's actions in this story |
+| 14 | Adversarial | Plugin Check itself floats (latest on each run), so the release scan may differ from the PR's | low | Rejected: Decision 2, the latest Plugin Check is the owner's choice |
 
 ## Design Notes
 
