@@ -561,6 +561,7 @@ Line numbers are those of `feat/131-directory-scan-after-136` at `6dd910b`, the 
 
   The re-run paths are read only if a release needs one; the dispatch path is read at story 96's first deploy.
 - Status `in-review`, the state before step 04. The coordinator replays the branch on chore 162's main before the review.
+- Replayed on main after chore 162 (#82) as a new branch, `feat/131-directory-scan-on-main-162` from `11d950c`, by cherry-pick; both throwaway pairs left out (`c4387f1`/`599102b`, `906dad4`/`c164608`, each nets to nothing). The review diff starts at the replayed checkpoint `9fa1455` (was `944ff6f`).
 
 ## Plan Change Log
 
