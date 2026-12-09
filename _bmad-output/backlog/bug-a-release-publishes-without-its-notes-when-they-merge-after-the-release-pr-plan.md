@@ -126,6 +126,7 @@ context: ['{project-root}/memory/delivery-pipeline.md']
     - Reason: with the brief's `if [ -f "$FILE" ] && [ ! -L "$FILE" ]`, an empty file in the tag would win over main's copy on every re-run. A re-run could then never recover the release, only a hand publish could. That is the review's own scenario (a renamed, emptied `unreleased.md`).
     - With `-s`, an empty tag file counts as none, like a symlink. Main's copy is read instead, and an empty copy on main fails with "… is empty on main, …". So the remedy "merge the notes to main, then re-run the failed job" holds in every case.
     - The frozen block's "When both copies exist, the tag's file wins" is read as "a tag file with notes in it" (Plan Change Log).
+    - The owner's OK (2026-12-08): the owner accepted this deviation. An empty or symlinked notes file in the tag falls back to main's copy.
   - **P3, the ref.** Main is read at `?ref=refs/heads/main`. A read-only GET with that ref returned `4.0.9.md` byte-identical to main's file, and a 404 (exit 1) for a missing path.
   - **P4, Row 9's pins.** Row 9 now pins:
     - the step's `if:` and `NOTES:` lines exactly;
