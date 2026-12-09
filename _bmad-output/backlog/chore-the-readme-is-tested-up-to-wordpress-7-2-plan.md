@@ -3,7 +3,7 @@ title: 'Chore 162 — the readme says Tested up to 7.2, after a walk of the rele
 type: 'chore'
 ticket: '162'
 created: '2026-12-08'
-status: 'built'
+status: done
 baseline_revision: 'e1040f3b8d6660ad86c79cfa6d1e09ec02dbc590'
 route: 'full'
 route_source: 'auto'
@@ -132,6 +132,7 @@ Checked on `e8a39ca`. `git diff v4.0.9 -- postquality src` is empty.
 - Status `in-review`, as story 160 handed over: step 04's review is the coordinator's and has not run (`review` and `lenses_ran` empty).
 - Screenshots for the coordinator and the owner stay in `<sp>/s162/shots/` (14 PNGs). `5-n8n-workflow.png` showed the site's webhook token in Set up by hand; the field is blacked out in the kept file, and the later shots masked token-shaped values when taken (Plan Change Log 2).
 - 2026-12-08, review: the Quick lens found nothing in the change (Review Triage Log), so the plan is `built`. It waits for the owner's merge of PR #82 (first, before #80 and #81), then the read that no release PR opened (AC5), then the owner's done word.
+- 2026-12-09: criterion 5 read on `main`'s Release run 48254027122 after PR #82's merge (no release PR opened); done on the owner's word, 2026-12-09.
 
 ## Plan Change Log
 
