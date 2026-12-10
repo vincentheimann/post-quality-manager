@@ -3,13 +3,13 @@ title: 'The deploy to the listing refuses any zip but the checked Free build'
 type: 'chore'
 ticket: '161'
 created: '2026-12-10'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'aad61494d9dce94bd2e073ddd28fa1297715babf'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: []
 ---
@@ -86,10 +86,19 @@ context: []
     6. That changed zip marked attested, plan mode: "is the Free build its release run checked: attested by release.yml on refs/heads/main", exit 0 (the release-run path).
     7. The 4.0.9 bytes dispatched as `v4.0.10`: the pinned sha256 does not apply, the attestation check refuses, exit 1, no SVN-side command.
   - **Left for after the merge.** Criterion 7 (the owner's dry-run dispatch of 4.0.9) and the first real `actions/attest` and `gh attestation verify` on a runner, at the next release: unverified until then are the attest step's run with the job's token and `gh attestation verify` reaching GitHub's attestations API and Sigstore's trust root with the wporg job's `attestations: read` token.
+- 2026-12-10, steps 04–05 (session model): the Quick lens (pinned) ran on Opus; two patches (Review Triage Log rows 1–2) went back to the same implementer, commit `e5fec40edab8d5625674e512ced39c630682f0de`; the release harness 114/114 and every harness green after it. Nothing deferred. Criterion 7 (the owner's dry-run dispatch of 4.0.9) stays for after the merge.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens (Opus, the session model), 2026-12-10, one pass, no loopback.
+
+| # | Location | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | `release.yml` wporg plan step, the `gh attestation verify` `else`; `/release` step 9 | Any non-zero exit of `gh attestation verify` (API, network, trust-root fetch, token scope) is logged as "not the Free build the release run checked", and step 9 forbids the re-run that would tell it from a missing attestation | medium | Read: the `elif`/`else` takes every non-zero exit; step 9 said "never re-run it hoping it passes". Fail-closed is right (no SVN command runs); the harm is a false tampering report and a blocked re-run. The error line stays (frozen matrix, harness pin) | patch: step 9 reads gh's own lines first, re-runs the job once on an infrastructure error, reports to the owner otherwise |
+| 2 | `tests/harness/release-header-harness.php` ~L605, the package-job comment | Still lists four steps; the checks pin five with the attest step | low | Read: the comment names the digest then the publish step; the header comment and the check messages were updated | patch: comment names the attestation |
+| 3 | Acceptance criterion 1 (criterion 7) | The dry-run dispatch of 4.0.9 has not run | false | By design: the plan's Verification lists it as a manual check after the merge; it cannot run before | rejected |
 
 ## Design Notes
 
