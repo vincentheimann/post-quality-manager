@@ -187,9 +187,9 @@ class PostQuality_DB {
     /**
      * Severity order of the stored review statuses, most urgent first.
      * One SQL source for the Post Reviews status sort (story 5.3) and the
-     * Dashboard queue (story 5.6).
+     * Dashboard queue (story 5.6). A failed run ranks first (bug 141).
      */
-    private const STATUS_SEVERITY = [ 'major_revision', 'needs_revision', 'ship', 'processing' ];
+    private const STATUS_SEVERITY = [ 'error', 'major_revision', 'needs_revision', 'ship', 'processing' ];
 
     /**
      * Subquery selecting the latest `review` row per post (aliased `lr`
@@ -221,8 +221,8 @@ class PostQuality_DB {
     }
 
     /**
-     * ORDER BY expression ranking `lr.status` by severity: 1 = major
-     * revision … 4 = processing; never reviewed (NULL) and unknown values
+     * ORDER BY expression ranking `lr.status` by severity: 1 = error
+     * (bug 141), 2 = major revision … 5 = processing; never reviewed (NULL) and unknown values
      * rank last ascending (FIELD() yields 0 for both → remapped to 99).
      */
     public static function status_order_expression(): string {
@@ -232,12 +232,14 @@ class PostQuality_DB {
     }
 
     /**
-     * Dashboard Fix-next rank (story 5.6), most urgent first. Never
+     * Dashboard Fix-next rank (story 5.6), most urgent first: a failed
+     * run (`error`, bug 141) leads, since its cause (a bad API key) often
+     * blocks every review. Never
      * reviewed (NULL) and an empty latest status both read as STATUS_NONE,
      * like count_posts_by_status(); anything else — ship included — ranks
      * after them (the client drops ship rows from the queue).
      */
-    public const PRIORITY = [ 'major_revision', 'needs_revision', self::STATUS_NONE ];
+    public const PRIORITY = [ 'error', 'major_revision', 'needs_revision', self::STATUS_NONE ];
 
     /**
      * Full ORDER BY list for `orderby=priority` — queue priority v1:
@@ -387,7 +389,7 @@ class PostQuality_DB {
      * status, independent of any active filter — the numbers behind the
      * Post Reviews chips and the Dashboard tiles.
      *
-     * @return array { all: int, ship: int, needs_revision: int, major_revision: int, none: int }
+     * @return array { all: int, ship: int, needs_revision: int, major_revision: int, error: int, none: int }
      */
     public static function count_posts_by_status(): array {
         global $wpdb;
@@ -410,6 +412,7 @@ class PostQuality_DB {
             'ship'           => 0,
             'needs_revision' => 0,
             'major_revision' => 0,
+            'error'          => 0,
             self::STATUS_NONE => 0,
         ];
 

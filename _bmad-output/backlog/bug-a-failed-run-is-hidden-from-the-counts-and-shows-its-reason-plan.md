@@ -3,12 +3,13 @@ title: 'A failed run counts, ranks first and says why in plain words'
 type: 'bugfix'
 ticket: 141
 created: '2026-12-10'
-status: 'ready-for-dev'
+status: 'built'
+baseline_revision: '63278be973dd3d71a41f2ff5eb5b3e2b71884c82'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/brand.md']
 ---
@@ -60,14 +61,14 @@ context: ['{project-root}/docs/brand.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `postquality/includes/pqm-functions.php` -- add `postquality_plain_error( string $raw ): string` per Design Notes -- one tested place for the rule.
-- [ ] `postquality/includes/class-pqm-rest-api.php` -- callback: `sanitize_text_field( postquality_plain_error( (string) $raw ) )`; `LIST_STATUSES` + `error`; `latest_score` null for `error`/`''` -- AC 1, 3, 6.
-- [ ] `postquality/includes/class-pqm-db.php` -- `error` first in `PRIORITY` and `STATUS_SEVERITY`; `error` key in counts -- AC 1, 2.
-- [ ] `src/post-reviews/filter-bar.js`, `src/post-reviews-table.js`, `src/dashboard/stat-tiles.js`, `src/dashboard.js` -- the chip and the tile, each shown only when `counts.error` > 0 (the tile in the error badge's tone), the URL state, `analyzed` without failed posts -- AC 1.
-- [ ] `src/kit/runs.js`, `src/kit/review-summary.js`, `src/setup/first-review.js` -- failure copy per Design Notes, no execution-log hint -- AC 4, 5.
-- [ ] `src/post-reviews/detail-panel.js` -- `HistoryTab` shows `result_data.error` under a failed row's badge, muted text -- AC 4.
-- [ ] Tests listed in the Code Map -- update the four-status assertions; add matrix rows: parser cases in `rest-reviews-harness.php`; counts, `status=error`, priority string, null score in `rest-posts-harness.php`; new JS tests for `outcomeToast`, `HistoryTab` failed row, the chip -- AC 7.
-- [ ] `docs/release-notes/unreleased.md` -- one line: failed runs get their own "Could not complete" chip and tile, rank first, and show the provider's reason.
+- [x] `postquality/includes/pqm-functions.php` -- add `postquality_plain_error( string $raw ): string` per Design Notes -- one tested place for the rule.
+- [x] `postquality/includes/class-pqm-rest-api.php` -- callback: `sanitize_text_field( postquality_plain_error( (string) $raw ) )`; `LIST_STATUSES` + `error`; `latest_score` null for `error`/`''` -- AC 1, 3, 6.
+- [x] `postquality/includes/class-pqm-db.php` -- `error` first in `PRIORITY` and `STATUS_SEVERITY`; `error` key in counts -- AC 1, 2.
+- [x] `src/post-reviews/filter-bar.js`, `src/post-reviews-table.js`, `src/dashboard/stat-tiles.js`, `src/dashboard.js` -- the chip and the tile, each shown only when `counts.error` > 0 (the tile in the error badge's tone), the URL state, `analyzed` without failed posts -- AC 1.
+- [x] `src/kit/runs.js`, `src/kit/review-summary.js`, `src/setup/first-review.js` -- failure copy per Design Notes, no execution-log hint -- AC 4, 5.
+- [x] `src/post-reviews/detail-panel.js` -- `HistoryTab` shows `result_data.error` under a failed row's badge, muted text -- AC 4.
+- [x] Tests listed in the Code Map -- update the four-status assertions; add matrix rows: parser cases in `rest-reviews-harness.php`; counts, `status=error`, priority string, null score in `rest-posts-harness.php`; new JS tests for `outcomeToast`, `HistoryTab` failed row, the chip -- AC 7.
+- [x] `docs/release-notes/unreleased.md` -- one line: failed runs get their own "Could not complete" chip and tile, rank first, and show the provider's reason.
 
 **Acceptance Criteria:**
 - Given ticket 141's criteria 1–7, when the harnesses and JS tests run, then each criterion has a test that fails on main and passes on the branch.
@@ -77,9 +78,27 @@ context: ['{project-root}/docs/brand.md']
 
 - Deviation (workspace rule 2026-10-16): the session runs from the workspace root, so bmad-build was rendered by hand (`render_skill.py`) and followed step by step; the code survey ran in an Opus subagent standing in for the skill's own investigation dispatch.
 
+- Implementation (Opus subagent, 2026-12-10): the failure sentence lives once, `failureMessage()` / `failureReason()` in `src/kit/runs.js`; the toast and `FailedNote` call it, `HistoryTab` shows `failureReason()` in `.pqm-run-history-reason` (muted, own line via `flex-basis: 100%`). The chip sits after Major revision, the tile first ("most urgent first, like the queue"); the tile's label is the error `StatusBadge`, so it carries that badge's tone with no new CSS.
+- Gap filled: the Setup notice with no stored reason (old empty-status row) reads "The review could not complete. Run it again." instead of a bare "Fix the cause above…" with nothing above it.
+- Edge left as decided: with `?status=error` in the address and `counts.error` 0, the chip is hidden (owner decision: shown only above 0), so no chip reads pressed over the empty list.
+- Tests that fail on main: 12 checks in `rest-posts-harness.php` (counts key and sum, `status=error`, severity and priority strings, null score), `rest-reviews-harness.php` (parser matrix + callback; fatal on main), 9 JS tests (toast, `FailedNote` in the meta box, Setup notice, chip, `status=error`, History). The Fix next badge test (`fix-next-queue.test.js`) passes on main by design: the "—" comes from the server's null, which the harness proves.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (2026-12-10, lens `quick`, Opus).** Before it, the matrix audit (step 3) found the "No failures" row untested for the tile; `tests/js/stat-tiles.test.js` added (fails with the tile change reverted). Verdicts: medium 2, low 2, false 1; routes: patch 3, rejected 3.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | `src/dashboard.js`: subtracting `counts.error` from `analyzed` shows "You are all set — run your first review." on a site whose every run failed | medium | patch | Read L196-232: `analyzed` feeds only the onboarding notice; with `all = none + error` it is 0 and the notice shows. The owner's approved assumption ("analyzed leaves failed posts out") rested on the agent's wrong framing of a count no screen shows; owner chose the revert (2026-12-10). Patch: revert the line, add a test. |
+| 2 | `src/setup/first-review.js`: the notice reads "invalid x-api-key Fix the cause above, …" (no period, no "could not complete", two translated pieces joined) | medium | patch | Provider messages carry no closing period (parser rows); the Design Notes copy produces the run-on line. Also seen by the coordinator before the review. Patch: render `failureMessage()` alone, as the toast and `FailedNote` do; supersedes Implementation Notes line "Gap filled". |
+| 3 | `memory/admin-ui-rebuild.md` still states the four-status contract; deferred-work L17-23 still open | low | patch | AGENTS.md DoD: durable facts in `memory/` in the same change. Patch: update the memory lines. The deferred-work entries are a log; ticket 141's References record that its decisions answer them. |
+| 4 | The template's catch-all "…Check the execution log in n8n." is stored as sent, so AC 5 holds only once bug 165 ships | low | reject | Real, and owned by bug 165 (split 2026-12-10, owner): the template is out of this plan's scope by owner decision. The PR description names it. |
+| 5 | Score sort: failed posts keep a stored 0 and sort between never-reviewed and real low scores while both show "—" | low | reject | Real but cosmetic; a fix changes the sort SQL (more than a direct correction). |
+| 6 | The parser drops the template's prefix "Review Agent could not get an answer from the model:" | false | reject | Design Notes rule: the provider's message only; the toast and note add "<Command> could not complete:", so the meaning holds. |
+
+Also weighed (implementer's edge, Implementation Notes L83): `?status=error` with no failed post shows an empty list with no chip pressed — low, reached only through a stale link; rejected under the owner's show-above-0 decision.
 
 ## Design Notes
 

@@ -409,15 +409,15 @@ test.each( [
 	[
 		'a stored error',
 		{ status: 'error', result_data: { error: 'Claude said no.' } },
-		'Review could not complete: Claude said no. Check the n8n execution log, then try again.',
+		'Review could not complete: Claude said no.',
 	],
 	[
 		"the template's empty fallback",
 		{ status: '', result_data: {} },
-		'Review could not complete: No result was returned. Check the n8n execution log, then try again.',
+		'Review could not complete. Run it again.',
 	],
 ] )(
-	'failed (%s): the existing failure sentence',
+	'failed (%s): the reason, no execution-log hint (bug 141)',
 	async ( _label, values, sentence ) => {
 		await mount( {}, [ { ...DONE, overall_score: 0, ...values } ] );
 

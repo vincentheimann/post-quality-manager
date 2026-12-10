@@ -11,8 +11,9 @@ import { addQueryArgs } from '@wordpress/url';
 import { STATUS_NONE } from '../kit/copy';
 import StatusBadge from '../kit/status-badge';
 
-/** Most urgent first, like the queue. */
+/** Most urgent first, like the queue: a failed run leads (bug 141). */
 const STATUS_TILES = [
+	'error',
 	'major_revision',
 	'needs_revision',
 	STATUS_NONE,
@@ -27,6 +28,19 @@ const STATUS_TILES = [
  */
 function postReviewsUrl( args ) {
 	return addQueryArgs( 'admin.php', { page: 'postquality-posts', ...args } );
+}
+
+/**
+ * Bug 141 (owner, 2026-12-10): the "Could not complete" tile shows only
+ * while a post's latest run failed. Its label is the error StatusBadge,
+ * so it carries that badge's tone.
+ *
+ * @param {Object|null} counts The `counts` block of GET /posts.
+ * @return {(status: string) => boolean} Filter callback over STATUS_TILES.
+ */
+function tileShown( counts ) {
+	return ( status ) =>
+		'error' !== status || ( !! counts && counts.error > 0 );
 }
 
 /**
@@ -50,7 +64,7 @@ export default function StatTiles( { average, counts } ) {
 						: average }
 				</span>
 			</a>
-			{ STATUS_TILES.map( ( status ) => (
+			{ STATUS_TILES.filter( tileShown( counts ) ).map( ( status ) => (
 				<a
 					key={ status }
 					className="pqm-tile"

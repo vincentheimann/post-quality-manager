@@ -219,6 +219,35 @@ $seen = $GLOBALS['tw']['options']['postquality_workflow_version_seen'] ?? null;
 check('workflow version recorded as {3, via command, at now}', is_array($seen) && $seen['version'] === 3 && $seen['via'] === 'command'
     && abs($seen['at'] - time()) <= 5 && postquality_workflow_report() === $seen);
 
+/* Rows: the reason in plain words (bug 141) — the provider's own message, never n8n's JSON body */
+echo "Save failed run: plain reason\n";
+$reasons = [
+    'n8n 2.48.5 shape (escaped JSON in a string)' => [
+        '401 - "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_x\"}"',
+        'invalid x-api-key',
+    ],
+    'unescaped JSON body' => ['400 - {"error":{"message":"max_tokens too large"}}', 'max_tokens too large'],
+    'top-level message' => ['500 - {"message":"Overloaded"}', 'Overloaded'],
+    'error as a string' => ['500 - {"error":"Bad gateway"}', 'Bad gateway'],
+    'plain reason' => ['Review Agent returned no usable result. Run the command again.', 'Review Agent returned no usable result. Run the command again.'],
+    'braces, not JSON' => ['Unexpected token { in prompt', 'Unexpected token { in prompt'],
+    'JSON without a message' => ['500 - {"foo":1}', '500 - {"foo":1}'],
+];
+foreach ($reasons as $label => [$raw, $plain]) {
+    check("parser: $label → " . var_export($plain, true), postquality_plain_error($raw) === $plain);
+}
+[, $row] = save_body([
+    'post_id' => 7, 'command' => 'rewrite', 'overall_score' => 0, 'status' => 'error', 'result' => [],
+    'error_message' => $reasons['n8n 2.48.5 shape (escaped JSON in a string)'][0],
+]);
+check('callback stores the provider message, no HTTP code or request id (n8n 2.48.5 shape)',
+    $row['status'] === 'error' && $row['result_data'] === json_encode(['error' => 'invalid x-api-key']));
+[, $row] = save_body([
+    'post_id' => 7, 'command' => 'review', 'overall_score' => 0, 'status' => 'error', 'result' => [],
+    'error_message' => '400 - {"error":{"message":"<b>max_tokens</b> too large"}}',
+]);
+check('the parsed reason still passes sanitize_text_field (tags stripped)', $row['result_data'] === json_encode(['error' => 'max_tokens too large']));
+
 /* Row: success — error_message '' is ignored, status/result stored as posted */
 echo "Save completed run\n";
 $result = ['overall_score' => 72, 'structure' => ['score' => 80], 'top_edits' => ['Tighten the intro']];

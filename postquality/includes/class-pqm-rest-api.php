@@ -576,7 +576,8 @@ class PostQuality_REST_API {
         $command = sanitize_key( $request->get_param( 'command' ) );
         $score   = absint( $request->get_param( 'overall_score' ) );
         $status  = sanitize_text_field( $request->get_param( 'status' ) );
-        $error   = sanitize_text_field( $request->get_param( 'error_message' ) );
+        // Bug 141: the provider's own message, not n8n's escaped JSON body.
+        $error   = sanitize_text_field( postquality_plain_error( (string) $request->get_param( 'error_message' ) ) );
         $result  = $request->get_param( 'result' );
 
         // If it's an error, save the error message in the result field.
@@ -916,8 +917,8 @@ class PostQuality_REST_API {
         ];
     }
 
-    /** Stored review statuses plus the "never reviewed" sentinel accepted by `status=`. */
-    private const LIST_STATUSES = [ 'ship', 'needs_revision', 'major_revision', PostQuality_DB::STATUS_NONE ];
+    /** Stored review statuses (a failed run's `error` included, bug 141) plus the "never reviewed" sentinel accepted by `status=`. */
+    private const LIST_STATUSES = [ 'ship', 'needs_revision', 'major_revision', 'error', PostQuality_DB::STATUS_NONE ];
 
     /**
      * The score args carry no sanitize_callback on purpose: WP's schema
@@ -1023,13 +1024,17 @@ class PostQuality_REST_API {
         foreach ( $result['items'] as $row ) {
             $post_id  = (int) $row['post_id'];
             $reviewed = (string) ( $row['latest_reviewed'] ?? '' );
+            $latest   = (string) ( $row['latest_status'] ?? '' );
+            // Bug 141: a failed run (`error`, or the old empty-status
+            // fallback) stored a score of 0 it never earned: no score.
+            $scored   = null !== $row['latest_score'] && ! in_array( $latest, [ 'error', '' ], true );
 
             $items[] = [
                 'post_id'                 => $post_id,
                 'title'                   => (string) $row['title'],
                 'edit_link'               => get_edit_post_link( $post_id, 'raw' ),
-                'latest_score'            => null !== $row['latest_score'] ? (int) $row['latest_score'] : null,
-                'latest_status'           => (string) ( $row['latest_status'] ?? '' ),
+                'latest_score'            => $scored ? (int) $row['latest_score'] : null,
+                'latest_status'           => $latest,
                 'latest_reviewed'         => $reviewed,
                 'latest_reviewed_display' => self::display_date( $reviewed ),
                 'commands'                => $commands[ $post_id ] ?? [],

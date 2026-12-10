@@ -639,3 +639,43 @@ function postquality_manual_reason(): ?array
 
     return !empty($progress['manual']) ? ['kind' => 'choice'] : null;
 }
+
+/**
+ * A failed run's reason in plain words (bug 141): the provider's own message
+ * when the reason holds a JSON error body, in the shape n8n 2.48.5 sends
+ * (`401 - "{\"type\":\"error\",\"error\":{\"message\":\"…\"},…}"`, escaped)
+ * or unescaped (`400 - {"error":{"message":"…"}}`). The first string among
+ * `error.message`, `message` and `error` wins; no HTTP code, no request id.
+ * A reason without such a body, or whose JSON carries no message, comes
+ * back unchanged. The callback still sanitizes the result.
+ */
+function postquality_plain_error(string $raw): string
+{
+    $start = strpos($raw, '{');
+    $end   = strrpos($raw, '}');
+    if (false === $start || false === $end || $end <= $start) {
+        return $raw;
+    }
+
+    $slice   = substr($raw, $start, $end - $start + 1);
+    $decoded = json_decode($slice, true);
+    if (!is_array($decoded)) {
+        $decoded = json_decode(stripslashes($slice), true);
+    }
+    if (!is_array($decoded)) {
+        return $raw;
+    }
+
+    $candidates = [
+        is_array($decoded['error'] ?? null) ? ($decoded['error']['message'] ?? null) : null,
+        $decoded['message'] ?? null,
+        $decoded['error'] ?? null,
+    ];
+    foreach ($candidates as $candidate) {
+        if (is_string($candidate) && '' !== trim($candidate)) {
+            return trim($candidate);
+        }
+    }
+
+    return $raw;
+}

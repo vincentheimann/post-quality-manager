@@ -123,6 +123,47 @@ export function isFailedRow( row ) {
 }
 
 /**
+ * A failed run's stored reason (`result_data.error`, which the callback
+ * reduces to the provider's own message, bug 141), or '' when none.
+ *
+ * @param {Object|null} row Stored review row.
+ * @return {string} The reason, trimmed.
+ */
+export function failureReason( row ) {
+	const data = row && row.result_data;
+	return isObject( data ) && typeof data.error === 'string'
+		? data.error.trim()
+		: '';
+}
+
+/**
+ * The one failure sentence of a run that reported back (bug 141): the
+ * reason, and no pointer at n8n's execution list, which marks the run
+ * "success". The toast and the failure note share it.
+ *
+ * @param {string}      command Command key.
+ * @param {Object|null} row     The failed stored row.
+ * @return {string} Translated message.
+ */
+export function failureMessage( command, row ) {
+	const label = commandLabel( command );
+	const reason = failureReason( row );
+
+	return reason
+		? sprintf(
+				/* translators: 1: agent command label, e.g. "Review"; 2: the provider's reason, e.g. "invalid x-api-key" */
+				__( '%1$s could not complete: %2$s', 'postquality' ),
+				label,
+				reason
+			)
+		: sprintf(
+				/* translators: %s: agent command label, e.g. "Review" */
+				__( '%s could not complete. Run it again.', 'postquality' ),
+				label
+			);
+}
+
+/**
  * Ask the server to run `command` for a post. The server enforces gate and
  * quota and writes the `processing` row on an n8n 2xx. Resolves
  * `{ ok, message }` with the server's refusal copy; never rejects.
@@ -232,14 +273,7 @@ export function outcomeToast( command, row ) {
 	if ( isFailedRow( row ) ) {
 		return {
 			status: 'warning',
-			content: sprintf(
-				/* translators: %s: agent command label, e.g. "Review" */
-				__(
-					'%s could not complete. Check the n8n execution log, then try again.',
-					'postquality'
-				),
-				label
-			),
+			content: failureMessage( command, row ),
 		};
 	}
 

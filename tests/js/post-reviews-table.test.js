@@ -20,6 +20,7 @@ import { createRoot } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 
 import PostReviewsTable from '../../src/post-reviews-table';
+import { outcomeToast } from '../../src/kit/runs';
 import { POLL_INTERVAL } from '../../src/kit/use-polling';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn(), { virtual: true } );
@@ -145,6 +146,15 @@ const VIEWER = {
 	can_manage_settings: true,
 };
 
+const COUNTS = {
+	all: 2,
+	ship: 0,
+	needs_revision: 2,
+	major_revision: 0,
+	error: 0,
+	none: 0,
+};
+
 let root;
 let mockOpenTab = null; // the detail panel's open tab in the TabPanel mock; null = the first
 
@@ -158,10 +168,16 @@ let mockOpenTab = null; // the detail panel's open tab in the TabPanel mock; nul
  * @param {Array|(() => Array)} list.items   GET /posts items (ITEMS by default), or a function returning them per request.
  * @param {Object}              list.viewer  Its viewer block, VIEWER by default.
  * @param {Array}               list.reviews GET /reviews/{id} rows instead of the one done Review.
+ * @param {Object}              list.counts  The counts block (COUNTS by default).
  */
 async function open(
 	address,
-	{ items: listed = ITEMS, viewer = VIEWER, reviews = null } = {}
+	{
+		items: listed = ITEMS,
+		viewer = VIEWER,
+		reviews = null,
+		counts = COUNTS,
+	} = {}
 ) {
 	window.history.replaceState( null, '', address );
 	document.body.innerHTML = '<div id="root"></div>';
@@ -177,13 +193,7 @@ async function open(
 				items,
 				total: items.length,
 				pages: items.length ? 1 : 0,
-				counts: {
-					all: 2,
-					ship: 0,
-					needs_revision: 2,
-					major_revision: 0,
-					none: 0,
-				},
+				counts,
 				viewer,
 				yoast_active: false,
 			} );
@@ -507,5 +517,123 @@ test.each( [
 		expect( document.querySelector( '.mock-toasts' ).textContent ).toMatch(
 			canRead ? /complete — score 64/ : /^$/
 		);
+	}
+);
+
+/* ─── Bug 141: a failed run counts and says why ─────────────────────── */
+
+const chip = ( label ) =>
+	[ ...document.querySelectorAll( '.pqm-filter-chip' ) ].find( ( b ) =>
+		b.textContent.startsWith( label )
+	);
+
+test( 'a failed post: the "Could not complete" chip shows its count, and the chips add up to All', async () => {
+	const counts = { ...COUNTS, all: 3, needs_revision: 2, error: 1 };
+	await open( PAGE, { counts } );
+
+	const failed = chip( 'Could not complete' );
+	expect( failed ).toBeDefined();
+	expect( failed.querySelector( '.pqm-filter-chip-count' ).textContent ).toBe(
+		'1'
+	);
+	const chips = [ ...document.querySelectorAll( '.pqm-filter-chip' ) ];
+	const sum = chips
+		.slice( 1 )
+		.reduce(
+			( total, b ) =>
+				total +
+				Number(
+					b.querySelector( '.pqm-filter-chip-count' ).textContent
+				),
+			0
+		);
+	expect( sum ).toBe( 3 );
+
+	await act( async () => {
+		failed.click();
+	} );
+	await settle();
+
+	expect( lastListArgs().status ).toBe( 'error' );
+	expect( window.location.search ).toContain( 'status=error' );
+} );
+
+test( 'no failed post: no "Could not complete" chip', async () => {
+	await open( PAGE );
+
+	expect( chip( 'Could not complete' ) ).toBeUndefined();
+	expect( chip( 'Not analyzed' ) ).toBeDefined();
+} );
+
+test( 'status=error in the address reaches GET /posts', async () => {
+	await open( `${ PAGE }&status=error`, {
+		counts: { ...COUNTS, all: 3, error: 1 },
+	} );
+
+	expect( lastListArgs().status ).toBe( 'error' );
+} );
+
+test( 'History: a failed Rewrite shows its reason under its badge', async () => {
+	mockOpenTab = 'history';
+	await open( `${ PAGE }&postquality_post=9`, {
+		items: [ item( 9, 'Linked post' ) ],
+		reviews: [
+			{
+				id: 2,
+				command: 'rewrite',
+				status: 'error',
+				overall_score: 0,
+				result_data: { error: 'invalid x-api-key' },
+				reviewed_at: '2026-12-10 10:00:00',
+				reviewed_at_display: '2026-12-10 10:00',
+			},
+			{
+				id: 1,
+				command: 'review',
+				status: 'needs_revision',
+				overall_score: 64,
+				result_data: { top_edits: [] },
+				reviewed_at: '2026-11-01 10:00:00',
+				reviewed_at_display: '2026-11-01 10:00',
+			},
+		],
+	} );
+
+	const rows = document.querySelectorAll(
+		'#pqm-detail-9 .pqm-run-history li'
+	);
+	expect( rows ).toHaveLength( 2 );
+	expect( rows[ 0 ].textContent ).toContain( 'Could not complete' );
+	expect(
+		rows[ 0 ].querySelector( '.pqm-run-history-reason' ).textContent
+	).toBe( 'invalid x-api-key' );
+	expect( rows[ 1 ].querySelector( '.pqm-run-history-reason' ) ).toBeNull();
+} );
+
+test.each( [
+	[
+		'with a reason',
+		{ status: 'error', result_data: { error: 'invalid x-api-key' } },
+		'Review could not complete: invalid x-api-key',
+	],
+	[
+		'without a reason',
+		{ status: 'error', result_data: {} },
+		'Review could not complete. Run it again.',
+	],
+	[
+		"the template's empty fallback",
+		{ status: '', result_data: {} },
+		'Review could not complete. Run it again.',
+	],
+] )(
+	'outcomeToast, failed run %s: the reason, no execution-log hint',
+	( _label, row, content ) => {
+		window.postqualityCommandLabels = { review: 'Review' }; // localized by PHP in wp-admin
+		const toast = outcomeToast( 'review', { overall_score: 0, ...row } );
+		delete window.postqualityCommandLabels;
+
+		expect( toast ).toEqual( { status: 'warning', content } );
+		expect( toast.content ).not.toContain( 'execution log' );
 	}
 );

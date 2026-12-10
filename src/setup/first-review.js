@@ -19,7 +19,13 @@ import { __, sprintf } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 
 import { statusLabel } from '../kit/copy';
-import { POSTS_PATH, inFlight, isFailedRow, requestRun } from '../kit/runs';
+import {
+	POSTS_PATH,
+	failureMessage,
+	inFlight,
+	isFailedRow,
+	requestRun,
+} from '../kit/runs';
 import ScoreBadge from '../kit/score-badge';
 import useReviewWait from '../kit/use-review-wait';
 
@@ -29,19 +35,6 @@ const PICK_PATH = addQueryArgs( POSTS_PATH, {
 	orderby: 'title',
 	order: 'asc',
 } );
-
-/**
- * The stored failure text of a failed run (`result_data.error`, written by
- * save-review from the template's error message, bug 31), followed by a
- * space; '' for the template's empty fallback, which carries none.
- *
- * @param {Object|null} row Failed review row.
- * @return {string} Failure text and a trailing space, or ''.
- */
-function failureText( row ) {
-	const error = row && row.result_data && row.result_data.error;
-	return typeof error === 'string' && error ? `${ error } ` : '';
-}
 
 /**
  * The give-up line: where the review went, where n8n must send the result
@@ -257,11 +250,7 @@ export default function FirstReview( {
 
 			{ phase === 'failed' && (
 				<Notice status="error" isDismissible={ false }>
-					{ failureText( row ) }
-					{ __(
-						'The review could not complete. Open Executions in n8n to see which node stopped, fix it, then run the review again.',
-						'postquality'
-					) }
+					{ failureMessage( 'review', row ) }
 				</Notice>
 			) }
 

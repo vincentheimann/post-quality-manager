@@ -453,6 +453,11 @@
 	font-weight: 600;
 }
 
+/* A failed run's reason, on its own line under the badge (bug 141). */
+.pqm-run-history-reason {
+	flex-basis: 100%;
+}
+
 /* Prev / next buttons match core's 32px `.tablenav-pages .button`. */
 .pqm-tablenav .pagination-links .components-button {
 	min-width: 32px;
