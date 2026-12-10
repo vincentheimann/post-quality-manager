@@ -16,7 +16,7 @@ estimate: ""
 
 ## Description
 
-Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, in the names the plugin gives its objects in n8n: the workflow "Post Quality — <host>" and the webhook credential "Post Quality webhook - <host>", and in the sentences that name them. After this story every name and sentence the plugin ships says "PostQuality", on both builds, and nothing that already runs breaks. The one exception: the old names, if Update workflow must recognise them (Open question 1 (b) or (c)). What happens to the names in an n8n set up before this story is the owner's choice (Open questions 1 and 2). The owner answers the open questions at the plan checkpoint, walks the result on his Local showcase against his n8n, and merges (Notes, hitl).
+Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, in the names the plugin gives its objects in n8n: the workflow "Post Quality — <host>" and the webhook credential "Post Quality webhook - <host>", and in the sentences that name them. After this story every name and sentence the plugin ships says "PostQuality", on both builds, for new setups, and nothing that already runs breaks; an n8n set up before keeps its names (Notes, Decisions). The owner walks the result on his Local showcase against his n8n, merges, and after the release renames his own two setups in n8n by hand (Notes, hitl).
 
 ## Acceptance Criteria
 
@@ -28,23 +28,23 @@ Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, 
    **Given** the n8n Workflow page on either build
    **When** an administrator downloads the workflow file and reads the steps for setting it up by hand
    **Then** the file's workflow and webhook credential carry the PostQuality names, and every step that names the webhook credential names it the same way
-3. **A site set up before this story keeps working, its names as the owner chose**
+3. **A site set up before this story keeps working and keeps its names**
    **Given** a site whose n8n setup was made before this story, by the plugin or adopted
    **When** the site runs a review, a test ping, a token rotation, and Update workflow whenever the page offers it
    **Then** each works as before, linked to the same workflow and credentials, with the same production URL
-   **And** the names in n8n are the ones Open question 1 settles, while a name a person chose (an adopted workflow's, a credential a person named) never changes
+   **And** the workflow and its credentials keep the names they had in n8n, and the n8n Workflow page does not call the workflow outdated (the template version stays 11)
 4. **The shipped plugin never says "Post Quality"**
    **Given** both builds, the guard that scans the shipped code for the old spelling, and the copy that the translators read
    **When** the guard runs
-   **Then** it finds no "Post Quality" with a space, except the old names Update workflow recognises when Open question 1 picks (b) or (c), and it fails on any new one
+   **Then** it finds no "Post Quality" with a space, and it fails on any new one
 5. **Existing sites are told what they will meet**
-   **Given** the next release's notes
-   **When** an owner of an existing site reads them
-   **Then** they say what changes in n8n for a site set up before, per Open questions 1 to 3, or Open question 3 records the owner's decision that no line is needed
+   **Given** `docs/release-notes/unreleased.md` in the build's pull request
+   **When** an owner of an existing site reads it
+   **Then** one line says that new setups name the workflow and the webhook credential PostQuality and that existing setups keep their names
 6. **Shown on a real n8n**
    **Given** the built zip on the owner's Local showcase, connected to his n8n
-   **When** a fresh setup runs, and the existing setup takes the path Open question 1 chose
-   **Then** n8n shows the names as decided and a review lands on the site
+   **When** the existing setup runs a review after the upgrade, and then a fresh setup runs
+   **Then** the existing setup's objects keep their "Post Quality" names, n8n shows "PostQuality — <host>" and "PostQuality webhook - <host>" for the fresh one, and a review lands on the site through each
 
 ## Boundaries
 
@@ -52,7 +52,7 @@ Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, 
 - Must not change: an earlier failed setup's leftovers are still found and removed after the upgrade (the lookup uses the name stored with the leftovers).
 - Must not change: the template's behaviour; this story renames, it adds no node and changes no prompt.
 - Out of scope: the names the owner gave his n8n objects by hand; the website (no page names these objects); the npm package name and the BMad initiative's name, which keep `post-quality-manager` (story 154).
-- Owner only: the answers to the open questions, the walk's approval and the merge. The owner's production site is not walked unless Open question 1 picks (d).
+- Owner only: the walk's approval, the merge, and the renaming of his two setups in n8n. The owner's production site is not walked.
 
 ## References
 
@@ -75,16 +75,16 @@ Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, 
 - Fact: the version handshake. The template's workflow reports version 11 (`POSTQUALITY_WORKFLOW_VERSION`). The version is bumped only when the template changes in a way that needs a re-import (`memory/llm-options-architecture.md`). A bump makes the n8n Workflow page call the workflow outdated and offer Update workflow on a site the plugin manages (with a confirmation first on an adopted one, story 76), a re-import on one set up by hand. A name change alone needs no re-import.
 - Fact: a site set up by hand that downloads the file again after this story is told to pick "PostQuality webhook - <host>", while its n8n holds "Post Quality webhook - <host>". That is the one place an existing site meets the change without a bump.
 - Fact: the only existing setups are the owner's production site and his Local showcase (first public release 4.0.9, 2026-12-10); no other user has one.
-- Open question 1 (the owner decides at the plan checkpoint): what happens to the names in an n8n set up before this story. (a) Nothing: only new setups and downloaded files get the new names; existing n8n objects keep "Post Quality" for good, and `docs/brand.md` says so. (b) Update workflow renames the workflow when the plugin created it (`wizard_created`) and its name is still the old "Post Quality — <host>"; this narrows D2 for that case, since the update already sends a name; the credential keeps its old name. The update notice's sentence that the name stays ("its credentials, webhook path and name stay") changes with it. (c) As (b), and the webhook credential is renamed too, through n8n's credential update, only while it still carries the old name "Post Quality webhook - <host>" (a person may have renamed it). Unverified: whether n8n's public API accepts a name in that update; read n8n's API docs and source, with the version the owner runs, before proposing it (AGENTS.md, Known pitfalls). (d) No code for it: the owner renames the objects in his two n8n setups by hand, the same as (a) for any other site. (b) and (c) take effect only when the page offers Update workflow, so they depend on Open question 2.
-- Open question 2 (the owner decides at the plan checkpoint): bump the template version, 11 to 12. (a) No bump: the change needs no re-import; existing sites see no notice, and the renaming of Open question 1 (b) or (c) waits for the next bump another story makes. (b) Bump: every existing site is told its workflow is outdated and offered Update workflow, or a re-import when set up by hand; this is worth it only with Open question 1 (b) or (c), since an Update otherwise changes nothing a user sees. A bump also needs the version in the template's two stamps and its own release-notes line.
-- Open question 3 (the owner decides at the plan checkpoint): a line in `docs/release-notes/unreleased.md` (it does not exist on `main` now; the first line re-creates it under `## Upgrading from an earlier version`, `/release` step 3). (a) One line: new setups and downloaded files name the workflow and the webhook credential PostQuality; an existing setup keeps its names, or Update workflow renames them, per Open question 1; a site set up by hand that re-imports picks its existing webhook credential, whatever its name. (b) No line, if the owner judges no site meets the change. AGENTS.md's Definition of Done points to (a), because of the site set up by hand.
-- Open question 4 (the owner decides at the plan checkpoint): ADR 0019 lists the n8n names among what keeps its name. ADRs are superseded, never rewritten. (a) `docs/brand.md` and `memory/naming.md` record the change, and ADR 0019 stays as the decision of 2026-12-07. (b) `/adr` records a short ADR that supersedes that one line.
+- Decision (owner, 2026-12-10): existing n8n setups, option (d). Templates and code use the PostQuality names for new setups only; Update workflow leaves the names of existing n8n objects alone (as today, D2). The owner renames his own two setups (production site, Local showcase) in n8n by hand, a hitl step after the release, outside the code.
+- Decision (owner, 2026-12-10): template version, option (a): no bump; a name change alone needs no re-import.
+- Decision (owner, 2026-12-10): release notes, option (a): one line in `docs/release-notes/unreleased.md` (re-created under `## Upgrading from an earlier version`, `/release` step 3) saying new setups name the workflow and the webhook credential PostQuality and existing setups keep their names.
+- Decision (owner, 2026-12-10): ADR 0019, option (a): `docs/brand.md` and `memory/naming.md` record this decision; ADR 0019 keeps its text with a dated one-line note pointing to story 163; no new ADR.
 - Assumption (collision check, 2026-12-10): no open ticket or pull request changes these names. Story 119 changes the template only if its proof finds a break, with a bump; whichever merges second keeps both. Bugs 143, 144 and 147 change copy on the n8n Workflow page, not these names.
 - Assumption: risk medium. The change touches the linking that every setup and every Update share; a mismatch fails them all, and the harnesses catch it. A revert is clean, but objects already created in n8n under the new names stay.
-- Assumption (validation, 2026-12-10): criteria 3, 5 and 6 depend on the open questions; the plan checkpoint rewrites them with the chosen names and outcomes, so each is false before the build and observable after.
 - Assumption: no `after`. Story 154 is done and nothing else this story needs is open.
 - hitl, in order:
-  1. Owner: answers Open questions 1 to 4 at the plan checkpoint.
-  2. Agent (the build): the code, the templates, the harnesses and tests, the records (`docs/brand.md`, `memory/naming.md`, `n8n/workflow-diagram.md`, the release-notes line if chosen), in a draft pull request; the Local walk's setup on the showcase.
-  3. Owner: approves the walk of criterion 6 on the Local showcase against his n8n (a fresh setup, then the existing setup's path), then merges. The production site is changed only by the owner, by hand, if Open question 1 picks (d).
+  1. Owner: answered the four questions on 2026-12-10 (Decisions above).
+  2. Agent (the build): the code, the templates, the harnesses and tests, the records (`docs/brand.md`, `memory/naming.md`, `n8n/workflow-diagram.md`, ADR 0019's dated note, the release-notes line), in a draft pull request; the Local walk's setup on the showcase.
+  3. Owner: approves the walk of criterion 6 on the Local showcase against his n8n (the existing setup's review, then a fresh setup), then merges.
+  4. Owner, after the release: renames the workflow and the webhook credential of his two setups (production site, Local showcase) in n8n by hand.
 - Checked 2026-12-10 (`validate.md`, single-ticket checks, a fresh agent): every reference opens and every fact in Notes matches the code. Two fixes applied (the harness count, the kept `pqm` names' source); four suggestions applied (criterion 4's exception under Open question 1 (b) or (c), the update notice's sentence under (b), (c)'s guard on a renamed credential, no file names in Boundaries); one recorded as an Assumption (criteria 3, 5 and 6 rewritten at the plan checkpoint).
