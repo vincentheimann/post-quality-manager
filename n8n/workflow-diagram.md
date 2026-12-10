@@ -34,7 +34,7 @@ Contract details, by the workflow version that introduced them:
 - **Authenticated trigger, host-agnostic rewrite (v4).** One token, both directions:
   the plugin sends the webhook token as an `X-PQM-Token` header on every call (Run,
   cron, test ping), and the `Webhook Trigger` checks it with n8n Header Auth
-  (credential `Post Quality webhook - <site host>`, header Name field `X-PQM-Token`,
+  (credential `PostQuality webhook - <site host>`, header Name field `X-PQM-Token`,
   Value = the token; picked in the Webhook Trigger only — the Anthropic Header Auth
   credential goes in the six Claude nodes); n8n refuses a call without it (401/403) and
   no agent runs. The same header goes back on `/save-review`. Any other client must send

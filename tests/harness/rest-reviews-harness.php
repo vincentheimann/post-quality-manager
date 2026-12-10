@@ -359,7 +359,7 @@ check('Webhook Trigger answers on receipt with {"ok":true,"workflow_version":POS
     && json_decode($trigger['parameters']['options']['responseData'] ?? '', true) === ['ok' => true, 'workflow_version' => POSTQUALITY_WORKFLOW_VERSION]);
 check('Webhook Trigger checks Header Auth with the per-site credential',
     ($trigger['parameters']['authentication'] ?? null) === 'headerAuth'
-    && ($trigger['credentials'] ?? null) === ['httpHeaderAuth' => ['name' => 'Post Quality webhook - __PQM_SITE_HOST__']]);
+    && ($trigger['credentials'] ?? null) === ['httpHeaderAuth' => ['name' => 'PostQuality webhook - __PQM_SITE_HOST__']]);
 $rewrite_url = $nodes['Update WP Post (Rewrite)']['parameters']['url'];
 check('rewrite PATCHes the payload\'s post_rest_url as-is (no scheme, host or /wp-json assembled)',
     $rewrite_url === "={{ \$('Parse Input').first().json.post_rest_url }}");

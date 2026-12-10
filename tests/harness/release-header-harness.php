@@ -38,9 +38,9 @@
  * src/ names the old slug post-quality-manager outside the old GitHub address,
  * the one mention allowed because the 4.0.9 zip's links use it and GitHub
  * redirects it since chore 156, and release.yml checks both builds' roots.
- * Row 11 (story 154): the short form is PostQuality, one word. "Post Quality"
- * with a space ships only in the n8n names the story keeps: the workflow's and
- * the webhook credential's, and the provisioning message naming that workflow.
+ * Row 11 (story 154, closed by story 163): the short form is PostQuality, one
+ * word. "Post Quality" with a space ships nowhere, the n8n workflow's and
+ * webhook credential's names included.
  * Row 12 (story 96): release.yml's wporg job; its if (compared whole) needs a
  * green package job, then a release push or a dispatch naming wporg_version;
  * it runs one at a time, in the environment wordpress-org with contents: read
@@ -321,10 +321,7 @@ check('release.yml checks the Free build\'s single root postquality/ holding pos
     && $freemius_at !== false && $free_check_at !== false
     && str_contains(substr($release, $freemius_at, $free_check_at - $freemius_at), "grep -qx 'postquality-premium/postquality.php'"));
 
-echo "Row 11 — the plugin names itself PostQuality: \"Post Quality\" ships only in the kept n8n names (story 154)\n";
-// Kept on purpose (story 154, Decision 4): the workflow's and the webhook credential's names in n8n, which
-// credential_names() and the templates share, and the provisioning message that names that workflow.
-$kept_n8n_names = ['Post Quality — ', 'Post Quality webhook - ', 'remove the Post Quality workflow and credentials in n8n by hand'];
+echo "Row 11 — the plugin names itself PostQuality: \"Post Quality\" ships nowhere, the n8n names included (stories 154, 163)\n";
 $spaced_name = [];
 foreach ([$plugin_dir, $root . '/src'] as $dir) {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $f) {
@@ -332,14 +329,14 @@ foreach ([$plugin_dir, $root . '/src'] as $dir) {
         if (str_starts_with($rel, 'postquality/vendor/')) {
             continue;
         }
-        foreach (explode("\n", str_replace($kept_n8n_names, '', (string) file_get_contents((string) $f))) as $i => $line) {
+        foreach (explode("\n", (string) file_get_contents((string) $f)) as $i => $line) {
             if (str_contains($line, 'Post Quality')) {
                 $spaced_name[] = $rel . ':' . ($i + 1);
             }
         }
     }
 }
-check('no "Post Quality" in postquality/ (vendor/ aside) or src/ outside the kept n8n names'
+check('no "Post Quality" in postquality/ (vendor/ aside) or src/'
     . ($spaced_name ? ' (found at ' . implode(', ', $spaced_name) . ')' : ''), $spaced_name === []);
 
 echo "Row 12 — release.yml's wporg job: pinned steps, the password's reach, the modes, the eight directory files (story 96)\n";

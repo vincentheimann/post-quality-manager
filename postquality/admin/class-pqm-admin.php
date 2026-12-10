@@ -2047,7 +2047,7 @@ class PostQuality_Admin
         $claude_type = __('Type: Header Auth. Goes in the two Claude nodes.', 'postquality');
         $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, even if one is already set. Last, open each node — the Webhook Trigger and the two Claude nodes — and check the credential name.', 'postquality');
         $nodes_pick  = sprintf(
-            /* translators: 1: credential name, e.g. "Post Quality webhook - example.com", 2: credential name "Anthropic - Claude" */
+            /* translators: 1: credential name, e.g. "PostQuality webhook - example.com", 2: credential name "Anthropic - Claude" */
             esc_html__('Pick %1$s in the Webhook Trigger and %2$s in the two Claude nodes.', 'postquality'),
             '<strong>' . esc_html($webhook) . '</strong>',
             '<strong>' . esc_html($claude) . '</strong>'
@@ -2056,7 +2056,7 @@ class PostQuality_Admin
             $claude_type = __('Type: Header Auth. Goes in the six Claude nodes.', 'postquality');
             $nodes_hint  = __('n8n marks the imported nodes "Credentials … are not set", or has already filled some (step 1). Do the Claude nodes first: double-click one, pick the Anthropic credential in its credential field and close it; n8n adds it to the other Claude nodes that have none. Then double-click the Webhook Trigger and pick the webhook credential, and Update WP Post (Rewrite) and pick the WordPress one, even if one is already set. Last, open each node — the Webhook Trigger, the six Claude nodes and Update WP Post (Rewrite) — and check the credential name.', 'postquality');
             $nodes_pick  = sprintf(
-                /* translators: 1: credential name, e.g. "Post Quality webhook - example.com", 2: credential name "Anthropic - Claude", 3: credential name, e.g. "WordPress - example.com" */
+                /* translators: 1: credential name, e.g. "PostQuality webhook - example.com", 2: credential name "Anthropic - Claude", 3: credential name, e.g. "WordPress - example.com" */
                 esc_html__('Pick %1$s in the Webhook Trigger, %2$s in the six Claude nodes and %3$s in Update WP Post (Rewrite).', 'postquality'),
                 '<strong>' . esc_html($webhook) . '</strong>',
                 '<strong>' . esc_html($claude) . '</strong>',

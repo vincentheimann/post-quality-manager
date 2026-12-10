@@ -1,5 +1,5 @@
 {
-  "name": "Post Quality — __PQM_SITE_HOST__",
+  "name": "PostQuality — __PQM_SITE_HOST__",
   "nodes": [
     {
       "parameters": {
@@ -20,7 +20,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "name": "Post Quality webhook - __PQM_SITE_HOST__"
+          "name": "PostQuality webhook - __PQM_SITE_HOST__"
         }
       }
     },

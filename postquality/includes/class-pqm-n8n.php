@@ -1070,7 +1070,7 @@ class PostQuality_N8n {
      * @return array{webhook: string, anthropic: string, wordpress: string}
      */
     public static function credential_names( string $host ): array {
-        return [ 'webhook' => 'Post Quality webhook - ' . $host, 'anthropic' => 'Anthropic - Claude', 'wordpress' => 'WordPress - ' . $host ];
+        return [ 'webhook' => 'PostQuality webhook - ' . $host, 'anthropic' => 'Anthropic - Claude', 'wordpress' => 'WordPress - ' . $host ];
     }
 
     /**
@@ -1413,7 +1413,7 @@ class PostQuality_N8n {
             update_option( self::LEFTOVERS_OPTION, [ 'base_url' => $base_url ] + $left + [ 'at' => time() ], false );
         }
 
-        return new WP_Error( 'pqm_provision_failed', __( 'An earlier n8n setup left a workflow or credentials in n8n that could not be removed yet, so nothing was created. Try again in a moment. If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the Post Quality workflow and credentials in n8n by hand.', 'postquality' ), [ 'status' => 502, 'step' => 'cleanup' ] );
+        return new WP_Error( 'pqm_provision_failed', __( 'An earlier n8n setup left a workflow or credentials in n8n that could not be removed yet, so nothing was created. Try again in a moment. If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the PostQuality workflow and credentials in n8n by hand.', 'postquality' ), [ 'status' => 502, 'step' => 'cleanup' ] );
     }
 
     /**

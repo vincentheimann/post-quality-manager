@@ -40,7 +40,7 @@ function renderSection() {
 			<ol class="pqm-workflow-steps">
 				<li>${ row(
 					'Credential name',
-					'Post Quality webhook - example.com'
+					'PostQuality webhook - example.com'
 				) }${ row( 'Name', 'X-PQM-Token' ) }${ row( 'Value', 'tok-123' ) }</li>
 			</ol>
 		</div>`;
@@ -136,7 +136,7 @@ describe( 'Copy rows in the Workflow File section', () => {
 		click( credential );
 		await flush();
 		expect( window.navigator.clipboard.writeText ).toHaveBeenCalledWith(
-			'Post Quality webhook - example.com'
+			'PostQuality webhook - example.com'
 		);
 		expect( feedback( credential ).textContent ).toBe( 'Copied.' );
 	} );
