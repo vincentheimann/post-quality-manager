@@ -1,0 +1,95 @@
+---
+title: 'The setup guide and first-run notices follow what is set up'
+type: 'bugfix'
+ticket: '144'
+created: '2026-12-10'
+status: 'ready-for-dev'
+route: 'full'
+route_source: 'auto'
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context: ['{project-root}/AGENTS.md', '{project-root}/docs/brand.md']
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** The setup guide, the n8n Workflow page and the first-run notices read the stored progress record (`postquality_setup_progress`) as truth. Start over leaves it intact, settings saved elsewhere never count, any result completes the setup, the Dashboard can show two first-run messages, the guide counts a list it does not show, and one person's nudge Dismiss hides it for everyone.
+
+**Approach:** Start over deletes the whole progress record; the config steps count as done from the real settings too; only a Review result completes the first review; the Dashboard shows one first-run message; "Next steps" leaves the step list; the nudge dismissal moves to user meta. Fix each at the function all callers route through.
+
+## Boundaries & Constraints
+
+**Always:** owner decisions in the ticket's Notes (2026-12-10): nudge for everyone holding `postquality_manage_agents`, dismissal per person; Start over clears the record, `manual` included, and outside Start over the n8n page keeps "the choice wins"; "Next steps" outside the step list; one PR. Plan decisions (owner, 2026-12-10): a `free` workflow reads as set up for the first-run message; with no URL the Dashboard keeps its Connect card and skips the yellow notice; an old site-wide dismissal is ignored (one release-notes line); the full plan is kept above 1,600 tokens. Copy follows `docs/brand.md`. Edit files with the Edit tool (LF, lessons 2026-10-24). Every trust check stays (nonce, capability, premium gate).
+
+**Never:** no change to the reviews table, the webhook payload or the n8n template; no migration of the old site-wide dismiss option (it is ignored and still deleted at uninstall); no new REST route; no change to bug 141's counting of failed runs in the Dashboard counts.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Start over | managed site, progress `complete`, `manual`, ticks | progress option deleted; guide shows no step done once reopened; welcome notice back; n8n page lands on the key's state | 409 (no setup map) writes nothing, as today |
+| Settings elsewhere | no ticks; `blog_profile` ≠ `custom` or `website_context` set; `brand_voice_preset` ≠ `custom` or `brand_voice` set; `cron_enabled` (Pro build) | guide shows those steps done; "Finish setting up" omits them | Custom with empty text = not done |
+| Skip | tick set, settings at defaults | step stays done (the tick still counts) | — |
+| score-only | only non-review results | `has_result()` false, setup not complete, first-review step open | failed / processing review rows still do not count |
+| Needs attention, blocking problem | `failed`, `miswired`, `outdated`, no Review | Dashboard: the yellow notice only, no blue notice | — |
+| Free variant on Pro | problem `free`, no Review | welcome notice treats it as set up (info, "run your first review next", skipped on the Dashboard); the blue notice shows; n8n page still flags it | — |
+| Not connected | no URL | Dashboard: the ConnectCard only (yellow skipped there); other screens keep the yellow | — |
+| Step count | any path, complete or not | "Step n of m": m = entries in the step list; "Next steps" is a block below it; no copy names a step number | — |
+| Nudge | Admin dismisses | hidden for that admin; still shown to an Editor; Author never | bad nonce or missing cap: nothing stored |
+
+</frozen-after-approval>
+
+## Code Map
+
+- `postquality/includes/class-pqm-n8n.php` `start_over()` (~1644-1681) -- add `delete_option( POSTQUALITY_SETUP_OPTION )` beside the other clears (~1673-1679).
+- `postquality/includes/pqm-functions.php` `postquality_setup_complete()` (~601-608), `postquality_default_settings()` (17-30) -- add one helper `postquality_setup_steps_done()` returning profile/standards/schedule done (tick OR setting rule; schedule only in the Pro build).
+- `postquality/includes/class-pqm-db.php` `has_result()` (~167-179) -- add `command = 'review'`; same filter as :217/:460. Callers: setup_complete, `workflow_page_state()` (admin :1550), `setup_state()['first_result']` (rest :1337); all want Review only.
+- `postquality/includes/class-pqm-rest-api.php` `setup_state()` (~1289-1366) -- config steps from the helper. `dashboard` callback (~1141-1162) -- nudge reads user meta; add `setup_attention` (the yellow notice prints on the Dashboard for this user). `FEEDBACK_META` (:33, :1162, :1213) is the per-user pattern.
+- `postquality/includes/class-pqm-admin.php` `admin_notices()` (125-182) -- `free` reads as set-up for the notice; on the Dashboard print only for a blocking needs-attention problem; expose that test as one method `setup_attention()` the REST callback reuses. `open_setup_steps()` (~1836-1849) -- use the helper. `render_dashboard_app()` dismiss (686-694) -- `update_user_meta( get_current_user_id(), … )`. Keep `workflow_page_state()`'s choice-wins (1553-1556).
+- `postquality/includes/class-pqm-activator.php` uninstall (~115-122) -- add `delete_metadata( 'user', 0, <nudge meta>, '', true )`; keep the option in `LEGACY_NAMES`.
+- `src/dashboard.js` (~62 ConnectCard, 215-235 blue) -- blue also needs `! setup_attention`.
+- `src/setup/index.js` (85-95 `stepDone`, 141 mount fetch, 430-472 list) -- "Next steps" rendered after the `<ol>`, not inside `.pqm-setup-nav`; re-read GET /setup when the dialog opens (`.pqm-open-setup`).
+- `src/setup/first-review.js:151` -- name the step, not "step 6".
+- Tests: `tests/harness/setup-harness.php` (86-95 stub gets a command per row; rows 179-200, 253-256, 307-308, 325-327, 376-386, 666), `render-matrix-harness.php` (503, 706, 733-739 stay, 774-786, notices 1275-1337, 1289 stub), `n8n-managed-harness.php` (719-775) + `tests/harness/lib/n8n-world.php` `started_over()` (691), `rest-posts-harness.php` (653-660, 686-687, 723-756), `free-build-harness.php` (347, 379-386), `caps-harness.php` (475), `stored-names-harness.php`, `prefix-harness.php`; JS `tests/js/dashboard-onboarding.test.js`, `setup-provision.test.js` (300/316 nav, 936-953), `setup-config.test.js`, `n8n-connection.test.js` (1043).
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `class-pqm-db.php`, `pqm-functions.php`, `class-pqm-n8n.php` -- Review-only `has_result()`, the done helper, Start over deletes the progress option -- AC1–3.
+- [ ] `class-pqm-rest-api.php`, `class-pqm-admin.php`, `class-pqm-activator.php` -- helper in `setup_state()` and `open_setup_steps()`; notice rules + `setup_attention`; per-user nudge dismissal and its uninstall line -- AC2, 4, 6.
+- [ ] `src/dashboard.js`, `src/setup/index.js`, `src/setup/first-review.js` -- one message, "Next steps" out of the list, re-read on open, copy -- AC1, 4, 5.
+- [ ] Harnesses and JS tests above -- one row per matrix line, each failing on main first; update rows that pin the old behaviour -- AC7.
+- [ ] `docs/release-notes/unreleased.md` -- one line: the setup counts only a Review; the nudge Dismiss is per person (a dismissed nudge shows once more).
+- [ ] `memory/admin-ui-rebuild.md` (3, 15), `memory/n8n-provisioning.md` (8, 49), `memory/freemium-and-roles.md` (12, 31) -- rewrite the changed facts.
+
+**Acceptance Criteria:** the ticket's AC1–7; the matrix above makes them concrete.
+
+## Implementation Notes
+
+- Deviation (2026-12-10): the session runs from the workspace root, so bmad-build was rendered with `render_skill.py` and followed by hand; the implementer is an Opus subagent (`memory/model-split`).
+- Refine finding: the ticket's note "no harness covers the yellow welcome notice" is wrong; `render-matrix-harness.php` 1275-1337 does.
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+`setup_attention` keeps one source for "the yellow notice is on the Dashboard": PHP decides, the REST field mirrors it, the React notice defers. A `free` workflow runs Review and Takeaways, so it does not block the first review; the n8n page keeps telling the owner to update it.
+
+Skipped: re-reading the setup island on `postquality:workflow-refresh` — re-reading when the dialog opens covers every path.
+
+## Verification
+
+**Commands:**
+- `php -l` on every touched PHP file -- no syntax errors
+- `for f in tests/harness/*.php; do php "$f" || break; done` -- every harness passes
+- `npm run test:unit` -- passes; `node --check` on touched JS
+- `npm run build` -- builds (if AGENTS.md says built assets are committed, commit them)
+
+**Manual checks (if no CLI):**
+- On Local, at the project-end agentic pass: Start over then open the guide; a migrated site's "Finish setting up"; Editor and Admin nudge dismissal.
