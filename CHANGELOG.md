@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.1.0](https://github.com/vincentheimann/postquality-plugin/compare/v4.0.9...v4.1.0) (2026-12-10)
+
+
+### Features
+
+* **models:** list Claude Fable 5.2 first under Current models (164) ([27573c1](https://github.com/vincentheimann/postquality-plugin/commit/27573c157d0c3c3b69d3e6425ba8ac31047ba1f8))
+* **n8n:** the n8n names read PostQuality (163) ([39fbc12](https://github.com/vincentheimann/postquality-plugin/commit/39fbc12df2d27a8624164cde1f02016412ea50dd))
+
+
+### Bug Fixes
+
+* **n8n:** the n8n Workflow page states what holds after Forget key, Start over or a deleted workflow (143) ([897224d](https://github.com/vincentheimann/postquality-plugin/commit/897224d0ff9cb10eb05a6c84d96ac048f82e2bf9))
+* **reviews:** a failed run counts, ranks first and says why in plain words (141) ([2ef5462](https://github.com/vincentheimann/postquality-plugin/commit/2ef54621ae68574727c83fa253620b1227f11f2f))
+* **setup:** the setup guide and first-run notices follow what is set up (144) ([2e08b8d](https://github.com/vincentheimann/postquality-plugin/commit/2e08b8dd815438fb73d04626bf62a7f1522d5409))
+
 ## [4.0.9](https://github.com/vincentheimann/post-quality-manager/compare/v4.0.8...v4.0.9) (2026-12-07)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "post-quality-manager",
-  "version": "4.0.9",
+  "version": "4.1.0",
   "private": true,
   "description": "Build pipeline for the PostQuality Content Review Manager admin app (src/ compiles into the shipped plugin subfolder).",
   "scripts": {
