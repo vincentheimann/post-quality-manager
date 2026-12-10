@@ -106,7 +106,7 @@ class PostQuality_N8n {
      * Own option (autoload off, deleted on uninstall): {at} while a
      * provisioning run is on its way (bug 72, D1): claimed before the first
      * outgoing call, released on every exit, so a second run started during
-     * the first is refused as a site already set up. Not a placeholder setup
+     * the first is refused as a setup already running (bug 143). Not a placeholder setup
      * map, which would turn the page "set up" during the run. See
      * memory/n8n-provisioning.md (publication outbox finding, 2026-10-20).
      */
@@ -832,6 +832,11 @@ class PostQuality_N8n {
         return new WP_Error( 'pqm_already_provisioned', __( 'n8n is already set up for this site.', 'postquality' ) . ' ' . self::start_over_clause(), [ 'status' => 409 ] );
     }
 
+    /** The provisioning lock is held: another run is on its way (bug 143), not a site already set up. */
+    private static function setup_running(): WP_Error {
+        return new WP_Error( 'pqm_setup_running', __( 'A setup of n8n is already running for this site. Wait a moment, then reload this page.', 'postquality' ), [ 'status' => 409 ] );
+    }
+
     /* ─── Provisioning (entry 4) ─────────────────────────────────────── */
 
     /**
@@ -852,7 +857,8 @@ class PostQuality_N8n {
      * removed before anything is created. An existing setup map refuses the run: nothing is adopted or
      * updated. One run at a time (bug 72): the run holds LOCK_OPTION from
      * before its first outgoing call until the map is stored or it failed,
-     * and a run that finds the lock held is refused as already provisioned.
+     * and a run that finds the lock held is refused as a setup already
+     * running (setup_running(), bug 143).
      *
      * @return array|WP_Error The stored setup map (SETUP_OPTION).
      */
@@ -864,7 +870,7 @@ class PostQuality_N8n {
             return self::not_connected();
         }
         if ( ! self::claim() ) {
-            return self::already_provisioned();
+            return self::setup_running();
         }
         $setup = self::run( $provider_key );
         delete_option( self::LOCK_OPTION );
@@ -1474,12 +1480,17 @@ class PostQuality_N8n {
      * credential, a saved webhook URL off the map's path (entry 8, D3:
      * the site must call the workflow the action changes), or a map made on
      * another instance than the connected one (story 71: its ids are never
-     * sent elsewhere). Calls nothing; the status block asks it to choose the
-     * update notice's fix.
+     * sent elsewhere), or a workflow n8n confirmed gone at the last test
+     * (bug 143: the stored report's `failed.gone`; nothing is sent to a
+     * workflow that is not there). Calls nothing; the status block asks it
+     * to choose the update notice's fix.
      */
     public static function managed_blocked(): ?WP_Error {
         if ( ! self::connected() ) {
             return self::not_connected();
+        }
+        if ( ! empty( postquality_workflow_report()['failed']['gone'] ) ) {
+            return new WP_Error( 'pqm_workflow_gone', self::gone_sentence(), [ 'status' => 409 ] );
         }
         $setup   = get_option( self::SETUP_OPTION, false );
         $webhook = is_array( $setup ) ? ( $setup['credentials']['webhook'] ?? null ) : null;
@@ -1702,6 +1713,11 @@ class PostQuality_N8n {
         }
 
         return self::gone( self::request( 'GET', '/workflows/' . rawurlencode( (string) $setup['workflow_id'] ) ) );
+    }
+
+    /** What a test says when workflow_gone() is true, and what managed_blocked() refuses with after it (bug 143). */
+    public static function gone_sentence(): string {
+        return __( 'The workflow the plugin set up is no longer in n8n. Choose Start over in the n8n connection section, then set n8n up again.', 'postquality' );
     }
 
     /* ─── Shared helpers (entry 11) ──────────────────────────────────── */

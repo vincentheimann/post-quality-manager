@@ -1634,9 +1634,11 @@ class PostQuality_REST_API {
      * the saved webhook URL and the version report, revokes the Pro build's
      * Application Password and, with `remove_from_n8n`, removes the map's
      * objects from n8n by id. Answers the n8n Instance section's state plus
-     * `message` (what was removed, and whether n8n kept some of it) and
-     * `status_html`, the page's body in state 2 with the message first — the
-     * island swaps it, so no re-read follows. A refusal answers its error.
+     * `message` (what was removed, and whether n8n kept some of it) and its
+     * `tone` ('success', or 'warning' when n8n kept some): the island asks
+     * the page to re-read its body, which writes the message as its outcome
+     * line (bug 143; a swap from inside the island would unmount it under
+     * its own Modal). A refusal answers its error.
      */
     public static function start_over_n8n_callback( WP_REST_Request $request ): WP_REST_Response|WP_Error {
         $result = PostQuality_N8n::start_over( (bool) $request->get_param( 'remove_from_n8n' ) );
@@ -1652,11 +1654,9 @@ class PostQuality_REST_API {
         } else {
             $message = __( 'The setup was removed here. Your workflow and credentials stay in n8n.', 'postquality' );
         }
-        $message              = self::dropped_leftovers_prefix( (string) ( $result['dropped_leftovers'] ?? '' ) ) . $message;
-        $reply                = PostQuality_N8n::public_state() + [ 'message' => $message ];
-        $reply['status_html'] = PostQuality_Admin::render_workflow_body( $message, $tone );
+        $message = self::dropped_leftovers_prefix( (string) ( $result['dropped_leftovers'] ?? '' ) ) . $message;
 
-        return new WP_REST_Response( $reply, 200 );
+        return new WP_REST_Response( PostQuality_N8n::public_state() + [ 'message' => $message, 'tone' => $tone ], 200 );
     }
 
     /**

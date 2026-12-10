@@ -661,6 +661,93 @@ describe( 'Status refresh: window focus and the setup dialog', () => {
 		expect( bodyEl().innerHTML ).toBe( MANAGED_OUTDATED );
 	} );
 
+	test( "bug 143: a refresh carrying the reply (Start over, Forget key) writes it as the fresh body's outcome line, as text, in its tone", async () => {
+		renderPage( MANAGED_OUTDATED );
+		boot();
+		answer( { success: true, data: { status_html: NOT_SET_UP } } );
+		document.dispatchEvent(
+			new window.CustomEvent( 'postquality:workflow-refresh', {
+				detail: {
+					focus: 'pqm-n8n-connection',
+					outcome: {
+						message: 'Some of it is <b>still</b> in n8n.',
+						tone: 'warning',
+					},
+				},
+			} )
+		);
+		await flush();
+		expect( status() ).toHaveLength( 1 );
+		expect( outcome().className ).toBe( 'pqm-workflow-outcome is-warning' );
+		expect( outcome().textContent ).toBe(
+			'Some of it is <b>still</b> in n8n.'
+		);
+		expect( $( '.pqm-workflow-outcome b' ) ).toBeNull();
+		expect( outcome().parentNode.firstChild ).toBe( outcome() );
+		expect( heard ).toBe( 1 );
+	} );
+
+	test( 'bug 143, Forget key after Start over: focus inside the old body, the refresh names the n8n connection section, absent in state 1; focus lands on Set up n8n, the reply its outcome line', async () => {
+		renderPage(
+			body( {
+				state: 'connected',
+				sentence:
+					'Connected to n8n at n8n.example. The workflow is not set up yet.',
+				actions:
+					'<button type="button" class="button button-primary pqm-open-setup">Set up n8n</button>',
+				rest: CONNECTION.replace(
+					'<div id="pqm-n8n-connection-root"></div>',
+					'<div id="pqm-n8n-connection-root"><input type="url" aria-label="n8n address"></div>'
+				),
+			} )
+		);
+		boot();
+		$( '#pqm-n8n-connection input' ).focus();
+		answer( { success: true, data: { status_html: NOT_SET_UP } } );
+		document.dispatchEvent(
+			new window.CustomEvent( 'postquality:workflow-refresh', {
+				detail: {
+					focus: 'pqm-n8n-connection',
+					outcome: {
+						message: 'The n8n API key is removed from this site.',
+						tone: 'success',
+					},
+				},
+			} )
+		);
+		await flush();
+		expect( $( '#pqm-n8n-connection' ) ).toBeNull();
+		expect( document.activeElement ).toBe( $( '.pqm-open-setup' ) );
+		expect( document.activeElement.textContent ).toBe( 'Set up n8n' );
+		expect( outcome().className ).toBe( 'pqm-workflow-outcome is-success' );
+		expect( outcome().textContent ).toBe(
+			'The n8n API key is removed from this site.'
+		);
+	} );
+
+	test( 'bug 143: an unknown tone reads as success; a refresh without a reply writes no outcome line', async () => {
+		renderPage();
+		boot();
+		answer( { success: true, data: { status_html: NOT_SET_UP } } );
+		document.dispatchEvent(
+			new window.CustomEvent( 'postquality:workflow-refresh', {
+				detail: {
+					outcome: {
+						message: 'The n8n API key is removed from this site.',
+						tone: 'loud',
+					},
+				},
+			} )
+		);
+		await flush();
+		expect( outcome().className ).toBe( 'pqm-workflow-outcome is-success' );
+		document.dispatchEvent(
+			new window.CustomEvent( 'postquality:workflow-refresh' )
+		);
+		await flush();
+		expect( outcome() ).toBeNull();
+	} );
+
 	test.each( [
 		[ 'network failure', [ null, true ] ],
 		[ 'expired nonce (admin-ajax answers -1)', [ -1 ] ],
@@ -724,6 +811,55 @@ describe( 'Re-import the workflow (a hand-made setup needing attention)', () => 
 		await flush();
 		$( '.pqm-reimport' ).click();
 		expect( document.getElementById( 'pqm-by-hand' ).open ).toBe( true );
+	} );
+
+	// Bug 143: a provisioned or adopted setup with no working key is asked for the key.
+	const ENTER_KEY =
+		'<a class="button button-primary pqm-open-connection" href="#pqm-n8n-connection">Enter your n8n API key</a>';
+	const KEY_OUTDATED = ( island ) =>
+		body( {
+			state: 'outdated',
+			sentence: 'Your workflow is version 5; this plugin needs 6.',
+			actions: `${ ENTER_KEY } ${ TEST_AGAIN }`,
+			rest:
+				CONNECTION.replace(
+					'<div id="pqm-n8n-connection-root"></div>',
+					`<div id="pqm-n8n-connection-root">${ island }</div>`
+				) + WEBHOOK,
+		} );
+
+	test( 'bug 143: Enter your n8n API key opens the n8n connection section and focuses its key field, without the jump', () => {
+		renderPage(
+			KEY_OUTDATED(
+				'<input type="url" aria-label="n8n address"><input type="password" aria-label="n8n API key">'
+			)
+		);
+		boot();
+		const click = new window.MouseEvent( 'click', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		$( '.pqm-open-connection' ).dispatchEvent( click );
+		expect( click.defaultPrevented ).toBe( true );
+		expect( document.getElementById( 'pqm-n8n-connection' ).open ).toBe(
+			true
+		);
+		expect( document.activeElement ).toBe(
+			$( '#pqm-n8n-connection input[type="password"]' )
+		);
+		expect( document.getElementById( 'pqm-by-hand' ) ).toBeNull();
+	} );
+
+	test( "bug 143: the island not mounted yet (no key field): focus on the section's summary", () => {
+		renderPage( KEY_OUTDATED( '' ) );
+		boot();
+		$( '.pqm-open-connection' ).click();
+		expect( document.getElementById( 'pqm-n8n-connection' ).open ).toBe(
+			true
+		);
+		expect( document.activeElement ).toBe(
+			$( '#pqm-n8n-connection summary' )
+		);
 	} );
 
 	test( 'other clicks on the page move no focus', () => {

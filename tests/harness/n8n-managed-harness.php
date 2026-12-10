@@ -218,9 +218,12 @@ foreach ($not_offered as $label => $change) {
     managed([], $setup_map + $older_report);
     $change();
     $block = PostQuality_Admin::render_workflow_body();
-    check("not offered ($label): Re-import the workflow as before, no Update workflow, zero calls", $label === 'no URL saved'
+    // Bug 143: a map with no working key asks for the key (the n8n connection section), never for the re-import.
+    $fix = in_array($label, ['no key', 'a key without a passing check'], true) ? 'class="button button-primary pqm-open-connection"' : 'class="button button-primary pqm-reimport"';
+    check("not offered ($label): " . ($fix === 'class="button button-primary pqm-reimport"' ? 'Re-import the workflow as before' : 'Enter your n8n API key (bug 143), no Re-import') . ", no Update workflow, zero calls", $label === 'no URL saved'
         ? !str_contains($block, 'pqm-update-workflow') && one_primary($block) && calls() === [] // no URL: not set up at all
-        : str_contains($block, 'class="button button-primary pqm-reimport"') && !str_contains($block, 'pqm-update-workflow') && !str_contains($block, IN_PLACE) && one_primary($block) && calls() === []);
+        : str_contains($block, $fix) && !str_contains($block, 'pqm-update-workflow') && !str_contains($block, IN_PLACE) && one_primary($block) && calls() === []
+            && ($fix !== 'class="button button-primary pqm-reimport"') === !str_contains($block, 'pqm-reimport'));
 }
 managed([], $setup_map + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => 1700000000]]);
 check('up to date, managed: set up, no update button', state_of($block = PostQuality_Admin::render_workflow_body()) === 'set-up' && !str_contains($block, 'pqm-update-workflow'));
@@ -492,7 +495,8 @@ foreach ([
         && array_keys($r) === ['updated', 'ping_ok', 'outdated', 'message', 'rewrite_ready', 'status_html'] && $r['updated'] === true && $r['ping_ok'] === false && $r['outdated'] === false
         && str_starts_with($r['message'], $message) && writes() === ['-postquality_workflow_version_seen', ...array_fill(0, $pings, 'postquality_workflow_version_seen')]
         && array_keys($GLOBALS['tw']['options']['postquality_workflow_version_seen']) === ['failed'] && !str_contains($r['status_html'], 'pqm-workflow-version')
-        && state_of($r['status_html']) === 'failing' && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-error">' . $r['message'] . '</p>')
+        && state_of($r['status_html']) === 'failing' && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-error">The workflow was updated in n8n.')
+        && substr_count($r['status_html'], $cause = postquality_workflow_report()['failed']['message']) === 1 && str_contains($r['message'], $cause) // bug 143: the cause once, in the sentence
         && calls() === [READ_WF, PUT_WF] && count($GLOBALS['tw']['pings']) === $pings);
 }
 
@@ -655,7 +659,8 @@ update();
 $GLOBALS['tw']['calls'] = [];
 forget();
 $GLOBALS['tw']['options']['postquality_workflow_version_seen'] = $older_report['postquality_workflow_version_seen'];
-check('forget key after: the notice falls back to Re-import the workflow, the map stays', str_contains($block = PostQuality_Admin::render_workflow_body(), 'pqm-reimport')
+check('forget key after: the notice asks for the key (bug 143: Enter your n8n API key, no Re-import, no Set up by hand), the map stays', str_contains($block = PostQuality_Admin::render_workflow_body(), 'pqm-open-connection')
+    && !str_contains($block, 'pqm-reimport') && !str_contains($block, 'id="pqm-by-hand"')
     && !str_contains($block, 'pqm-update-workflow') && $GLOBALS['tw']['options'][PostQuality_N8n::SETUP_OPTION] === $setup_map[PostQuality_N8n::SETUP_OPTION] && calls() === []);
 check('... an update then: 400 pqm_n8n_not_connected, zero calls', update()->code === 'pqm_n8n_not_connected' && calls() === []);
 
@@ -723,15 +728,15 @@ check('remove, a wizard-created map: deactivate, DELETE the workflow, DELETE eac
 check('... the Application Password revoked (bug 73\'s helper), once', $GLOBALS['tw']['app_revoked'] === [[7, 'app-uuid']]);
 check('... the map, the version report and the URL gone (one write of postquality_settings, the token kept); the key stays; no leftovers, no ping', started_over()
     && count(array_keys($GLOBALS['tw']['writes'], 'postquality_settings', true)) === 1 && !isset($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION]) && $GLOBALS['tw']['pings'] === []);
-check('... reply = public_state() (setup null, not adoptable, not rotatable) + message + status_html: "removed here and in n8n"', is_array($r)
-    && array_keys($r) === [...$state_keys, 'message', 'status_html'] && $r['setup'] === null && $r['adoptable'] === false && $r['rotatable'] === false && $r['key_set'] === true
-    && $r['message'] === REMOVED_BOTH);
-check('... status_html: state 2 (connected, not set up), the message its success line, ' . (APP_BUILT ? 'one primary' : 'unbuilt: no primary (no dialog to open)'), state_of($r['status_html']) === 'connected'
-    && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-success">' . REMOVED_BOTH . '</p>') && one_primary($r['status_html']));
+check('... reply = public_state() (setup null, not adoptable, not rotatable) + message + tone (bug 143: no status_html, the page re-reads its body and writes the message): "removed here and in n8n"', is_array($r)
+    && array_keys($r) === [...$state_keys, 'message', 'tone'] && $r['setup'] === null && $r['adoptable'] === false && $r['rotatable'] === false && $r['key_set'] === true
+    && $r['message'] === REMOVED_BOTH && $r['tone'] === 'success');
+check('... the body the page re-reads: state 2 (connected, not set up), ' . (APP_BUILT ? 'one primary' : 'unbuilt: no primary (no dialog to open)'), state_of($body = PostQuality_Admin::render_workflow_body()) === 'connected'
+    && one_primary($body));
 managed([], $adopted_map + $report, V5_HOOK);
 $r = start_over(false);
 check('keep, an adopted map: zero calls, the same clears, no revoke (the map names no password), "stay in n8n", state 2', calls() === [] && started_over()
-    && $GLOBALS['tw']['app_revoked'] === [] && $r['message'] === REMOVED_HERE && state_of($r['status_html']) === 'connected' && $r['setup'] === null);
+    && $GLOBALS['tw']['app_revoked'] === [] && $r['message'] === REMOVED_HERE && $r['tone'] === 'success' && state_of(PostQuality_Admin::render_workflow_body()) === 'connected' && $r['setup'] === null);
 managed([], [PostQuality_N8n::SETUP_OPTION => pro_map(1)] + $report);
 $r = start_over(false);
 check('keep, a wizard-created map: zero calls, the password revoked all the same (useless without the map), "stay in n8n"', calls() === [] && started_over()
@@ -751,7 +756,7 @@ check('partial refusal (the DELETE answers 409 on all 4 calls, stays unpublishin
 check('... postquality_n8n_leftovers = {base_url, workflow_id, credentials, at}, autoload off', is_array($record) && array_diff_key($record, ['at' => 0]) === ['base_url' => BASE, 'workflow_id' => 'wf1', 'credentials' => ['c-webhook', 'c-anthropic', 'c-wp']]
     && abs($record['at'] - time()) <= 5 && $GLOBALS['tw']['autoload'][PostQuality_N8n::LEFTOVERS_OPTION] === false);
 check('... the clears done anyway, the password revoked; the message says some of it is still in n8n, a warning line, state 2', started_over() && $GLOBALS['tw']['app_revoked'] === [[7, 'app-uuid']]
-    && $r['message'] === REMOVED_LEFT && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-warning">' . REMOVED_LEFT . '</p>') && state_of($r['status_html']) === 'connected');
+    && $r['message'] === REMOVED_LEFT && $r['tone'] === 'warning' && state_of(PostQuality_Admin::render_workflow_body()) === 'connected');
 managed([timed_out()], [PostQuality_N8n::SETUP_OPTION => pro_map(1)] + $report);
 $r = start_over(true);
 check('unreachable on the deactivate: one call, the whole map on record, the clears done, the warning', calls() === [UNDO_ALL[0]]
@@ -778,7 +783,7 @@ foreach ([true => 'remove', false => 'keep'] as $remove => $label) {
         && array_slice($s['steps'], 0, 4, true) === ['n8n' => true, 'provision' => false, 'manual' => false, 'review' => false]
         && postquality_setup_complete() === false);
     check('... the n8n Workflow page lands on the key\'s state (2, connected), the same path as the guide, not state 3 "Setting up by hand."',
-        state_of($r['status_html']) === 'connected');
+        state_of(PostQuality_Admin::render_workflow_body()) === 'connected');
 }
 connected([], $progress);
 $GLOBALS['tw']['writes'] = [];
@@ -803,7 +808,7 @@ $r = start_over(true);
 check('partial refusal over a record of another instance: the connected instance\'s remainder is the record now (the actionable one); the reply names the old host first, then the warning', is_array($r) && $GLOBALS['tw']['queue'] === []
     && array_diff_key($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION], ['at' => 0]) === ['base_url' => BASE, 'workflow_id' => 'wf1', 'credentials' => ['c-webhook', 'c-anthropic', 'c-wp']]
     && $r['message'] === 'An earlier setup left a workflow or credentials on old.example.com. The plugin does not touch another instance: remove them there by hand. ' . REMOVED_LEFT
-    && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-warning">' . $r['message'] . '</p>') && started_over() && !isset($r['dropped_leftovers']));
+    && $r['tone'] === 'warning' && started_over() && !isset($r['dropped_leftovers']));
 managed(array_merge([INACTIVE], STAYS_UNPUBLISHING), [PostQuality_N8n::SETUP_OPTION => pro_map(1), PostQuality_N8n::LEFTOVERS_OPTION => ['base_url' => BASE, 'credentials' => ['c-old1'], 'at' => 1700000000]] + $report);
 $r = start_over(true);
 check('... over a record of the connected instance: replaced by the remainder, no prefix (the earlier remainder was for the same place; the record names what is there now)',
@@ -852,11 +857,27 @@ check('a 404 of the saved URL, the map\'s workflow a JSON 404 by id: one GET, th
     && $ping['message'] === GONE_PING && (postquality_workflow_report()['failed']['message'] ?? null) === GONE_PING && !array_key_exists('miswired', $ping));
 $block = PostQuality_Admin::render_workflow_body();
 check('... the page needs attention with that sentence, one primary', state_of($block) === 'failing' && str_contains($block, GONE_PING) && one_primary($block));
+// Bug 143: recorded as gone, the page, the island and the two routes agree through managed_blocked().
+check('bug 143: recorded as gone (failed.gone), the last passing report kept on the option', (postquality_workflow_report()['failed']['gone'] ?? null) === true);
+check('... the page: the gone sentence once, no version line, no Update workflow, no Rotate token', substr_count($block, GONE_PING) === 1
+    && !str_contains($block, 'pqm-workflow-version') && !str_contains($block, 'pqm-update-workflow') && !str_contains($block, 'pqm-rotate-token'));
+check('... the island: rotatable false (its managed line offers neither)', get_state()['rotatable'] === false && get_state()['connected'] === true);
+$GLOBALS['tw']['calls'] = $GLOBALS['tw']['writes'] = $GLOBALS['tw']['pings'] = [];
+$r = rotate();
+check('... POST /n8n/token refuses: 409 pqm_workflow_gone with the gone sentence, zero calls, the token kept', refused($r, 'pqm_workflow_gone', 409) && $r->message === GONE_PING
+    && calls() === [] && token_now() === TOKEN);
+$GLOBALS['tw']['options']['postquality_workflow_version_seen']['version'] = POSTQUALITY_WORKFLOW_VERSION - 1;
+$r = update();
+check('... POST /n8n/workflow refuses the same, zero calls', refused($r, 'pqm_workflow_gone', 409) && $r->message === GONE_PING && calls() === []);
+$GLOBALS['tw']['ping_response'] = resp(200, ['ok' => true, 'workflow_version' => POSTQUALITY_WORKFLOW_VERSION]);
+PostQuality_Admin::ping_webhook(HOOK);
+$GLOBALS['tw']['ping_response'] = resp(404, ['message' => 'not registered']); // the rows below set their own
 foreach (['n8n answers 200 (the workflow is there)' => CLEAN_WF, 'n8n unreachable' => timed_out(), 'a proxy\'s non-JSON 404' => resp(404, '<html>Not Found</html>')] as $label => $answer) {
     managed([$answer], $setup_map);
     $GLOBALS['tw']['ping_response'] = resp(404, ['message' => 'not registered']);
     $ping = PostQuality_Admin::ping_webhook(HOOK);
-    check("not gone ($label): one GET, the ordinary 404 sentence", calls() === [READ_WF] && $ping['message'] === PLAIN_404 && (postquality_workflow_report()['failed']['message'] ?? null) === PLAIN_404);
+    check("not gone ($label): one GET, the ordinary 404 sentence, not marked gone (bug 143: the version and the managed actions stay)", calls() === [READ_WF] && $ping['message'] === PLAIN_404
+        && (postquality_workflow_report()['failed']['message'] ?? null) === PLAIN_404 && !isset(postquality_workflow_report()['failed']['gone']) && get_state()['rotatable'] === true);
 }
 foreach ([
     'the URL on another path'   => static function () { $GLOBALS['tw']['options']['postquality_settings']['n8n_webhook_url'] = BASE . '/webhook/elsewhere'; },

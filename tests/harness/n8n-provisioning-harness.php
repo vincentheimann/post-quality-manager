@@ -193,8 +193,9 @@ connected(array_merge([MODELS_OK, static function () use (&$b) {
     return created('c-webhook');
 }], array_slice(PRO_OK, 2)));
 $r = provision();
-check('run B: 409 pqm_already_provisioned, zero n8n calls, nothing written, no ping, no Application Password; A\'s lock {at} held meanwhile',
-    $b['reply'] instanceof WP_Error && $b['reply']->code === 'pqm_already_provisioned' && $b['reply']->data['status'] === 409
+check('run B: 409 pqm_setup_running (bug 143: a setup already running, not "already set up"), zero n8n calls, nothing written, no ping, no Application Password; A\'s lock {at} held meanwhile',
+    $b['reply'] instanceof WP_Error && $b['reply']->code === 'pqm_setup_running' && $b['reply']->data['status'] === 409
+    && $b['reply']->message === 'A setup of n8n is already running for this site. Wait a moment, then reload this page.'
     && $b['calls'] === 0 && $b['writes'] === [] && $b['pings'] === 0 && $b['created'] === 1
     && is_array($b['lock']) && array_keys($b['lock']) === ['at'] && abs($b['lock']['at'] - time()) <= 5);
 check('run A finishes: one workflow and three credentials on the instance, the map A\'s, the lock gone', $r['provisioned'] === true && $r['ping_ok'] === true
@@ -205,7 +206,7 @@ echo "Provisioning: the lock held, the lock stale\n";
 $held_at = time() - 60;
 connected(PRO_OK, [PostQuality_N8n::LOCK_OPTION => ['at' => $held_at]]);
 $r = provision();
-check('a lock 1 minute old: 409 pqm_already_provisioned, zero calls, nothing written, the lock as it was', $r instanceof WP_Error && $r->code === 'pqm_already_provisioned'
+check('a lock 1 minute old: 409 pqm_setup_running, zero calls, nothing written, the lock as it was', $r instanceof WP_Error && $r->code === 'pqm_setup_running'
     && $r->data['status'] === 409 && calls() === [] && $GLOBALS['tw']['writes'] === [] && $GLOBALS['tw']['pings'] === [] && $GLOBALS['tw']['app_created'] === []
     && $GLOBALS['tw']['options'][PostQuality_N8n::LOCK_OPTION] === ['at' => $held_at]);
 connected(PRO_OK, [PostQuality_N8n::LOCK_OPTION => ['at' => time() - 6 * 60]]);
@@ -228,8 +229,8 @@ $claim_lands = static function () use ($db, $b_at) {
 connected(PRO_OK);
 $GLOBALS['tw']['on_claim'] = $claim_lands;
 $r = provision();
-check('A: 409 pqm_already_provisioned, zero n8n calls, nothing written by A, no ping, no Application Password; B\'s lock {at} held as B wrote it',
-    $r instanceof WP_Error && $r->code === 'pqm_already_provisioned' && $r->data['status'] === 409 && calls() === []
+check('A: 409 pqm_setup_running, zero n8n calls, nothing written by A, no ping, no Application Password; B\'s lock {at} held as B wrote it',
+    $r instanceof WP_Error && $r->code === 'pqm_setup_running' && $r->data['status'] === 409 && calls() === []
     && $GLOBALS['tw']['writes'] === [PostQuality_N8n::LOCK_OPTION] && $GLOBALS['tw']['pings'] === [] && $GLOBALS['tw']['app_created'] === []
     && $GLOBALS['tw']['options'][PostQuality_N8n::LOCK_OPTION] === ['at' => $b_at] && $GLOBALS['tw']['on_claim'] === null);
 
@@ -256,8 +257,8 @@ $GLOBALS['tw']['on_takeover'] = static function () use ($db, $b_at, $stale) { //
     $db->query($db->prepare('UPDATE wp_options SET option_value = %s WHERE option_name = %s AND option_value = %s', maybe_serialize(['at' => $b_at]), PostQuality_N8n::LOCK_OPTION, maybe_serialize($stale)));
 };
 $r = provision();
-check('A\'s update affects 0 rows: 409 pqm_already_provisioned, zero calls, nothing written by A; the lock B\'s', $r instanceof WP_Error
-    && $r->code === 'pqm_already_provisioned' && $r->data['status'] === 409 && calls() === [] && $GLOBALS['tw']['writes'] === [PostQuality_N8n::LOCK_OPTION]
+check('A\'s update affects 0 rows: 409 pqm_setup_running, zero calls, nothing written by A; the lock B\'s', $r instanceof WP_Error
+    && $r->code === 'pqm_setup_running' && $r->data['status'] === 409 && calls() === [] && $GLOBALS['tw']['writes'] === [PostQuality_N8n::LOCK_OPTION]
     && $GLOBALS['tw']['pings'] === [] && $GLOBALS['tw']['app_created'] === [] && $GLOBALS['tw']['options'][PostQuality_N8n::LOCK_OPTION] === ['at' => $b_at]);
 
 echo "Provisioning: a takeover lost to a release\n";
@@ -265,7 +266,7 @@ connected(PRO_OK, [PostQuality_N8n::LOCK_OPTION => $stale]);
 $GLOBALS['tw']['on_takeover'] = static function () { unset($GLOBALS['tw']['options'][PostQuality_N8n::LOCK_OPTION]); }; // the row deleted meanwhile (another connection's DELETE)
 $r = provision();
 check('the stale value read, the row gone: the update affects 0 -> 409, zero calls, nothing written, the lock free', $r instanceof WP_Error
-    && $r->code === 'pqm_already_provisioned' && $r->data['status'] === 409 && calls() === [] && $GLOBALS['tw']['writes'] === [] && lock_free());
+    && $r->code === 'pqm_setup_running' && $r->data['status'] === 409 && calls() === [] && $GLOBALS['tw']['writes'] === [] && lock_free());
 $r = provision();
 check('the next request claims the free row: the normal run, the lock gone after', is_array($r) && $r['provisioned'] === true && calls() === [...CREATE_ALL, READ_WF]
     && $GLOBALS['tw']['writes'][0] === PostQuality_N8n::LOCK_OPTION && lock_free() && $GLOBALS['tw']['options'][PostQuality_N8n::SETUP_OPTION]['workflow_id'] === 'wf1');
@@ -274,8 +275,8 @@ echo "Provisioning: the database refuses the claim\n";
 connected(PRO_OK);
 $GLOBALS['tw']['db_refuses'] = true;
 $r = provision();
-check('query() false on the insert: not claimed -> 409 pqm_already_provisioned, zero calls, nothing written, no lock (no run without one)', $r instanceof WP_Error
-    && $r->code === 'pqm_already_provisioned' && $r->data['status'] === 409 && calls() === [] && untouched() && $GLOBALS['tw']['writes'] === []);
+check('query() false on the insert: not claimed -> 409 pqm_setup_running, zero calls, nothing written, no lock (no run without one)', $r instanceof WP_Error
+    && $r->code === 'pqm_setup_running' && $r->data['status'] === 409 && calls() === [] && untouched() && $GLOBALS['tw']['writes'] === []);
 $GLOBALS['tw']['db_refuses'] = false;
 
 echo "Provisioning: a scalar lock value (hand-edited or corrupted)
@@ -553,8 +554,8 @@ check('404 three times: 3 pings, no more; 200 {provisioned, ping_ok false, messa
 check('... everything kept: map stored, URL saved, no version recorded; the failure on record is that sentence (story 67)', isset($GLOBALS['tw']['options'][PostQuality_N8n::SETUP_OPTION])
     && $GLOBALS['tw']['options']['postquality_settings']['n8n_webhook_url'] === HOOK && postquality_workflow_report()['version'] === 0
     && (postquality_workflow_report()['failed']['message'] ?? '') === EARLY_404);
-check('... the failed ping recorded, so Set up the workflow stays open (setup incomplete); status_html needs attention, the message its outcome line', ($GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION]['steps']['connect'] ?? null) === false
-    && str_contains($r['status_html'], 'data-state="failing"') && str_contains($r['status_html'], '<p class="pqm-workflow-outcome is-error">' . $r['message'] . '</p>') && !postquality_setup_complete());
+check('... the failed ping recorded, so Set up the workflow stays open (setup incomplete); status_html needs attention, the message once, in its sentence (bug 143: no outcome line repeating it)', ($GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION]['steps']['connect'] ?? null) === false
+    && str_contains($r['status_html'], 'data-state="failing"') && !str_contains($r['status_html'], 'pqm-workflow-outcome') && substr_count($r['status_html'], $r['message']) === 1 && !postquality_setup_complete());
 check('... no rollback: nothing deactivated, deleted or revoked, no leftovers recorded; the lock released', calls() === CREATE_ALL && $GLOBALS['tw']['app_revoked'] === []
     && !in_array(PostQuality_N8n::LEFTOVERS_OPTION, $GLOBALS['tw']['writes'], true) && lock_free());
 foreach (['a 401' => [resp(401, ['message' => 'Authorization data is wrong!']), 'n8n refused the webhook credential (HTTP 401)'],
