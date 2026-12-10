@@ -19,7 +19,8 @@
 # Free build as CI's Free build job does, then a guard: an error, or a scan
 # that did not report, stops the release, so it stays a draft. The package
 # job publishes only after a green scan, and only a Free build whose sha256
-# matches the build job's (memory/delivery-pipeline.md).
+# matches the build job's, which it attests first (story 161), for the wporg
+# job to verify (memory/delivery-pipeline.md).
 # Releasing the version to customers stays an owner step.
 #
 # Last, once that check has passed (entry 8, ADR 0014 amended 2026-10-28), the
@@ -45,10 +46,17 @@
 # a dispatch naming wporg_version (the first deploy, by hand), one at a time
 # (concurrency group wordpress-org). It reads the published release's
 # postquality-<version>.zip, the Free build the publish step attached (a draft
-# or a pre-release is refused), checks its readme's Stable tag and copies the
-# eight directory files from assets/ by name. Its mode is plan while the job's
-# SLUG is empty: no SVN command at all, the deploy step skipped. With a slug it
-# refuses a build folder other than the slug; a version already in the listing
+# or a pre-release is refused). Before any SVN command it proves that zip is
+# the Free build its release run checked (story 161): the build job's
+# premium-code tests rerun on it, then gh attestation verify finds the
+# attestation the package job made for that Free build before the upload
+# (signer workflow release.yml, source ref refs/heads/main). 4.0.9, released
+# before attestations, passes by its sha256 pinned in the step instead; any
+# other zip without one is refused. Then it checks its readme's Stable tag and
+# copies the eight directory files from assets/ by name. Its mode is plan
+# while the job's SLUG is empty: no SVN command at all, the deploy step
+# skipped. With a slug it refuses a build folder other than the slug, after
+# those checks; a version already in the listing
 # ends green in plan mode, and one older than the listing's newest tag is
 # refused. The mode is then live only with an SVN_PASSWORD in the wordpress-org
 # environment and either a release push or a dispatch with wporg_dry_run
@@ -373,7 +381,7 @@ jobs:
   # Story 131: the publish runs apart from the scan. It needs a green build and
   # a green scan on a release; on a dispatch it runs with every step skipped,
   # so the wporg job's condition holds. It attaches only a Free build whose
-  # sha256 matches the build job's.
+  # sha256 matches the build job's, and attests that build first (story 161).
   package:
     name: Publish the release
     needs: [release-please, build, scan]
@@ -383,6 +391,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.release-please.outputs.release_created == 'true'
@@ -405,6 +415,15 @@ jobs:
         run: |
           set -euo pipefail
           echo "$SHA256  $RUNNER_TEMP/free-zip/$FREE" | sha256sum -c -
+
+      # Story 161: the build provenance (SLSA, Sigstore) of the Free build just
+      # checked, made before the upload; the wporg job verifies it on the
+      # release's zip before any SVN command (memory/delivery-pipeline.md).
+      - name: Attest the checked Free build
+        if: needs.release-please.outputs.release_created == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}
 
       # Entry 8 (ADR 0014, amended 2026-10-28): last, so the release is
       # published only once the Free build check has passed; it carries that
@@ -449,7 +468,8 @@ jobs:
           gh release edit "$TAG" --notes-file "$BODY" --draft=false --prerelease="$PRE"
 
   # Story 96 (the header's last paragraph): after the GitHub Release, never
-  # before it, and never on an unchecked build.
+  # before it, and never on an unchecked build: story 161's checks prove the
+  # zip is the Free build its release run checked before any SVN command.
   wporg:
     name: Deploy to WordPress.org
     needs: [release-please, package]
@@ -458,7 +478,7 @@ jobs:
       || (github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''))
     runs-on: ubuntu-latest
     environment: wordpress-org          # SVN_PASSWORD, its one secret; deployment branches: main only
-    permissions: { contents: read }
+    permissions: { contents: read, attestations: read }
     concurrency: { group: wordpress-org, cancel-in-progress: false }
     env:
       SLUG: postquality                 # the listing's slug, approved by the review team on 2026-12-10
@@ -480,6 +500,21 @@ jobs:
           [ "$(gh release view "v$V" --json isDraft,isPrerelease -q '.isDraft or .isPrerelease')" = false ] || { echo "::error::v$V is not a published stable release"; exit 1; }
           gh release download "v$V" -p "postquality-$V.zip" -D "$RUNNER_TEMP"; sha256sum "$RUNNER_TEMP/postquality-$V.zip"
           unzip -q "$RUNNER_TEMP/postquality-$V.zip" -d "$RUNNER_TEMP/free"; ROOT=$(ls "$RUNNER_TEMP/free")
+          # Story 161: the zip is a checked Free build, proved before any SVN command. First the
+          # build job's premium-code tests (grep's own error, exit 2, fails the step), then provenance.
+          PREMIUM=$(grep -rl --exclude-dir=vendor __premium_only "$RUNNER_TEMP/free" || [ $? = 1 ])
+          [ -z "$PREMIUM" ] || { echo "::error::premium code in postquality-$V.zip, so it is not a Free build: $(echo $PREMIUM)"; exit 1; }
+          TEMPLATES=$(ls "$RUNNER_TEMP/free/$ROOT/templates" 2>/dev/null || true)
+          [ "$TEMPLATES" = n8n-workflow-free.json ] || { echo "::error::premium template in postquality-$V.zip: its templates/ holds $(echo ${TEMPLATES:-nothing}), not n8n-workflow-free.json alone"; exit 1; }
+          echo "postquality-$V.zip holds no premium code: no __premium_only outside vendor/, n8n-workflow-free.json alone in templates/"
+          SHA=$(sha256sum "$RUNNER_TEMP/postquality-$V.zip" | cut -d ' ' -f 1)
+          if [ "$V" = 4.0.9 ] && [ "$SHA" = c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76 ]; then
+            echo "postquality-4.0.9.zip has the sha256 pinned for 4.0.9, the one release from before attestations: no attestation needed"
+          elif gh attestation verify "$RUNNER_TEMP/postquality-$V.zip" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref refs/heads/main --deny-self-hosted-runners; then
+            echo "postquality-$V.zip is the Free build its release run checked: attested by release.yml on refs/heads/main"
+          else
+            echo "::error::postquality-$V.zip is not the Free build the release run checked: no attestation by release.yml on refs/heads/main for sha256 $SHA"; exit 1
+          fi
           grep -qx "Stable tag: $V" "$RUNNER_TEMP/free/$ROOT/readme.txt" || { echo "::error::readme.txt's Stable tag is not $V"; exit 1; }
           mkdir -p build/wporg-assets && cp assets/{icon.svg,icon-128x128.png,icon-256x256.png,banner-772x250.png,banner-1544x500.png,screenshot-1.png,screenshot-2.png,screenshot-3.png} build/wporg-assets/
           MODE=plan
