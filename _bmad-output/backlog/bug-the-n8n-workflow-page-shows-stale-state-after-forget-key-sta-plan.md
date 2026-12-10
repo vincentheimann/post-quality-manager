@@ -3,7 +3,7 @@ title: 'The n8n Workflow page shows its current state after Forget key, Start ov
 type: 'bugfix'
 ticket: 143
 created: '2026-12-10'
-status: 'built'
+status: done
 route: 'full'
 route_source: 'pinned'
 review: 'quick'
@@ -87,6 +87,8 @@ context:
 - Failing-first: with `postquality/` and `src/` reverted to 5bf589c and the new tests kept, 12 managed, 7 provisioning, 1 adoption, 6+ render-matrix (then a fatal on the missing `gone_sentence()`) and 11 JS checks fail; all pass on the branch. The render-matrix row "current, a map and no key" passes on both (a guard: the page already hid Update/Rotate there; the defect was the island's line, covered by the JS `test.each`).
 
 - 2026-12-10, coordinator: the session runs from the workspace root, so `bmad-ticket` and `bmad-build` were rendered by hand (`render_skill.py`, route full) and followed step by step; Opus subagents stood in for the skill's dispatches (claim check at refine, implementer, the quick lens). Coordinator re-ran every harness, `npm run test:unit` (257), `lint:js`, `build`, `php -l`, `node --check` and the LF check after the review patches: all green. The Local walk (the plan's manual check) is not run yet.
+
+- 2026-12-10, Local walk (showcase, main's Free build over a 4.0.9 setup, owner's clicks through Claude in Chrome, state seeded by the coordinator with WP-CLI): Forget key on a provisioned setup with an outdated report (version 10 seeded) showed "The n8n API key is removed from this site.", "Updating it needs a working n8n API key: enter one in the n8n connection section.", the primary "Enter your n8n API key" with focus on the key field, no Update, Rotate token or Re-import, and the island's "…wait for a working n8n API key."; Start over with the n8n box ticked gave state 2, "The setup was removed here and in n8n. Set n8n up again when you are ready.", focus on the connection summary, and n8n lost the workflow and both credentials; Forget key after it gave state 1, no sections, its outcome line, focus on Set up n8n. `debug.log` clean. Owner's done word the same day. The opening of a closed connection section was not walked (Chrome had expanded it); `workflow-status.test.js` covers it. Owner: the Start over dialog's UX needs a review (its n8n box comes pre-ticked for a wizard-made setup), taken after the 4.1.0 release.
 
 ## Plan Change Log
 
