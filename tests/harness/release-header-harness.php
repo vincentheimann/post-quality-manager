@@ -43,8 +43,11 @@
  * the webhook credential's, and the provisioning message naming that workflow.
  * Row 12 (story 96): release.yml's wporg job; its if (compared whole) needs a
  * green package job, then a release push or a dispatch naming wporg_version;
- * it runs one at a time, in the environment wordpress-org with contents: read;
- * its env bindings and every guard line of the plan script are pinned; it
+ * it runs one at a time, in the environment wordpress-org with contents: read
+ * and attestations: read; its env bindings and every guard line of the plan
+ * script are pinned, story 161's block whole (premium-code tests, then the
+ * attestation, 4.0.9 alone passing by its pinned sha256) directly after the
+ * unzip and before apt-get and svn ls; it
  * pins every uses: by a 40-hex commit; the file names no secret but
  * FREEMIUS_API_TOKEN and SVN_PASSWORD, the latter only in that job, in the
  * plan step's boolean and the deploy step's live-bound env; the deploy step
@@ -60,9 +63,11 @@
  * inputs of ci.yml's Free build Plugin Check step (build-dir aside, plus an
  * empty repo-token; ci.yml's two pins equal; with: keys on an allow-list; no
  * multi-line value), then a guard that fails unless the results hold a FILE:
- * or a Success: line. package needs build and scan, has contents: write, and
- * checks out the tag, downloads the Free build by ID and checks its digest
- * directly before the publish step, whose env reads the build job's outputs.
+ * or a Success: line. package needs build and scan, has contents: write (and
+ * story 161's id-token: write and attestations: write), and checks out the
+ * tag, downloads the Free build by ID, checks its digest and attests it
+ * (actions/attest pinned by commit) directly before the publish step, whose
+ * env reads the build job's outputs.
  * Heads and new steps are compared line by line, so a quoted key or a folded
  * line turns red; no continue-on-error, quoted or not, in the three jobs; every
  * checkout persists no credentials; nothing above jobs: sets env: or defaults:,
@@ -348,8 +353,8 @@ check('the wporg job needs release-please and package', str_contains($wporg_head
 $wporg_if = preg_match('/^    if: >-\n((?:      \S.*\n)+)/m', $wporg_steps[0], $m) ? trim(preg_replace('/\s+/', ' ', $m[1])) : '';
 check("the wporg job's if, compared whole: not cancelled, a green package job, then a release push or a dispatch naming wporg_version",
     $wporg_if === "!cancelled() && needs.package.result == 'success' && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.wporg_version != ''))");
-check('the wporg job runs in the environment wordpress-org with contents: read alone',
-    preg_match('/ environment: wordpress-org /', $wporg_head) === 1 && str_contains($wporg_head, ' permissions: { contents: read } '));
+check('the wporg job runs in the environment wordpress-org with contents: read and attestations: read alone (story 161: no write scope)',
+    preg_match('/ environment: wordpress-org /', $wporg_head) === 1 && str_contains($wporg_head, ' permissions: { contents: read, attestations: read } '));
 check('the wporg job runs one deploy at a time (concurrency group wordpress-org, a running one never cancelled)',
     str_contains($wporg_head, ' concurrency: { group: wordpress-org, cancel-in-progress: false } '));
 check("the wporg job's env binds SLUG to '' or a slug, never an expression", preg_match("/^      SLUG: (''|[a-z0-9-]+)(\s+#.*)?$/m", $wporg_steps[0]) === 1);
@@ -387,6 +392,34 @@ $older_at = array_key_first(array_filter($plan_lines, static fn($l) => str_conta
 check('guard: a version already in the listing ends green in plan mode, before the older-version guard',
     $there_at !== false && $older_at !== false && $there_at < $older_at
     && ($plan_lines[$there_at + 1] ?? '') === 'echo "v$V is already in the listing: nothing to deploy"' && ($plan_lines[$there_at + 2] ?? '') === 'else');
+// Story 161: the zip is a checked Free build, proved in one block, line for line, directly after the unzip and before
+// the first SVN command (apt-get, then svn ls), so a version already in the listing passes it first.
+$unzip_line = 'unzip -q "$RUNNER_TEMP/postquality-$V.zip" -d "$RUNNER_TEMP/free"; ROOT=$(ls "$RUNNER_TEMP/free")';
+$free_proof = [
+    '# Story 161: the zip is a checked Free build, proved before any SVN command. First the',
+    '# build job\'s premium-code tests (grep\'s own error, exit 2, fails the step), then provenance.',
+    'PREMIUM=$(grep -rl --exclude-dir=vendor __premium_only "$RUNNER_TEMP/free" || [ $? = 1 ])',
+    '[ -z "$PREMIUM" ] || { echo "::error::premium code in postquality-$V.zip, so it is not a Free build: $(echo $PREMIUM)"; exit 1; }',
+    'TEMPLATES=$(ls "$RUNNER_TEMP/free/$ROOT/templates" 2>/dev/null || true)',
+    '[ "$TEMPLATES" = n8n-workflow-free.json ] || { echo "::error::premium template in postquality-$V.zip: its templates/ holds $(echo ${TEMPLATES:-nothing}), not n8n-workflow-free.json alone"; exit 1; }',
+    'echo "postquality-$V.zip holds no premium code: no __premium_only outside vendor/, n8n-workflow-free.json alone in templates/"',
+    'SHA=$(sha256sum "$RUNNER_TEMP/postquality-$V.zip" | cut -d \' \' -f 1)',
+    'if [ "$V" = 4.0.9 ] && [ "$SHA" = c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76 ]; then',
+    'echo "postquality-4.0.9.zip has the sha256 pinned for 4.0.9, the one release from before attestations: no attestation needed"',
+    'elif gh attestation verify "$RUNNER_TEMP/postquality-$V.zip" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref refs/heads/main --deny-self-hosted-runners; then',
+    'echo "postquality-$V.zip is the Free build its release run checked: attested by release.yml on refs/heads/main"',
+    'else',
+    'echo "::error::postquality-$V.zip is not the Free build the release run checked: no attestation by release.yml on refs/heads/main for sha256 $SHA"; exit 1',
+    'fi',
+];
+$unzip_at = array_search($unzip_line, $plan_lines, true);
+$proof_at = array_search($free_proof[0], $plan_lines, true);
+$apt_at = array_key_first(array_filter($plan_lines, static fn($l) => str_contains($l, 'apt-get')));
+$svn_at = array_key_first(array_filter($plan_lines, static fn($l) => preg_match('/\bsvn ls\b/', $l) === 1));
+check('guard (story 161): the premium-code tests, then the attestation (4.0.9 alone by its pinned sha256), whole, directly after the unzip',
+    $unzip_at !== false && $proof_at === $unzip_at + 1 && array_slice($plan_lines, $proof_at, count($free_proof)) === $free_proof);
+check('guard (story 161): those checks come before apt-get and svn ls, the first SVN command',
+    $proof_at !== false && $apt_at !== null && $svn_at !== null && $proof_at + count($free_proof) <= $apt_at && $apt_at < $svn_at);
 preg_match_all('/^\s*(?:-\s+)?uses:\s*(\S+)/m', $wporg, $m);
 check('every uses: of the wporg job is pinned by a 40-hex commit (' . implode(', ', $m[1]) . ')',
     count($m[1]) >= 2 && array_filter($m[1], static fn($u) => preg_match('/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/', $u) !== 1) === []);
@@ -574,7 +607,7 @@ check('the guard, whole: one line that fails unless the results file holds a FIL
 ]);
 
 // package: after a green build and scan, the tag, the Free build by ID, its digest, then bug 136's publish step.
-check("the package job's head, whole: needs release-please, build and scan, the if, contents: write", $job_head($publish_job) === [
+check("the package job's head, whole: needs release-please, build and scan, the if, contents: write, and story 161's id-token: write and attestations: write", $job_head($publish_job) === [
     '    name: Publish the release',
     '    needs: [release-please, build, scan]',
     '    if: >-',
@@ -583,10 +616,12 @@ check("the package job's head, whole: needs release-please, build and scan, the 
     '    runs-on: ubuntu-latest',
     '    permissions:',
     '      contents: write',
+    '      id-token: write',
+    '      attestations: write',
 ]);
 $publish_steps = $job_steps($publish_job);
 $release_if = "        if: needs.release-please.outputs.release_created == 'true'";
-check('the package job has four steps: checkout, download, digest, publish (' . count($publish_steps) . ')', count($publish_steps) === 4);
+check('the package job has five steps: checkout, download, digest, attestation, publish (' . count($publish_steps) . ')', count($publish_steps) === 5);
 check("the package job's checkout, whole: pinned by commit, the tag, no credentials kept", ($publish_steps[0] ?? []) === [
     '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
     $release_if,
@@ -596,10 +631,17 @@ check("the package job's checkout, whole: pinned by commit, the tag, no credenti
 ]);
 check("the package job's download, whole: the Free build by its artifact ID",
     ($publish_steps[1] ?? []) === array_merge(['      - name: Download the Free build', $release_if], $download));
-check("the package job's digest check, whole, directly before the publish step",
-    ($publish_steps[2] ?? []) === array_merge(["      - name: Check the Free build's digest", $release_if], $digest_env)
-    && ($publish_steps[3][0] ?? '') === '      - name: Attach the Free build, append release notes, publish');
-$publish_env = $publish_steps[3] ?? [];
+check("the package job's digest check, whole, directly before the attestation",
+    ($publish_steps[2] ?? []) === array_merge(["      - name: Check the Free build's digest", $release_if], $digest_env));
+check("the package job's attestation (story 161), whole: the checked Free build, the action pinned by commit, directly before the publish step",
+    ($publish_steps[3] ?? []) === [
+        '      - name: Attest the checked Free build',
+        $release_if,
+        '        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2',
+        '        with:',
+        '          subject-path: ${{ runner.temp }}/free-zip/${{ needs.build.outputs.free }}',
+    ] && ($publish_steps[4][0] ?? '') === '      - name: Attach the Free build, append release notes, publish');
+$publish_env = $publish_steps[4] ?? [];
 $env_at = array_search('        env:', $publish_env, true);
 $run_at = array_search('        run: |', $publish_env, true);
 check("the publish step's env, whole: the build job's outputs and the verified download (Row 9 pins its script)",
