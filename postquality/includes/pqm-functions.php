@@ -78,12 +78,22 @@ function postquality_default_settings(): array
  *   object, so postquality_llm_params() turns thinking off where the rule
  *   allows it, and gives the output budget POSTQUALITY_THINKING_RESERVE
  *   where it does not.
+ * - Fable 5.2 (story 164, read 2026-12-10) thinks always, like Opus 5.5:
+ *   no thinking key is sent and the reserve is added.
  */
 function postquality_model_registry(): array
 {
     return [
+        'claude-fable-5-2' => [
+            'label'                => __('Claude Fable 5.2 — most capable', 'postquality'),
+            'pricing'              => '$8 / $40',
+            'group'                => 'current',
+            'supports_temperature' => false,
+            'effort_levels'        => ['low', 'medium', 'high', 'xhigh', 'max'],
+            'thinking'             => ['by_default' => true, 'off' => null, 'off_up_to' => null],
+        ],
         'claude-opus-5-5' => [
-            'label'                => __('Claude Opus 5.5 — highest quality', 'postquality'),
+            'label'                => __('Claude Opus 5.5 — very high quality', 'postquality'),
             'pricing'              => '$4 / $20',
             'group'                => 'current',
             'supports_temperature' => false,

@@ -949,6 +949,7 @@ class PostQuality_Admin
                                    placeholder="claude-…"
                                    aria-label="<?php esc_attr_e('Custom Claude model ID', 'postquality'); ?>" />
                             <p class="description"><?php esc_html_e('The Claude model every agent uses unless it sets its own below. Prices are per million tokens (input / output). For a custom model ID that is not in the list, temperature and effort are not sent — the model runs with its own defaults.', 'postquality'); ?></p>
+                            <p class="description"><?php esc_html_e('Claude Fable 5.2 costs more than the other models and can take longer to answer.', 'postquality'); ?></p>
                         </td>
                     </tr>
                 </table>

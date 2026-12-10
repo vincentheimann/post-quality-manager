@@ -197,6 +197,26 @@ foreach ($agents as $agent => $parse) {
     check("$parse: today's message, forwarded as error_message", $item['error'] === true && $item['message'] === $want && post_body($item)['error_message'] === $want);
 }
 
+/* Row (story 164): HTTP 200 with no text block — an empty content, only thinking blocks (Fable 5.2's come back
+   with empty text), a refusal without text. Stored as an error with today's message, never a score; a node that
+   throws counts as a failed row (n8n would end the run before the callback). */
+echo "Reply with no text block\n";
+$no_text = [
+    'empty content'        => ['content' => [], 'stop_reason' => 'end_turn'],
+    'thinking blocks only' => ['content' => [['type' => 'thinking', 'thinking' => '', 'signature' => 'sig'], ['type' => 'thinking', 'thinking' => '', 'signature' => 'sig']], 'stop_reason' => 'max_tokens'],
+    'refusal with no text' => ['content' => [], 'stop_reason' => 'refusal'],
+];
+foreach ($no_text as $case => $reply) {
+    foreach ($agents as $agent => $parse) {
+        $item = run_code($parse, $reply, parse_refs($base, $parse), null, true);
+        $want = $agent === 'Rewrite' ? 'Rewrite Agent: could not find CONTENT_HTML delimiter.' : "$agent Agent returned invalid JSON.";
+        $body = $item === null ? null : post_body($item);
+        check("$parse, $case: error true, today's message, the same error_message in the callback, no score",
+            $item !== null && $item['error'] === true && $item['message'] === $want
+            && $body['error_message'] === $want && $body['status'] === '' && $body['overall_score'] === 0 && $body['result'] === []);
+    }
+}
+
 /* Row: rewrite parse failure — Rewrite Parsed? sends it away from Update WP Post */
 echo "Rewrite parse failure\n";
 $rw_base = parsed_input('rewrite');
