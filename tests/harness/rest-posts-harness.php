@@ -349,6 +349,36 @@ check('no status / band clauses by default',
     && strpos($limit['sql'], 'latest_score BETWEEN') === false
     && strpos($limit['sql'], 'latest_score >=') === false && strpos($limit['sql'], 'latest_score <=') === false);
 
+/* Row: a failed run shows no score (bug 141) — `error` or the old empty status with a stored 0 → null, the badge's "—" */
+echo "Failed run: no score\n";
+fresh_wpdb([
+    [
+        ['post_id' => '11', 'title' => 'Failed', 'slug' => 'failed', 'post_type' => 'post', 'wp_post_status' => 'publish', 'latest_score' => '0', 'latest_status' => 'error', 'latest_reviewed' => '2026-12-10 10:00:00', 'latest_command' => 'review'],
+        ['post_id' => '12', 'title' => 'Old shape', 'slug' => 'old', 'post_type' => 'post', 'wp_post_status' => 'publish', 'latest_score' => '0', 'latest_status' => '', 'latest_reviewed' => '2026-12-10 09:00:00', 'latest_command' => 'review'],
+        ['post_id' => '13', 'title' => 'Scored', 'slug' => 'scored', 'post_type' => 'post', 'wp_post_status' => 'publish', 'latest_score' => '0', 'latest_status' => 'major_revision', 'latest_reviewed' => '2026-12-10 08:00:00', 'latest_command' => 'review'],
+    ],
+    [], [], [],
+], [3]);
+$items = PostQuality_REST_API::list_posts_callback(new WP_REST_Request())->get_data()['items'];
+check('latest status error, stored score 0 → latest_score null (bug 141)', $items[0]['latest_score'] === null && $items[0]['latest_status'] === 'error');
+check("old shape: empty status, stored score 0 → latest_score null (bug 141)", $items[1]['latest_score'] === null && $items[1]['latest_status'] === '');
+check('a real result keeps its score, 0 included', $items[2]['latest_score'] === 0);
+
+/* Row: a failed run counts (bug 141) — 1 error, 1 ship, 1 never reviewed: the chips add up to all */
+echo "Counts with a failed run\n";
+fresh_wpdb([
+    [],
+    [
+        ['status' => 'error', 'cnt' => '1'],
+        ['status' => 'ship',  'cnt' => '1'],
+        ['status' => null,    'cnt' => '1'],
+    ],
+], [0]);
+$c = PostQuality_REST_API::list_posts_callback(new WP_REST_Request())->get_data()['counts'];
+check('counts.error 1 (bug 141)', $c['error'] === 1);
+check('the chips add up to all (3)', $c['all'] === 3
+    && $c['ship'] + $c['needs_revision'] + $c['major_revision'] + $c['error'] + $c['none'] === $c['all']);
+
 /* Row: empty site — 200 with items: [] */
 echo "Empty site\n";
 $wpdb = fresh_wpdb([], []);
@@ -356,7 +386,7 @@ $res = PostQuality_REST_API::list_posts_callback(new WP_REST_Request());
 $data = $res->get_data();
 check('200 with empty items', $res->get_status() === 200 && $data['items'] === [] && $data['total'] === 0 && $data['pages'] === 0);
 check('counts all zero on an empty site',
-    $data['counts'] === ['all' => 0, 'ship' => 0, 'needs_revision' => 0, 'major_revision' => 0, 'none' => 0]);
+    $data['counts'] === ['all' => 0, 'ship' => 0, 'needs_revision' => 0, 'major_revision' => 0, 'error' => 0, 'none' => 0]);
 
 /* ─── Filters, sort and counts (story 5.3) ───────────────────────────── */
 
@@ -398,6 +428,14 @@ check("status=none also matches an empty status ('' = failed-run fallback, count
     && strpos($wpdb->last_var_sql, "(lr.status IS NULL OR lr.status = '')") !== false);
 check('no lr.status = %s prepared', prepared_with($wpdb, 'lr.status = %s') === null);
 
+/* Row: failed runs — status=error filters to them (bug 141) */
+echo "Failed runs (status=error)\n";
+$wpdb = list_with(['status' => 'error']);
+$p = prepared_with($wpdb, 'lr.status = %s');
+check('status=error passes the whitelist → prepared lr.status = %s with [error] (bug 141)', $p !== null && $p['args'] === ['error']);
+$limit = limit_args($wpdb);
+check('status=error clause sits in the items query', $limit !== null && strpos($limit['sql'], 'lr.status = %s') !== false);
+
 /* Row: unknown status — ignored, treated as no filter */
 echo "Unknown status\n";
 $wpdb = list_with(['status' => 'weird']);
@@ -434,8 +472,8 @@ check('HAVING (needs_review) AND band', $limit !== null
 /* Row: status sort — severity FIELD() order, NULLs last asc, desc reverses */
 echo "Status sort\n";
 $expr = PostQuality_DB::status_order_expression();
-check('expression ranks by FIELD(major_revision, needs_revision, ship, processing)',
-    $expr === "IFNULL(NULLIF(FIELD(lr.status, 'major_revision','needs_revision','ship','processing'), 0), 99)");
+check('expression ranks by FIELD(error, major_revision, needs_revision, ship, processing): a failed run most severe (bug 141)',
+    $expr === "IFNULL(NULLIF(FIELD(lr.status, 'error','major_revision','needs_revision','ship','processing'), 0), 99)");
 $wpdb = list_with(['orderby' => 'status', 'order' => 'asc']);
 $limit = limit_args($wpdb);
 check('orderby=status asc → ORDER BY <severity expr> ASC', $limit !== null && strpos($limit['sql'], "ORDER BY {$expr} ASC") !== false);
@@ -452,16 +490,17 @@ $wpdb = fresh_wpdb([
         ['status' => 'needs_revision', 'cnt' => '9'],
         ['status' => 'major_revision', 'cnt' => '6'],
         ['status' => 'processing',     'cnt' => '2'],
+        ['status' => 'error',          'cnt' => '3'],
         ['status' => null,             'cnt' => '15'],
     ],
 ], [0]);
 $data = PostQuality_REST_API::list_posts_callback(new WP_REST_Request(['status' => 'ship', 'min_score' => 71]))->get_data();
-check('counts keys are {all,ship,needs_revision,major_revision,none}',
-    array_keys($data['counts']) === ['all', 'ship', 'needs_revision', 'major_revision', 'none']);
-check('counts are ints: ship 28, needs_revision 9, major_revision 6, none 15',
+check('counts keys are {all,ship,needs_revision,major_revision,error,none}',
+    array_keys($data['counts']) === ['all', 'ship', 'needs_revision', 'major_revision', 'error', 'none']);
+check('counts are ints: ship 28, needs_revision 9, major_revision 6, error 3, none 15',
     $data['counts']['ship'] === 28 && $data['counts']['needs_revision'] === 9
-    && $data['counts']['major_revision'] === 6 && $data['counts']['none'] === 15);
-check('all = every listable post incl. processing (60)', $data['counts']['all'] === 60);
+    && $data['counts']['major_revision'] === 6 && $data['counts']['error'] === 3 && $data['counts']['none'] === 15);
+check('all = every listable post incl. processing (63)', $data['counts']['all'] === 63);
 $counts_sql = end($wpdb->results_sql);
 check('counts query is one GROUP BY lr.status over listable posts',
     strpos($counts_sql, 'GROUP BY lr.status') !== false && strpos($counts_sql, "p.post_status IN ('publish', 'pending')") !== false);
@@ -587,8 +626,9 @@ $GLOBALS['tw']['options'] = site_options();
 /* Row: queue order — rank, score ASC, reviewed ASC, post date ASC, ID ASC; `order` ignored */
 echo "Queue order (orderby=priority)\n";
 $priority = PostQuality_DB::priority_order_sql();
-check('priority SQL: rank (major, needs, none — NULL/empty status read as none), then score, staleness, post date, ID',
-    $priority === "IFNULL(NULLIF(FIELD(IFNULL(NULLIF(lr.status, ''), 'none'), 'major_revision','needs_revision','none'), 0), 99) ASC, latest_score ASC, latest_reviewed ASC, p.post_date ASC, p.ID ASC");
+check('priority SQL: rank (error first (bug 141), major, needs, none — NULL/empty status read as none), then score, staleness, post date, ID',
+    $priority === "IFNULL(NULLIF(FIELD(IFNULL(NULLIF(lr.status, ''), 'none'), 'error','major_revision','needs_revision','none'), 0), 99) ASC, latest_score ASC, latest_reviewed ASC, p.post_date ASC, p.ID ASC");
+check('a failed run ranks first in Fix next (bug 141)', PostQuality_DB::PRIORITY[0] === 'error');
 $wpdb = list_with(['orderby' => 'priority', 'order' => 'desc', 'per_page' => 5]);
 $limit = limit_args($wpdb);
 check('orderby=priority passes the whitelist → ORDER BY <priority list>', $limit !== null && strpos($limit['sql'], "ORDER BY {$priority}") !== false);

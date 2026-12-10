@@ -210,25 +210,40 @@ test( 'result lands in time: the score line, onComplete, no warning', async () =
 	expect( warning() ).toBeNull();
 } );
 
-test( 'run fails: the failed notice, unchanged', async () => {
-	await startRun( [
-		{
-			command: 'review',
-			status: 'error',
-			overall_score: 0,
-			result_data: { error: 'Claude said no.' },
-			reviewed_at: gmt( NOW ),
-		},
-	] );
+test.each( [
+	[
+		'with a reason',
+		{ status: 'error', result_data: { error: 'invalid x-api-key' } },
+		'Review could not complete: invalid x-api-key',
+	],
+	[
+		'without a reason',
+		{ status: '', result_data: {} },
+		'Review could not complete. Run it again.',
+	],
+] )(
+	'run fails (%s): the shared failure sentence, no execution-list hint (bug 141)',
+	async ( _label, values, sentence ) => {
+		window.postqualityCommandLabels = { review: 'Review' }; // printed by PHP before the bundle
+		await startRun( [
+			{
+				command: 'review',
+				overall_score: 0,
+				reviewed_at: gmt( NOW ),
+				...values,
+			},
+		] );
 
-	await wait( POLL_INTERVAL );
+		await wait( POLL_INTERVAL );
 
-	const notice = document.querySelector( '.mock-notice-error' );
-	expect( notice.textContent ).toContain( 'Claude said no.' );
-	expect( notice.textContent ).toContain( 'The review could not complete.' );
-	expect( onComplete ).not.toHaveBeenCalled();
-	expect( warning() ).toBeNull();
-} );
+		const notice = document.querySelector( '.mock-notice-error' );
+		delete window.postqualityCommandLabels;
+		expect( notice.textContent ).toBe( sentence );
+		expect( notice.textContent ).not.toContain( 'Executions' );
+		expect( onComplete ).not.toHaveBeenCalled();
+		expect( warning() ).toBeNull();
+	}
+);
 
 test( 'nothing lands: within 3 minutes of the run, the warning names both addresses; Run Review enabled again', async () => {
 	await startRun( [ processing( gmt( NOW ) ) ] );

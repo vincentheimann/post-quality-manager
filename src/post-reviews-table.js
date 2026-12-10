@@ -68,7 +68,14 @@ import './post-reviews/style.css';
 
 const PER_PAGE = 20;
 // No `processing`: placeholders never form a post's latest status (5.4), so that filter would be empty.
-const STATUSES = [ 'ship', 'needs_revision', 'major_revision', STATUS_NONE ];
+// `error`: a failed run's own chip (bug 141).
+const STATUSES = [
+	'ship',
+	'needs_revision',
+	'major_revision',
+	'error',
+	STATUS_NONE,
+];
 const ORDERBYS = [ 'title', 'score', 'status', 'reviewed_at' ];
 
 /** URL ⇄ state defaults; a param at its default is dropped from the URL. */

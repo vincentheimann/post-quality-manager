@@ -133,3 +133,32 @@ test( 'a pending Review start keeps the last status; the button spins', () => {
 	expect( review.disabled ).toBe( true );
 	expect( review.dataset.spinning ).toBe( 'yes' );
 } );
+
+test( 'a failed post (bug 141): "Could not complete" with the score badge "—", not "0"', () => {
+	document.body.innerHTML = '<div id="root"></div>';
+	act( () => {
+		root = createRoot( document.getElementById( 'root' ) );
+		root.render(
+			<FixNextQueue
+				items={ [
+					{
+						...row( 5, [] ),
+						latest_status: 'error',
+						latest_score: null, // GET /posts sends no score for a failed run
+					},
+				] }
+				canReview
+				isBusy={ () => false }
+				isStarting={ () => false }
+				onReview={ () => {} }
+				startError={ null }
+				onDismissStartError={ () => {} }
+			/>
+		);
+	} );
+
+	expect( rowParts( 0 ).badge ).toBe( 'Could not complete' );
+	expect(
+		document.querySelector( '.pqm-queue-row .pqm-score-badge' ).textContent
+	).toBe( '—' );
+} );

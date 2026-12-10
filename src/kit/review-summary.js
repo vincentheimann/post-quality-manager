@@ -13,7 +13,7 @@ import { Fragment } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { commandLabel } from './copy';
-import { isFailedRow, isObject } from './runs';
+import { failureMessage, isFailedRow, isObject } from './runs';
 import ScoreBadge from './score-badge';
 import StatusBadge from './status-badge';
 import './style.css';
@@ -100,20 +100,9 @@ export function RunningNote( { command } ) {
 }
 
 export function FailedNote( { row, command } ) {
-	const data = row.result_data;
-	const stored = isObject( data ) && data.error ? String( data.error ) : '';
-
 	return (
 		<Notice status="warning" isDismissible={ false }>
-			{ sprintf(
-				/* translators: 1: agent command label, e.g. "Review"; 2: stored error text or "No result was returned." */
-				__(
-					'%1$s could not complete: %2$s Check the n8n execution log, then try again.',
-					'postquality'
-				),
-				commandLabel( command ),
-				stored || __( 'No result was returned.', 'postquality' )
-			) }
+			{ failureMessage( command, row ) }
 		</Notice>
 	);
 }

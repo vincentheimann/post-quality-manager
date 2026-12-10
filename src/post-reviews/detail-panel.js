@@ -50,6 +50,7 @@ import ReviewSummary, {
 } from '../kit/review-summary';
 import {
 	canRender,
+	failureReason,
 	isConnected,
 	isFailedRow,
 	isGated,
@@ -317,6 +318,12 @@ function HistoryTab( { rows, editLink } ) {
 					<span className="pqm-muted">
 						{ row.reviewed_at_display || row.reviewed_at }
 					</span>
+					{ /* Bug 141: every failed run says why, Rewrite included. */ }
+					{ isFailedRow( row ) && failureReason( row ) && (
+						<span className="pqm-muted pqm-run-history-reason">
+							{ failureReason( row ) }
+						</span>
+					) }
 				</li>
 			) ) }
 		</ul>

@@ -1,6 +1,7 @@
 /**
  * FilterBar (story 5.3) — the mockup's filter row above the Post Reviews
- * table: status chips (All + four statuses, each with its facet count),
+ * table: status chips (All + four statuses, each with its facet count, and
+ * "Could not complete" while a post's latest run failed — bug 141),
  * the score-band select and the quota note riding right. Page-local:
  * nothing outside Post Reviews consumes it.
  *
@@ -21,8 +22,21 @@ const CHIP_STATUSES = [
 	'ship',
 	'needs_revision',
 	'major_revision',
+	'error',
 	STATUS_NONE,
 ];
+
+/**
+ * Bug 141 (owner, 2026-12-10): the failed-run chip shows only while a post
+ * counts there; the chips still add up to "All".
+ *
+ * @param {string}      chip   A CHIP_STATUSES entry.
+ * @param {Object|null} counts The `counts` block of GET /posts.
+ * @return {boolean} Whether the chip renders.
+ */
+function chipShown( chip, counts ) {
+	return 'error' !== chip || ( !! counts && counts.error > 0 );
+}
 
 /**
  * Score bands as `min_score` / `max_score` pairs; null = unbounded.
@@ -90,7 +104,9 @@ export default function FilterBar( {
 				role="group"
 				aria-label={ __( 'Filter by status', 'postquality' ) }
 			>
-				{ CHIP_STATUSES.map( ( chip ) => {
+				{ CHIP_STATUSES.filter( ( chip ) =>
+					chipShown( chip, counts )
+				).map( ( chip ) => {
 					const pressed = chip === status;
 					const count = counts ? counts[ chip || 'all' ] : undefined;
 
