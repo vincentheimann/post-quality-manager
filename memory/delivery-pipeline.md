@@ -1,6 +1,6 @@
 ---
 name: delivery-pipeline
-description: 3.0.0 released 2026-10-08 via release-please (first release; cut ahead of entries 4.2–4.7 and story 15); epic-delivery-pipeline (CAP-1…CAP-7) continues into the next release; WordPress.org listing is backlog story 38
+description: 3.0.0 released 2026-10-08 via release-please (first release; cut ahead of entries 4.2–4.7 and story 15); epic-delivery-pipeline (CAP-1…CAP-7) continues into the next release; WordPress.org: story 38 (the listing, done 2026-12-10, approved as postquality), story 95 (the directory's rules) and story 96 (the SVN deploy)
 metadata:
   type: project
 ---
@@ -90,7 +90,7 @@ Built by story 4.1 (tracer bullet, 2026-10-08):
   - So the release's own scan is the only gate.
 - **Known gap (Decision 4).** The upload form's header checks are not repeated on the Free build. The Free check's PHP comparison drops comments, so the header comment's fields after the re-print are checked only for `Version`.
 
-The WordPress.org listing is backlog story 38, and its SVN deploy is story 96 (below; story 38's AC7 until the split of 2026-10-29). Story 38 came after story 10 (identity — done 2026-10-08, see [[naming]]; story 41 assets and copy sweep; story 15; also needs this epic). Entry 4.6 (text domain) is unblocked: the slug `post-quality-manager` is confirmed (superseded 2026-12-07: the slug and text domain are `postquality`, story 154, ADR 0019). The listing's review rules — readme.txt with External services disclosure, GPL and human-readable code, no trademarks in the name, Plugin Check clean — are in story 38's ticket.
+WordPress.org distribution is three backlog stories: story 38, the listing (done 2026-12-10, approved as `postquality`); story 95, the directory's rules the Free build meets; story 96, the SVN deploy (below; story 38's AC7 until the split of 2026-10-29). Story 38 came after story 10 (identity — done 2026-10-08, see [[naming]]; story 41 assets and copy sweep; story 15; also needs this epic). Entry 4.6 (text domain) is unblocked: the slug `post-quality-manager` is confirmed (superseded 2026-12-07: the slug and text domain are `postquality`, story 154, ADR 0019). The listing's review rules — readme.txt with External services disclosure, GPL and human-readable code, no trademarks in the name, Plugin Check clean — are in story 38's ticket.
 
 **WordPress.org deploy (story 96, built 2026-12-08; it merged in plan mode; story 38's listing approved 2026-12-10 under `postquality`, not yet deployed):**
 - **When it runs.** `release.yml`'s last job, `wporg` (`needs: [release-please, package]`), has the `if` `!cancelled() && needs.package.result == 'success' && (release push with release_created, or dispatch naming wporg_version)`. So it never runs on a cancelled run, and always needs a green `package`: on a release that means only for a published release whose Free build check passed. A manual dispatch passes the input `wporg_version`, with a boolean `wporg_dry_run` ticked by default. The condition holds a status function, so GitHub applies no default `success()` and a skipped `release-please` does not skip the job (GitHub docs, `expressions.md`: "A default status check of `success()` is applied unless you include one of these functions"; read 2026-12-08, story 96's review).
