@@ -3,7 +3,7 @@ title: 'The setup guide and first-run notices follow what is set up'
 type: 'bugfix'
 ticket: '144'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'e08ce74038433af447f17b2b007ffdc42d29e8b8'
 route: 'full'
 route_source: 'auto'
@@ -80,6 +80,8 @@ context: ['{project-root}/AGENTS.md', '{project-root}/docs/brand.md']
 - Decision (build): the open re-read runs in the `.pqm-open-setup` click handler before `setPending()`; a failed read opens on the state the dialog already has (no new error path). The mount read is kept (the `postquality_setup=1` auto-open and the page's first click both need a state).
 - Side effect, wanted: `workflow_page_state()['has_result']` reads the same Review-only `has_result()`, so the n8n Workflow page's state 4 offers "Open Post Reviews" (and "Finish setting up") only after a Review, not after a Score.
 - Tests (each new row and test fails with the production files reverted to e08ce74, checked by stashing them): `setup-harness.php` (stub rows carry a command; Rewrite-only, score-only, score beside failed/processing Review rows; nine settings-elsewhere rows + Skip; the old "any non-failed result counts" row inverted), `render-matrix-harness.php` (notices per screen for no URL, the Free variant, `setup_attention` per problem and role; three "Finish setting up" rows from settings), `n8n-managed-harness.php` + `started_over()` (progress deleted on remove and keep, guide and page on the key's state, 409 leaves it), `rest-posts-harness.php` (`setup_attention` field, per-user dismissal Admin vs Editor, old option ignored, the Dismiss handler's nonce/cap/user-meta write), `free-build-harness.php`, `caps-harness.php`, `stored-names-harness.php`; JS `dashboard-onboarding` (2), `setup-provision` (Next steps outside the list and m = entries; open re-read after Start over; the first-review line names the step; three read counts +1 for the open re-read), `setup-config` (6 entries, settings-done steps), `setup-first-review` (2). `n8n-connection.test.js` needed no change (its Start over tests mock the island only).
+- Local walk (agent, at the owner's request, 2026-12-10; the showcase on WordPress 7.2, the Pro build of main 2e08b8d, unlicensed; n8n calls answered by a `pre_http_request` filter, nothing left the PC): AC1 Start over → 200, progress gone, GET /setup `complete=false`, no manual choice, page on the key's state ("Connected to n8n"), welcome notice back off the Dashboard; no map → 409, progress untouched. AC2 a Blog Profile preset + schedule on, no ticks → those steps done, "Finish setting up: Editorial Standards". AC3 score-only → not complete; a Review → complete. AC4 outdated workflow → the one yellow notice on the Dashboard (headless Edge), `setup_attention=true`; Free variant → info notice off the Dashboard, `setup_attention=false`; no URL → no Dashboard notice. AC5 headless Edge: 5 entries, "Step 5 of 5", "Next steps" outside the `<ol>`. AC6 Dismiss stores the admin's own meta only, bad nonce stores nothing, no site option; whether the nudge shows needs a licensed site (not reached; the harness row covers the Editor). `debug.log`: nothing from the plugin. Restore: three comparisons "same".
+- Done (owner, 2026-12-10): merged in #104; the owner asked the agent to check it itself; the Local walk above passed every reachable row.
 
 ## Plan Change Log
 
