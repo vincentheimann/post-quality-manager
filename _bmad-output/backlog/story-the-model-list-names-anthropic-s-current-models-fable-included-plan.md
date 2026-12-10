@@ -3,7 +3,7 @@ title: "The model list names Anthropic's current models, Fable included"
 type: 'feature'
 ticket: 164
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'da71b41874c2d80e1857aa5f692952393e5f7c1b'
 route: 'full'
 route_source: 'auto'
