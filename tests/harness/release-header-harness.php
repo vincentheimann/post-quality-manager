@@ -606,7 +606,7 @@ check('the guard, whole: one line that fails unless the results file holds a FIL
     '          grep -qE \'^(FILE: |Success: )\' "$RUNNER_TEMP/plugin-check-results.txt" || { echo "::error::Plugin Check did not report: no result and no Success line (story 131)"; exit 1; }',
 ]);
 
-// package: after a green build and scan, the tag, the Free build by ID, its digest, then bug 136's publish step.
+// package: after a green build and scan, the tag, the Free build by ID, its digest, the attestation (story 161), then bug 136's publish step.
 check("the package job's head, whole: needs release-please, build and scan, the if, contents: write, and story 161's id-token: write and attestations: write", $job_head($publish_job) === [
     '    name: Publish the release',
     '    needs: [release-please, build, scan]',
