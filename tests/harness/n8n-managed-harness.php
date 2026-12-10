@@ -765,6 +765,25 @@ managed([], $elsewhere + $report);
 $r = start_over(false);
 check('other instance, keep: the clears done, zero calls (the map\'s ids never reach the connected instance), the password revoked', calls() === [] && started_over()
     && $r['message'] === REMOVED_HERE && $GLOBALS['tw']['app_revoked'] === [[7, 'app-uuid']]);
+// Bug 144: Start over clears the setup guide's progress, the completion, the ticks and the Set up by hand choice with it.
+$progress = [POSTQUALITY_SETUP_OPTION => ['steps' => ['connect' => true, 'profile' => true], 'complete' => true, 'manual' => true]];
+foreach ([true => 'remove', false => 'keep'] as $remove => $label) {
+    managed($remove ? [INACTIVE, DELETED, DELETED, DELETED, DELETED] : [], [PostQuality_N8n::SETUP_OPTION => pro_map(1)] + $report + $progress);
+    $r = start_over((bool) $remove);
+    $s = PostQuality_REST_API::get_setup_callback()->get_data();
+    check("bug 144, $label, a set-up site that once chose Set up by hand (progress complete, manual, ticks): the progress option deleted",
+        started_over() && !isset($GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION]) && $r['message'] === ($remove ? REMOVED_BOTH : REMOVED_HERE));
+    check('... the guide: not complete, no n8n step done but the passing key\'s, the key path (no choice left), the first review open',
+        $s['complete'] === false && $s['manual'] === false && $s['manual_reason'] === null
+        && array_slice($s['steps'], 0, 4, true) === ['n8n' => true, 'provision' => false, 'manual' => false, 'review' => false]
+        && postquality_setup_complete() === false);
+    check('... the n8n Workflow page lands on the key\'s state (2, connected), the same path as the guide, not state 3 "Setting up by hand."',
+        state_of($r['status_html']) === 'connected');
+}
+connected([], $progress);
+$GLOBALS['tw']['writes'] = [];
+check('bug 144, no map: 409, the progress untouched', refused(start_over(true), 'pqm_workflow_not_managed', 409) && refused(start_over(false), 'pqm_workflow_not_managed', 409)
+    && $GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION] === $progress[POSTQUALITY_SETUP_OPTION] && $GLOBALS['tw']['writes'] === []);
 connected([]);
 $GLOBALS['tw']['writes'] = [];
 check('no map: 409 pqm_workflow_not_managed, nothing written, either way', refused(start_over(true), 'pqm_workflow_not_managed', 409)

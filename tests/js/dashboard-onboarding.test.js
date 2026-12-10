@@ -3,6 +3,8 @@
  * notice (src/dashboard.js) shows only before any run was made (owner,
  * 2026-12-10). A site whose every run failed (a bad API key) has made
  * runs: it gets the "Could not complete" tile, not the onboarding notice.
+ * Bug 144: one first-run message — while GET /dashboard says the yellow
+ * welcome notice prints above the app (`setup_attention`), this one stays away.
  * The WordPress-provided externals (api-fetch, components, url) are not
  * installed here: they are mocked.
  */
@@ -86,8 +88,9 @@ let root;
  *
  * @param {Array}  items  GET /posts items.
  * @param {Object} counts Its counts block.
+ * @param {Object} dash   GET /dashboard fields to change.
  */
-async function mount( items, counts ) {
+async function mount( items, counts, dash = {} ) {
 	document.body.innerHTML = '<div id="root"></div>';
 	apiFetch.mockReset();
 	apiFetch.mockImplementation( ( { path } ) =>
@@ -98,8 +101,10 @@ async function mount( items, counts ) {
 						trend: [],
 						connected: true,
 						can_manage_settings: true,
+						setup_attention: false,
 						cron_nudge: false,
 						feedback: { dismissed: true, environment: [] },
+						...dash,
 					}
 				: {
 						items,
@@ -159,4 +164,30 @@ test( 'every run failed (bug 141): no onboarding notice, the "Could not complete
 	expect( document.querySelector( '.pqm-tiles' ).textContent ).toContain(
 		'Could not complete'
 	);
+} );
+
+const NOTHING_RUN = {
+	all: 2,
+	ship: 0,
+	needs_revision: 0,
+	major_revision: 0,
+	error: 0,
+	none: 2,
+};
+
+test( 'bug 144: the workflow needs attention (setup_attention): the yellow notice above the app is the one first-run message, no onboarding notice', async () => {
+	await mount( [ row( 1 ), row( 2 ) ], NOTHING_RUN, {
+		setup_attention: true,
+	} );
+
+	expect( document.body.textContent ).not.toContain( ONBOARDING );
+	expect( document.querySelector( '.mock-notice-info' ) ).toBeNull();
+} );
+
+test( 'bug 144: the Free variant on Pro (setup_attention false, nothing run): the onboarding notice shows', async () => {
+	await mount( [ row( 1 ), row( 2 ) ], NOTHING_RUN, {
+		setup_attention: false,
+	} );
+
+	expect( document.body.textContent ).toContain( ONBOARDING );
 } );

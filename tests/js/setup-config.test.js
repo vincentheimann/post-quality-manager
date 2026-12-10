@@ -192,6 +192,32 @@ describe( 'Setup dialog configuration steps', () => {
 	test( 'a completed site resumes at the open Blog Profile step', async () => {
 		await openDialog( completedState() );
 		expect( heading() ).toBe( 'Step 4 of 6: Choose your Blog Profile' );
+		// Bug 144: the list holds the 6 steps the heading counts; "Next steps" sits below it.
+		expect( document.querySelectorAll( '.pqm-setup-nav li' ) ).toHaveLength(
+			6
+		);
+		expect(
+			document.querySelector( '.pqm-setup-nav' ).textContent
+		).not.toContain( 'Next steps' );
+		expect( document.querySelector( '.pqm-setup-next' ).textContent ).toBe(
+			'Next steps'
+		);
+	} );
+
+	test( 'bug 144: configuration steps GET /setup reads as done (set in Settings) show done; the dialog resumes past them', async () => {
+		await openDialog(
+			completedState( {
+				steps: {
+					...completedState().steps,
+					profile: true,
+					schedule: true,
+				},
+			} )
+		);
+		expect( heading() ).toBe( 'Step 5 of 6: Set your Editorial Standards' );
+		expect(
+			document.querySelector( '.pqm-setup-nav' ).textContent
+		).toContain( 'Done: Choose your Blog Profile' );
 	} );
 
 	test( 'Skip ticks the step, writes no setting and moves on', async () => {

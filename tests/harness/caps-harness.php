@@ -482,6 +482,9 @@ check('uninstall without a setup map: no Application Password revoked, every opt
     && in_array('postquality_n8n_setup', $GLOBALS['tw_option_deletes'], true) && in_array('postquality_n8n_provisioning', $GLOBALS['tw_option_deletes'], true));
 check('uninstall deletes the postquality_monthly_usage meta for all users',
     in_array(['user', 0, 'postquality_monthly_usage', '', true], $GLOBALS['tw_metadata_deletes'], true));
+check('bug 144: uninstall deletes the per-user nudge dismissal (postquality_cron_nudge_dismissed user meta) for all users; the old option stays in the list above',
+    in_array(['user', 0, 'postquality_cron_nudge_dismissed', '', true], $GLOBALS['tw_metadata_deletes'], true)
+    && in_array('postquality_cron_nudge_dismissed', $GLOBALS['tw_option_deletes'], true));
 check('uninstall strips every cap of either prefix from every role', array_filter(array_map(
     static fn($role) => array_filter(array_keys($role->capabilities), static fn($c) => preg_match('/^(pqm|postquality)_/', $c)),
     $GLOBALS['tw']['roles'])) === []);

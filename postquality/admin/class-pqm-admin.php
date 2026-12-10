@@ -122,6 +122,38 @@ class PostQuality_Admin
         );
     }
 
+    /**
+     * Which welcome notice this viewer gets, by the n8n Workflow page's state
+     * (bug 129): '' for none — the viewer cannot open that page
+     * (postquality_manage_settings) or the setup is complete (story 36; a
+     * site already connected and receiving Review results counts as set
+     * up). The Free variant on Pro reads as set up (bug 144): it runs Review
+     * and Takeaways, so it does not block the first review; the n8n Workflow
+     * page still tells the owner to update it.
+     */
+    private static function welcome_state(): string
+    {
+        if (!current_user_can('postquality_manage_settings') || postquality_setup_complete()) {
+            return '';
+        }
+
+        $page = self::workflow_page_state();
+
+        return $page['state'] === 'needs-attention' && $page['problem'] === 'free' ? 'set-up' : $page['state'];
+    }
+
+    /**
+     * Whether the yellow "needs attention" welcome notice prints on the
+     * Dashboard for this viewer (bug 144): a problem that blocks the first
+     * review (a failed or mis-wired check, an outdated workflow). The one
+     * test behind the notice there and GET /dashboard's `setup_attention`,
+     * which keeps the app's own first-run notice away while it shows.
+     */
+    public static function setup_attention(): bool
+    {
+        return self::welcome_state() === 'needs-attention';
+    }
+
     public static function admin_notices(): void
     {
         $screen = get_current_screen();
@@ -134,26 +166,22 @@ class PostQuality_Admin
             return;
         }
 
-        // The banner routes to the Admin-only Workflow page — only users who
-        // can act on it (postquality_manage_settings) should see it.
-        if (!current_user_can('postquality_manage_settings')) {
+        $state = self::welcome_state();
+        if ($state === '') {
             return;
         }
 
-        // Shown until the setup is complete (story 36); a site that was
-        // already connected and receiving results counts as set up.
-        if (postquality_setup_complete()) {
+        // Bug 144: the Dashboard shows one first-run message. Its own
+        // Connect card and first-review prompt speak there; this notice
+        // prints there only for a problem that blocks the first review
+        // (setup_attention()'s test, which GET /dashboard reports to the app).
+        if (str_ends_with($screen->id, 'postquality-dashboard') && $state !== 'needs-attention') {
             return;
         }
 
         // Bug 129: once a URL is saved, the notice follows the n8n Workflow
         // page's own state: the first review next, or the fix on that page.
-        $state = self::workflow_page_state()['state'];
         if ($state === 'set-up') {
-            // The Dashboard's own prompt names the first review there.
-            if (str_ends_with($screen->id, 'postquality-dashboard')) {
-                return;
-            }
             printf(
                 '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
                 esc_html__('Welcome to PostQuality Content Review Manager! Your webhook URL is saved: run your first review next.', 'postquality'),
@@ -680,7 +708,8 @@ class PostQuality_Admin
     /**
      * Dashboard shell (story 5.6). The scheduled-reviews nudge's Dismiss
      * link (URL from GET /dashboard) lands here: the dismissal is persisted
-     * before the app fetches, so the nudge is gone on that same load.
+     * before the app fetches, so the nudge is gone on that same load. It is
+     * this user's own (bug 144): the others who manage agents still see it.
      */
     public static function render_dashboard_app(): void
     {
@@ -689,7 +718,7 @@ class PostQuality_Admin
                 && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'] ?? '')), 'postquality_dismiss_cron_nudge')
                 && current_user_can('postquality_manage_agents')
             ) {
-                update_option('postquality_cron_nudge_dismissed', 1, false);
+                update_user_meta(get_current_user_id(), PostQuality_REST_API::CRON_NUDGE_META, 1);
             }
         }
 
@@ -1827,15 +1856,16 @@ class PostQuality_Admin
     }
 
     /**
-     * The setup dialog's configuration steps not yet saved or skipped (story
-     * 55 ticks them in the setup progress), by name, in the dialog's order;
-     * scheduled reviews only on the Pro build (the Free dialog has no such step).
+     * The setup dialog's configuration steps not yet done (saved or skipped
+     * in the guide, or set in Settings: postquality_setup_steps_done(), bug
+     * 144), by name, in the dialog's order; scheduled reviews only on the
+     * Pro build (the Free dialog has no such step).
      *
      * @return string[]
      */
     private static function open_setup_steps(): array
     {
-        $steps = (array) (get_option(POSTQUALITY_SETUP_OPTION, [])['steps'] ?? []);
+        $steps = postquality_setup_steps_done();
         $names = [
             'profile'   => __('Blog Profile', 'postquality'),
             'standards' => __('Editorial Standards', 'postquality'),

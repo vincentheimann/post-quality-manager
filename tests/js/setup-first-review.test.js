@@ -356,3 +356,19 @@ test( 'no URL in state: the sentence leaves out the URL clause, never a blank ad
 	expect( text ).not.toMatch( /to\s*;/ );
 	expect( text ).toContain( 'Test again' );
 } );
+
+/* Bug 144: no copy names a step number no path has — the not-connected line names the path's URL step. */
+test( 'not connected: the line names the step that saves the URL, never a step number', async () => {
+	await mount( {}, { connected: false, urlStep: 'Set up the workflow' } );
+	expect( warning().textContent ).toBe(
+		'Save the production URL in the “Set up the workflow” step first — the review is sent to it.'
+	);
+	expect( warning().textContent ).not.toMatch( /step \d/ );
+} );
+
+test( 'not connected, no step title given: the line names no step', async () => {
+	await mount( {}, { connected: false } );
+	expect( warning().textContent ).toBe(
+		'Save the production URL first — the review is sent to it.'
+	);
+} );

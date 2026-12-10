@@ -392,6 +392,16 @@ describe( 'Setup dialog n8n steps (entry 6)', () => {
 		expect( button( 'Set up by hand instead' ) ).toBeDefined();
 		expect( nav() ).toContain( 'Set up the workflow' );
 		expect( nav() ).not.toContain( 'Set up by hand' );
+		// Bug 144: the first review, no URL yet, names the path's step, no step number.
+		await act( async () => {
+			navButton( 'Run your first review' ).click();
+		} );
+		expect(
+			document.querySelector( '.pqm-setup-step .mock-notice-warning' )
+				.textContent
+		).toBe(
+			'Save the production URL in the “Set up the workflow” step first — the review is sent to it.'
+		);
 	} );
 
 	test( 'the island passes: the state re-read, Connect your n8n is done, Next leads to Set up the workflow', async () => {
@@ -797,12 +807,13 @@ describe( 'Setup dialog n8n steps (entry 6)', () => {
 		expect( refreshed ).toEqual( [] );
 	} );
 
-	test( 'the guided setup refused after the page stored the choice behind the dialog (its GET /setup still the key path): re-read, on Set up by hand, the cause kept, no page refresh', async () => {
+	test( 'the guided setup refused after the page stored the choice behind the dialog (its mount read still the key path): re-read, on Set up by hand, the cause kept, no page refresh', async () => {
 		const refreshed = refreshRequests();
 		await openDialog(
 			siteState(),
 			{
-				// The mount's read answers the key path; the page's own link stored the choice since.
+				// The mount's read answers the key path; the page's own link stored the choice since
+				// (the open's re-read, bug 144, and the refusal's re-read both see it).
 				[ `GET ${ SETUP }` ]: () =>
 					setupReads() > 1 ? choiceSite() : siteState(),
 				[ `POST ${ SETUP }` ]: {
@@ -814,7 +825,7 @@ describe( 'Setup dialog n8n steps (entry 6)', () => {
 		expect( posts() ).toEqual( [
 			{ path: SETUP, method: 'POST', data: { manual: false } },
 		] );
-		expect( setupReads() ).toBe( 2 );
+		expect( setupReads() ).toBe( 3 );
 		expect( heading() ).toBe( 'Step 1 of 5: Set up by hand' );
 		expect(
 			document.querySelector( '.pqm-setup-step > .mock-notice-error' )
@@ -951,6 +962,93 @@ describe( 'Setup dialog n8n steps (entry 6)', () => {
 		expect( nav() ).toContain( 'Done: Set up by hand' );
 		expect( nav() ).toContain( 'Done: Run your first review' );
 		expect( nav() ).not.toContain( 'Connect your n8n' );
+		// Bug 144: "Next steps" is a block below the step list, not one of its entries.
+		const entries = [
+			...document.querySelectorAll( '.pqm-setup-nav li' ),
+		].map( ( el ) => el.textContent );
+		expect( entries ).not.toContain( 'Next steps' );
+		expect(
+			document.querySelector( '.pqm-setup-nav + .pqm-setup-next' )
+				.textContent
+		).toBe( 'Next steps' );
+		// "Step n of m": m is the number of entries in the list (5 on the manual path).
+		expect( entries ).toHaveLength( 5 );
+		await act( async () => {
+			navButton( 'Set up by hand' ).click();
+		} );
+		expect( heading() ).toBe( 'Step 1 of 5: Set up by hand' );
+		await act( async () => {
+			navButton( 'Run your first review' ).click();
+		} );
+		expect( heading() ).toBe( 'Step 2 of 5: Run your first review' );
+	} );
+
+	test( 'bug 144: a double click on the page button while the open re-read runs: the button busy, one read, one open', async () => {
+		let answer;
+		const held = new Promise( ( resolve ) => ( answer = resolve ) );
+		await openDialog( siteState(), {
+			// The mount's read answers at once; the open's read is held.
+			[ `GET ${ SETUP }` ]: () =>
+				setupReads() > 1 ? held : siteState(),
+		} );
+		const pageButton = document.querySelector( '.pqm-open-setup' );
+		expect( pageButton.getAttribute( 'aria-busy' ) ).toBe( 'true' );
+		expect( document.querySelector( '.mock-modal' ) ).toBeNull();
+		await act( async () => {
+			pageButton.click();
+		} );
+		expect( setupReads() ).toBe( 2 );
+		await act( async () => {
+			answer( siteState() );
+		} );
+		expect( pageButton.hasAttribute( 'aria-busy' ) ).toBe( false );
+		expect( document.querySelectorAll( '.mock-modal' ) ).toHaveLength( 1 );
+		expect( heading() ).toBe( 'Step 1 of 6: Connect your n8n' );
+		expect( setupReads() ).toBe( 2 );
+	} );
+
+	test( 'bug 144: a failed open re-read: the busy mark removed, the dialog opens on the state it has', async () => {
+		await openDialog( siteState(), {
+			[ `GET ${ SETUP }` ]: () =>
+				setupReads() > 1
+					? { reject: { message: 'Network down.' } }
+					: siteState(),
+		} );
+		expect(
+			document
+				.querySelector( '.pqm-open-setup' )
+				.hasAttribute( 'aria-busy' )
+		).toBe( false );
+		expect( heading() ).toBe( 'Step 1 of 6: Connect your n8n' );
+	} );
+
+	test( 'bug 144: the dialog re-reads GET /setup when it opens — after a Start over behind it, no n8n step done, the key path', async () => {
+		const started = siteState( {
+			n8n: PASSING,
+			steps: { ...siteState().steps, n8n: true },
+		} );
+		await openDialog(
+			provisionedSite( {
+				complete: true,
+				steps: {
+					...provisionedSite().steps,
+					review: true,
+				},
+			} ),
+			{
+				// The mount read the finished setup; Start over ran since.
+				[ `GET ${ SETUP }` ]: () =>
+					setupReads() > 1
+						? started
+						: provisionedSite( { complete: true } ),
+			}
+		);
+		expect( setupReads() ).toBe( 2 );
+		expect( heading() ).toBe( 'Step 2 of 6: Set up the workflow' );
+		expect( nav() ).toContain( 'Done: Connect your n8n' );
+		expect( nav() ).not.toContain( 'Done: Set up the workflow' );
+		expect( nav() ).not.toContain( 'Done: Run your first review' );
+		expect( document.querySelector( '.pqm-setup-next' ) ).toBeNull();
 	} );
 
 	test( 'hand-made, the ping after a by-hand paste failed: Set up by hand open, with the paste-URL body', async () => {
@@ -976,11 +1074,11 @@ describe( 'Setup dialog n8n steps (entry 6)', () => {
 		await act( async () => {
 			navButton( 'Connect your n8n' ).click();
 		} );
-		expect( setupReads() ).toBe( 1 );
+		expect( setupReads() ).toBe( 2 ); // the mount's and the open's (bug 144)
 		await act( async () => {
 			document.querySelector( '.pqm-n8n-forget' ).click();
 		} );
-		expect( setupReads() ).toBe( 2 );
+		expect( setupReads() ).toBe( 3 );
 		expect( heading() ).toBe( 'Step 1 of 6: Connect your n8n' );
 		expect( nav() ).not.toContain( 'Done: Connect your n8n' );
 		expect( nav() ).toContain( 'Done: Set up the workflow' );
@@ -1112,6 +1210,6 @@ describe( 'The dialog and the page (story 67): opened from the status block, eve
 			refreshed
 		);
 		expect( refreshed ).toHaveBeenCalledTimes( 1 );
-		expect( setupReads() ).toBe( 2 );
+		expect( setupReads() ).toBe( 3 ); // the mount's, the open's (bug 144) and the connection's
 	} );
 } );

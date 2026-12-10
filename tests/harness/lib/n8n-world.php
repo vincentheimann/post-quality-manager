@@ -687,10 +687,11 @@ function start_over(bool $remove) {
     $GLOBALS['replies'][] = $r instanceof WP_Error ? json_encode([$r->code, $r->message, $r->data]) : json_encode($r->get_data());
     return $r instanceof WP_Error ? $r : $r->get_data();
 }
-/** The site after a start over: no map, no report, the URL '' and the token kept, the key stored. */
+/** The site after a start over: no map, no report, no setup progress (bug 144), the URL '' and the token kept, the key stored. */
 function started_over(): bool {
     $o = $GLOBALS['tw']['options'];
-    return !isset($o[PostQuality_N8n::SETUP_OPTION]) && !isset($o['postquality_workflow_version_seen']) && ($o['postquality_settings']['n8n_webhook_url'] ?? null) === ''
+    return !isset($o[PostQuality_N8n::SETUP_OPTION]) && !isset($o['postquality_workflow_version_seen']) && !isset($o[POSTQUALITY_SETUP_OPTION])
+        && ($o['postquality_settings']['n8n_webhook_url'] ?? null) === ''
         && ($o['postquality_settings']['webhook_token'] ?? null) === TOKEN && ($o[PostQuality_N8n::OPTION]['api_key'] ?? null) === KEY;
 }
 
