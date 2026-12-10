@@ -3,7 +3,7 @@ title: "postquality.com sells Pro: every buy link opens Freemius's live checkout
 type: 'feature'
 ticket: '92'
 created: '2026-12-10'
-status: 'built'
+status: done
 route: 'oneshot'
 route_source: 'auto'
 review: 'quick'
@@ -32,7 +32,10 @@ context: []
 - Gap found by the builds: the flag does not reach `support.md`, which still says the plugin is not in the directory yet and links the GitHub download. Owner, 2026-12-10: fix it in story 92: the plugin's `docs/policies/support.md` rewritten for the listed state first, then copied to the site on the same PR #22.
 - Review patches: site 48299a5f1b9352cc075180d62f771441489fd784 (Free support switches with the flag on the home Free card, the pricing Support row and the docs bug FAQ; site README Launch flag), plugin 3ce47e971a967e2d16c378644894379df2210f7a (README Help line, distribution.md rows Product name and Slug); pre-launch build of index, pricing and docs byte-identical to main's. Plugin policy commit eb6456dcd5e24820b72314800bfca7562b515d71, site copy 4330c5548fa99c9963f1db5ea0ea8ba65c0e4464.
 - Freemius, owner's browser agent 2026-12-10: 4.0.9 Released, slugs `postquality` / `postquality-premium`, title PostQuality Content Review Manager (G1, G2 met); 4.0.8, 4.0.7, 4.0.6, 4.0.0 set to Unreleased at the owner's request. Criterion 2 passed before the merge (owner's browser agent, 2026-12-10; the links do not depend on the site): all nine show "PostQuality Content Review Manager", plan Pro, the pack's sites, annual payment, 49 / 99 / 199 in the link's currency, no sandbox marker (`isSandbox = false` read on link 9); seen besides: the 5-site discount line (kept 2026-10-28), an Unlimited upgrade offer, card only on CHF (PayPal on USD and EUR), CHF written "Fr". Store title and the two sender labels renamed Post Quality → PostQuality the same day, DKIM still verified (row Store settings).
-- After the merge (owner, hitl): criterion 2 (nine links, live mode, PostQuality name), criterion 3 (pricing page = JSON-LD offers = dashboard), criterion 5 (one live purchase, method still open: 100 % single-use coupon or a real purchase refunded within 14 days; license, coupon, payment removed afterwards, chore 81), criterion 6 (revert = `launched: false`, proven by building both states locally before the merge).
+- Merged 2026-12-10 by the owner: postquality.com#22 (site main d4e5f1f) and plugin #94. Live site read the same day after the Pages deploy: criterion 1 passed (nine buy links with their pricing IDs and currencies, 49 / 99 / 199 in USD, EUR, CHF, no interest email on the pricing page); criterion 3 passed (pricing page 49 / 99 / 199, JSON-LD offers Free 0 and Pro 1-site 49 in USD, EUR, CHF, the checkouts' amounts read from the dashboard's pricing the same day); criterion 4 passed (version line "Version 4.0.9, updated 2026-12-07, tested up to WordPress 7.1.5", What's new → the v4.0.9 release, Install from WordPress.org → the listing); support page in the listed state, Free support → the WordPress.org forum, no third-party script; no "Post Quality" with a space on any of the ten live pages.
+- Criterion 5 waived by the owner (2026-12-10, "skip the purchase"): no live purchase; criterion 2's live-checkout read before the merge and story 44's sandbox purchase of 2026-10-28 stand as the proof.
+- Criterion 6: the revert stays `launched: false` in the site's `_config.yml`; the pre-launch build was checked before the merge (no checkout link).
+- The listing's "Tested up to" stays 7.1.5 until the next release carries main's readme (7.2) (owner, 2026-12-10); at that release the site's `tested_up_to`, `version`, `version_date` and `changelog_url` move with it.
 
 ## Review Triage Log
 
