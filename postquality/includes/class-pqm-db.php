@@ -165,17 +165,19 @@ class PostQuality_DB {
     }
 
     /**
-     * Whether any real result has come back from n8n (story 36: the setup
-     * counts as complete) — a stored row that is neither the `processing`
-     * placeholder, nor a failed run (`error`, or the template's empty-status
-     * fallback). Any command and any template version count.
+     * Whether a Review result has come back from n8n (story 36: the setup
+     * counts as complete) — a stored `review` row that is neither the
+     * `processing` placeholder, nor a failed run (`error`, or the template's
+     * empty-status fallback). Any template version counts; another
+     * command's result (a `score`, a Rewrite confirmation) never does
+     * (bug 144), as the review lists read only `review` rows.
      */
     public static function has_result(): bool {
         global $wpdb;
         $table = self::table_name();
 
         // phpcs:ignore WordPress.DB.PreparedSQL
-        return (bool) $wpdb->get_var( "SELECT 1 FROM {$table} WHERE status NOT IN ('', 'processing', 'error') LIMIT 1" );
+        return (bool) $wpdb->get_var( "SELECT 1 FROM {$table} WHERE command = 'review' AND status NOT IN ('', 'processing', 'error') LIMIT 1" );
     }
 
     /**

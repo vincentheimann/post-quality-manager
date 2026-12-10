@@ -383,6 +383,11 @@ check('set up, results, nothing ticked: "Finish setting up: Blog Profile, Editor
     $built_free ? str_contains(PostQuality_Admin::render_workflow_body(), 'Finish setting up: Blog Profile, Editorial Standards</button>') : !str_contains(PostQuality_Admin::render_workflow_body(), 'Finish setting up'));
 $GLOBALS['tw']['options']['postquality_setup_progress'] = ['steps' => ['profile' => true, 'standards' => true], 'complete' => true];
 check('... profile and standards ticked: the link is gone (schedule is no Free step)', !str_contains(PostQuality_Admin::render_workflow_body(), 'Finish setting up'));
+// Bug 144: settings saved in Settings count without a tick; the stripped helper has no schedule step.
+$GLOBALS['tw']['options']['postquality_setup_progress'] = ['steps' => [], 'complete' => true];
+$GLOBALS['tw']['options']['postquality_settings'] = ['blog_profile' => 'food', 'brand_voice_preset' => 'direct', 'cron_enabled' => true] + $GLOBALS['tw']['options']['postquality_settings'];
+check('bug 144: a Blog Profile and Editorial Standards preset saved in Settings, nothing ticked: the link is gone; the helper names profile and standards only',
+    !str_contains(PostQuality_Admin::render_workflow_body(), 'Finish setting up') && postquality_setup_steps_done() === ['profile' => true, 'standards' => true]);
 $wpdb->has_result = null;
 $GLOBALS['tw']['options'] = $options_before;
 postquality_record_workflow_version(POSTQUALITY_WORKFLOW_VERSION, 'test', 'pro');

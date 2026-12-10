@@ -780,6 +780,13 @@ $page = $render_workflow([], $current + [POSTQUALITY_SETUP_OPTION => ['steps' =>
 check('... profile and schedule ticked: only Editorial Standards named', !$built_here || str_contains($block_of($page), $finish('Editorial Standards')));
 $page = $render_workflow([], $current + [POSTQUALITY_SETUP_OPTION => ['steps' => ['profile' => true, 'standards' => true, 'schedule' => true], 'complete' => true]]);
 check('... every step saved or skipped: the link is gone, Open Post Reviews and Test again only', !str_contains($page, 'Finish setting up') && !str_contains($page, 'pqm-open-setup') && $primaries($page) === 1);
+// Bug 144: settings saved in Settings (or migrated from 3.9.0) count without a tick.
+$page = $render_workflow(['blog_profile' => 'food', 'cron_enabled' => true], $current + [POSTQUALITY_SETUP_OPTION => ['steps' => [], 'complete' => true]]);
+check('... bug 144, a migrated site (Blog Profile preset, schedule on in Settings, no tick): only Editorial Standards named', !$built_here || str_contains($block_of($page), $finish('Editorial Standards')));
+$page = $render_workflow(['website_context' => 'Home automation.', 'brand_voice' => 'Short sentences.', 'cron_enabled' => true], $current);
+check('... bug 144, both Custom texts set and the schedule on, no progress record: the link is gone', !str_contains($page, 'Finish setting up') && $primaries($page) === 1);
+$page = $render_workflow(['blog_profile' => 'custom', 'website_context' => '', 'brand_voice_preset' => 'casual'], $current);
+check('... bug 144, Custom with an empty text is not set: Blog Profile and scheduled reviews named', !$built_here || str_contains($block_of($page), $finish('Blog Profile, scheduled reviews')));
 // The Free build (no scheduled-reviews step) is free-build-harness.php's row.
 $page = $render_workflow([], $current + [POSTQUALITY_SETUP_OPTION => ['steps' => [], 'complete' => true]]);
 check('... 4a (saved, not checked) and 4 without results carry no Finish link: the wizard is already the primary there', !str_contains($render_workflow([]), 'Finish setting up') && (($wpdb->has_result = null) === null) && !str_contains($render_workflow([], $current), 'Finish setting up'));
@@ -1293,9 +1300,13 @@ $link = 'href="/wp-admin/admin.php?page=postquality-workflow&postquality_setup=1
 $set_up_first = '<div class="notice notice-warning"><p>Welcome to PostQuality Content Review Manager! To start reviewing posts, set up the n8n workflow first — a guide walks you through it. <a ' . $link . '>Set up the workflow</a></p></div>';
 $first_review = '<div class="notice notice-info"><p>Welcome to PostQuality Content Review Manager! Your webhook URL is saved: run your first review next. <a href="/wp-admin/admin.php?page=postquality-dashboard">Open the Dashboard</a></p></div>';
 $needs_fix    = '<div class="notice notice-warning"><p>Welcome to PostQuality Content Review Manager! Your n8n workflow needs attention before your first review. <a href="/wp-admin/admin.php?page=postquality-workflow">See what to fix</a></p></div>';
+$GLOBALS['tw_screen'] = 'postquality_page_postquality-posts';
 $html = $notice_for($manager, ['n8n_webhook_url' => ''], []);
-check('fresh site: notice offers "Set up the workflow", linked to the auto-opening dialog (4.0.0\'s warning, unchanged)',
+check('fresh site (Post Reviews): notice offers "Set up the workflow", linked to the auto-opening dialog (4.0.0\'s warning, unchanged)',
     $html === $set_up_first);
+$GLOBALS['tw_screen'] = 'toplevel_page_postquality-dashboard';
+check('bug 144: fresh site, no URL (Dashboard): no notice, the Connect card speaks there; setup_attention false',
+    $notice_for($manager, ['n8n_webhook_url' => ''], []) === '' && PostQuality_Admin::setup_attention() === false);
 $passing = ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]];
 foreach (['postquality_page_postquality-posts' => 'Post Reviews', 'postquality_page_postquality-settings' => 'Settings'] as $screen_id => $screen_name) {
     $GLOBALS['tw_screen'] = $screen_id;
@@ -1312,20 +1323,47 @@ $problems = [
     'a failed check' => ['failed' => ['message' => 'n8n responded with 404.', 'at' => time()]],
     'a mis-wired workflow' => $passing['postquality_workflow_version_seen'] + ['miswired' => 'The Review node is not wired.'],
     'an outdated workflow' => ['version' => POSTQUALITY_WORKFLOW_VERSION - 1, 'via' => 'test', 'at' => time()],
-    'the Free variant on Pro' => $passing['postquality_workflow_version_seen'] + ['variant' => 'free'],
 ];
+/* The yellow notice's state as GET /dashboard reads it (bug 144): the options of the row, the viewer's caps. */
+$attention_for = static function (array $caps, array $settings, array $options): bool {
+    $GLOBALS['tw']['caps'] = $caps;
+    $GLOBALS['tw_settings'] = $settings;
+    $GLOBALS['tw_options'] = $options;
+    $out = PostQuality_Admin::setup_attention();
+    $GLOBALS['tw_options'] = [];
+    $GLOBALS['tw_settings'] = [];
+    return $out;
+};
 foreach ($problems as $problem => $report) {
     foreach (['postquality_page_postquality-posts' => 'Post Reviews', 'toplevel_page_postquality-dashboard' => 'Dashboard'] as $screen_id => $screen_name) {
         $GLOBALS['tw_screen'] = $screen_id;
         check("bug 129: URL saved, $problem, no result ($screen_name): the warning says the workflow needs attention and links to the n8n Workflow page, not the guide",
             $notice_for($manager, [], ['postquality_workflow_version_seen' => $report]) === $needs_fix);
     }
+    check("bug 144: $problem blocks the first review: setup_attention true for a manager (the Dashboard app keeps its own first-run notice away), false for a non-manager",
+        $attention_for($manager, [], ['postquality_workflow_version_seen' => $report]) === true
+        && $attention_for(['postquality_manage_agents', 'postquality_view_reviews'], [], ['postquality_workflow_version_seen' => $report]) === false);
 }
+// Bug 144: the Free variant on Pro runs Review and Takeaways — it reads as set up for the welcome notice (the n8n Workflow page still flags it).
+$free_variant = ['postquality_workflow_version_seen' => $passing['postquality_workflow_version_seen'] + ['variant' => 'free']];
+$GLOBALS['tw_screen'] = 'postquality_page_postquality-posts';
+check('bug 144: URL saved, the Free variant on Pro, no result (Post Reviews): the info notice, "run your first review next" — the first review is not blocked',
+    $notice_for($manager, [], $free_variant) === $first_review);
+$GLOBALS['tw_screen'] = 'toplevel_page_postquality-dashboard';
+check('bug 144: the same (Dashboard): no notice, setup_attention false — the Dashboard\'s own first-review prompt is the one message',
+    $notice_for($manager, [], $free_variant) === '' && $attention_for($manager, [], $free_variant) === false);
+check('bug 144: the first-review state (passing, not checked yet): setup_attention false',
+    $attention_for($manager, [], $passing) === false && $attention_for($manager, [], []) === false);
 $GLOBALS['tw_screen'] = 'toplevel_page_postquality-dashboard';
 $wpdb->has_result = '1';
 check('legacy connected + a result stored, no progress option: no notice', $notice_for($manager, [], []) === '');
-check('legacy connected + a result stored + a failed check: no notice (set up wins)', $notice_for($manager, [], ['postquality_workflow_version_seen' => $problems['a failed check']]) === '');
-check('result stored but URL emptied since: notice shows again (the guide)', $notice_for($manager, ['n8n_webhook_url' => ''], []) === $set_up_first);
+check('legacy connected + a result stored + a failed check: no notice (set up wins), setup_attention false',
+    $notice_for($manager, [], ['postquality_workflow_version_seen' => $problems['a failed check']]) === ''
+    && $attention_for($manager, [], ['postquality_workflow_version_seen' => $problems['a failed check']]) === false);
+check('bug 144: result stored but URL emptied since (Dashboard): no notice, the Connect card speaks there', $notice_for($manager, ['n8n_webhook_url' => ''], []) === '');
+$GLOBALS['tw_screen'] = 'postquality_page_postquality-posts';
+check('result stored but URL emptied since (Post Reviews): notice shows again (the guide)', $notice_for($manager, ['n8n_webhook_url' => ''], []) === $set_up_first);
+$GLOBALS['tw_screen'] = 'toplevel_page_postquality-dashboard';
 $wpdb->has_result = null;
 check('progress complete (the dialog\'s first review): no notice', $notice_for($manager, ['n8n_webhook_url' => ''], [POSTQUALITY_SETUP_OPTION => ['steps' => [], 'complete' => true]]) === '');
 check('non-manager: no notice', $notice_for(['postquality_manage_agents', 'postquality_view_reviews'], ['n8n_webhook_url' => ''], []) === '');

@@ -1629,8 +1629,9 @@ class PostQuality_N8n {
      * (beyond roll_back()'s own 409 retry of the workflow DELETE, bug 114,
      * never retried from here); the Pro build's Application Password
      * revoked; then the setup map, the saved n8n Webhook URL (a one-key
-     * merge, as PostQuality_Admin::save_webhook_token() writes) and the version
-     * report gone, whatever the removal gave — the site has started over
+     * merge, as PostQuality_Admin::save_webhook_token() writes), the version
+     * report and the setup guide's progress (bug 144: the Set up by hand
+     * choice and the completion with it) gone, whatever the removal gave — the site has started over
      * (D1: the n8n key stays). The removal needs a key that passes and a
      * map made on the connected instance: nothing is ever sent to another
      * instance with this map's ids (D2).
@@ -1672,6 +1673,10 @@ class PostQuality_N8n {
         }
         delete_option( self::SETUP_OPTION );
         delete_option( 'postquality_workflow_version_seen' );
+        // Bug 144: the setup guide's progress goes too, the Set up by hand
+        // choice and the completion included, so the guide, the welcome
+        // notice and the n8n Workflow page start from what the key gives.
+        delete_option( POSTQUALITY_SETUP_OPTION );
         $settings = get_option( 'postquality_settings', [] );
         $settings = is_array( $settings ) ? $settings : [];
 

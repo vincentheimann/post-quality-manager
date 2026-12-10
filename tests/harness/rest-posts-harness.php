@@ -44,7 +44,7 @@ $GLOBALS['tw'] = [
     'caps'      => [],
     'user_id'   => 42,
     'user_meta' => [], // user_id => [key => value]
-    'options'   => site_options(), // the site's options + overrides (story 5.6: postquality_settings, postquality_cron_nudge_dismissed)
+    'options'   => site_options(), // the site's options + overrides (story 5.6: postquality_settings; bug 144: the old site-wide nudge dismissal, ignored)
     'post_meta'   => [], // post_id => [key => value] (story 5.10: Yoast scores)
     'meta_reads'  => 0,  // get_post_meta() calls
     'meta_primes' => [], // update_postmeta_cache() calls, each its id list
@@ -650,12 +650,19 @@ check('/dashboard gated by check_view_reviews (no postquality_view_reviews → 4
 
 /**
  * One /dashboard request: $rows feed the trend query; $settings become
- * postquality_settings; $dismissed sets postquality_cron_nudge_dismissed; $pro is the license.
+ * postquality_settings; $dismissed sets the viewer's own nudge dismissal
+ * (bug 144: user meta), every other user's left as it is; $pro is the
+ * license; $options are stored beside the settings.
  */
-function dashboard_with(array $caps, array $settings, array $rows, bool $dismissed = false, bool $pro = true): array {
+function dashboard_with(array $caps, array $settings, array $rows, bool $dismissed = false, bool $pro = true, array $options = []): array {
     $GLOBALS['tw']['caps'] = $caps;
     postquality_fs()->pro = $pro; // the SDK stand-in's license (story 44)
-    $GLOBALS['tw']['options'] = site_options(['postquality_settings' => $settings, 'postquality_cron_nudge_dismissed' => $dismissed ? 1 : false]);
+    $GLOBALS['tw']['options'] = site_options(['postquality_settings' => $settings] + $options);
+    if ($dismissed) {
+        $GLOBALS['tw']['user_meta'][$GLOBALS['tw']['user_id']][PostQuality_REST_API::CRON_NUDGE_META] = 1;
+    } else {
+        unset($GLOBALS['tw']['user_meta'][$GLOBALS['tw']['user_id']][PostQuality_REST_API::CRON_NUDGE_META]);
+    }
     fresh_wpdb([$rows], []);
     $res = PostQuality_REST_API::dashboard_callback();
     return ['status' => $res->get_status(), 'data' => $res->get_data()];
@@ -683,8 +690,8 @@ $rows = [
 $r = dashboard_with($admin, $connected_pro, $rows);
 $d = $r['data'];
 check('200 response', $r['status'] === 200);
-check('shape: average_score, trend, connected, can_manage_settings, cron_nudge (+ dismiss url when the nudge shows), feedback (story 79)',
-    array_keys($d) === ['average_score', 'trend', 'connected', 'can_manage_settings', 'cron_nudge', 'cron_nudge_dismiss_url', 'feedback']);
+check('shape: average_score, trend, connected, can_manage_settings, setup_attention (bug 144), cron_nudge (+ dismiss url when the nudge shows), feedback (story 79)',
+    array_keys($d) === ['average_score', 'trend', 'connected', 'can_manage_settings', 'setup_attention', 'cron_nudge', 'cron_nudge_dismiss_url', 'feedback']);
 check('8 points, each {label, average}', count($d['trend']) === 8 && array_keys($d['trend'][0]) === ['label', 'average']);
 check('as-of walk: 40, 40, 60, 60, 70, 70, 60, 60 (supersede, failed-latest exclusion)',
     array_column($d['trend'], 'average') === [40, 40, 60, 60, 70, 70, 60, 60]);
@@ -720,6 +727,16 @@ check('author → can_manage_settings false', $r['data']['can_manage_settings'] 
 $r = dashboard_with($admin, $connected_pro, $one_scored);
 check('webhook URL set → connected true', $r['data']['connected'] === true);
 
+/* Row (bug 144): setup_attention — the yellow welcome notice prints above the app for this viewer */
+echo "setup_attention (bug 144)\n";
+$failed_check = ['postquality_workflow_version_seen' => ['failed' => ['message' => 'n8n responded with 404.', 'at' => time()]]];
+$free_variant = ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time(), 'variant' => 'free']];
+check('a failed check, no Review: true for an admin (the app\'s first-run notice stays away)', dashboard_with($admin, $connected_pro, [], false, true, $failed_check)['data']['setup_attention'] === true);
+check('... false for an author (the notice is not printed for them)', dashboard_with(['postquality_view_reviews', 'postquality_run_free_agents'], $connected_pro, [], false, true, $failed_check)['data']['setup_attention'] === false);
+check('the Free variant on Pro, no Review: false (it does not block the first review)', dashboard_with($admin, $connected_pro, [], false, true, $free_variant)['data']['setup_attention'] === false);
+check('set up, no Review: false', dashboard_with($admin, $connected_pro, [])['data']['setup_attention'] === false);
+check('not connected: false (the Connect card speaks)', dashboard_with($admin, ['n8n_webhook_url' => ''] + $connected_pro, [])['data']['setup_attention'] === false);
+
 /* Row: cron nudge — pro, admin, cron off, ≥1 analyzed, not dismissed */
 echo "Cron nudge\n";
 $r = dashboard_with($admin, $connected_pro, $one_scored);
@@ -745,12 +762,53 @@ $cases = [
     'cron already on'      => dashboard_with($admin, ['cron_enabled' => true] + $connected_pro, $one_scored),
     'nothing analyzed'     => dashboard_with($admin, $connected_pro, []),
     'only a failed latest' => dashboard_with($admin, $connected_pro, [['post_id' => '1', 'overall_score' => '0', 'status' => 'error', 'reviewed_at' => ago(0, 1)]]),
-    'dismissed'            => dashboard_with($admin, $connected_pro, $one_scored, true),
+    'dismissed by this user' => dashboard_with($admin, $connected_pro, $one_scored, true),
 ];
 foreach ($cases as $label => $r) {
     check("$label → cron_nudge false, no dismiss url",
         $r['data']['cron_nudge'] === false && !array_key_exists('cron_nudge_dismiss_url', $r['data']));
 }
+/* Bug 144: the dismissal is per person — one user's Dismiss hides it for that user only */
+$editor_caps = ['postquality_view_reviews', 'postquality_run_free_agents', 'postquality_run_paid_agents', 'postquality_manage_agents'];
+$GLOBALS['tw']['user_meta'] = [];
+$GLOBALS['tw']['user_id']   = 42; // the Administrator dismisses
+$hidden = dashboard_with($admin, $connected_pro, $one_scored, true)['data']['cron_nudge'];
+$GLOBALS['tw']['user_id']   = 43; // an Editor, who did not
+$shown  = dashboard_with($editor_caps, $connected_pro, $one_scored)['data'];
+check('bug 144: the Administrator dismissed → hidden for them; the Editor still gets it, with a dismiss url of their own',
+    $hidden === false && $shown['cron_nudge'] === true && isset($shown['cron_nudge_dismiss_url'])
+    && ($GLOBALS['tw']['user_meta'][42][PostQuality_REST_API::CRON_NUDGE_META] ?? null) === 1);
+$GLOBALS['tw']['user_id'] = 42;
+$r = dashboard_with($admin, $connected_pro, $one_scored, false, true, ['postquality_cron_nudge_dismissed' => 1]);
+check('bug 144: an old site-wide dismissal (the option) is ignored: the nudge shows once more', $r['data']['cron_nudge'] === true);
+
+/* Bug 144: the Dismiss link's handler stores the viewer's own flag — nonce and postquality_manage_agents checked, nothing site-wide */
+echo "Cron nudge Dismiss handler (bug 144)\n";
+if (!function_exists('wp_verify_nonce')) { function wp_verify_nonce($nonce, $action = -1) { return $nonce === 'nonce-' . $action ? 1 : false; } }
+if (!function_exists('wp_unslash')) { function wp_unslash($v) { return $v; } }
+$dismiss_as = static function (int $user, array $caps, string $nonce): void {
+    $GLOBALS['tw']['user_id'] = $user;
+    $GLOBALS['tw']['caps'] = $caps;
+    $GLOBALS['tw']['options'] = site_options();
+    $_GET = ['postquality_dismiss_cron_nudge' => '1', '_wpnonce' => $nonce];
+    ob_start();
+    PostQuality_Admin::render_dashboard_app();
+    ob_end_clean();
+    $_GET = [];
+};
+$GLOBALS['tw']['user_meta'] = [];
+$dismiss_as(42, $admin, 'nonce-postquality_dismiss_cron_nudge');
+check('an Administrator with a good nonce: their own user meta set, no option written, no one else\'s flag',
+    $GLOBALS['tw']['user_meta'] === [42 => [PostQuality_REST_API::CRON_NUDGE_META => 1]] && !isset($GLOBALS['tw']['options']['postquality_cron_nudge_dismissed']));
+$GLOBALS['tw']['user_meta'] = [];
+$dismiss_as(43, $editor_caps, 'nonce-postquality_dismiss_cron_nudge');
+check('an Editor (postquality_manage_agents) with a good nonce: their own flag', $GLOBALS['tw']['user_meta'] === [43 => [PostQuality_REST_API::CRON_NUDGE_META => 1]]);
+$GLOBALS['tw']['user_meta'] = [];
+$dismiss_as(42, $admin, 'nonce-something-else');
+check('a bad nonce: nothing stored', $GLOBALS['tw']['user_meta'] === []);
+$dismiss_as(44, ['postquality_view_reviews', 'postquality_run_free_agents'], 'nonce-postquality_dismiss_cron_nudge');
+check('an Author (no postquality_manage_agents) with a good nonce: nothing stored', $GLOBALS['tw']['user_meta'] === []);
+$GLOBALS['tw']['user_id'] = 42;
 $GLOBALS['tw']['options'] = site_options();
 postquality_fs()->pro = false;
 

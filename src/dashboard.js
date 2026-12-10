@@ -211,26 +211,31 @@ export default function Dashboard() {
 		);
 	}
 
+	// One first-run message (bug 144): while the n8n workflow needs attention
+	// the yellow welcome notice above the app says so, and this one stays away.
 	return (
 		<div className="pqm-dashboard">
-			{ total > 0 && analyzed === 0 && canReviewQueued && (
-				<Notice
-					status="info"
-					isDismissible={ false }
-					className="pqm-dash-notice"
-				>
-					<strong>
+			{ total > 0 &&
+				analyzed === 0 &&
+				canReviewQueued &&
+				! dash.setup_attention && (
+					<Notice
+						status="info"
+						isDismissible={ false }
+						className="pqm-dash-notice"
+					>
+						<strong>
+							{ __(
+								'You are all set — run your first review.',
+								'postquality'
+							) }
+						</strong>{ ' ' }
 						{ __(
-							'You are all set — run your first review.',
+							'Pick a post below and click Review. The score, issues and suggested edits land here in about a minute.',
 							'postquality'
 						) }
-					</strong>{ ' ' }
-					{ __(
-						'Pick a post below and click Review. The score, issues and suggested edits land here in about a minute.',
-						'postquality'
-					) }
-				</Notice>
-			) }
+					</Notice>
+				) }
 
 			<StatTiles average={ dash.average_score } counts={ counts } />
 

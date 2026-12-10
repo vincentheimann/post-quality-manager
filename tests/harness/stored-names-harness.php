@@ -482,6 +482,14 @@ PostQuality_Activator::uninstall();
 check('a lapsed site holding the license record (bug 93): the record goes with the rest, nothing with either prefix is left' . describe($l = any_leftovers()), $l === []);
 
 old_site();
+PostQuality_Activator::maybe_upgrade();
+$GLOBALS['tw']['user_meta'][7]['postquality_cron_nudge_dismissed'] = 1; // bug 144: the nudge dismissed per user
+$GLOBALS['tw']['user_meta'][9]['postquality_cron_nudge_dismissed'] = 1;
+PostQuality_Activator::uninstall();
+check('bug 144: the per-user nudge dismissals go with the rest, the old site-wide option too: nothing with either prefix is left' . describe($l = any_leftovers()), $l === []
+    && $GLOBALS['tw']['user_meta'][7] === ['nickname' => 'seven']);
+
+old_site();
 $GLOBALS['tw']['options']['postquality_ping'] = ['id' => 'x']; // and one new name beside the old ones (an interrupted site)
 $GLOBALS['wpdb']->tables['wp_postquality_reviews'] = [];
 $GLOBALS['tw']['cron'][NEW_HOOK] = ['timestamp' => 1, 'schedule' => 'daily', 'interval' => DAY_IN_SECONDS];

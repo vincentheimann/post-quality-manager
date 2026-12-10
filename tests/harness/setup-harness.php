@@ -83,15 +83,24 @@ require __DIR__ . '/lib/wp-stubs.php'; // runner, WP classes, the common stubs, 
 require dirname(__DIR__, 2) . '/postquality/postquality.php';
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
-/* Review rows for PostQuality_DB::has_result(): the stub answers its one get_var
- * from the stored statuses, mirroring the SQL's exclusion list (asserted below). */
+/* Result rows for PostQuality_DB::has_result(): the stub answers its one get_var
+ * from the stored rows, mirroring the SQL's exclusion list and, when the query
+ * names it, its command filter (both asserted below). A row is a status (a
+ * `review` row) or a [command, status] pair (bug 144). */
 $wpdb = new class {
     public $prefix = 'wp_';
     public array $statuses = [];
     public string $last_sql = '';
     public function get_var($sql) {
         $this->last_sql = $sql;
-        return array_diff($this->statuses, ['', 'processing', 'error']) ? '1' : null;
+        $review_only = str_contains($sql, "command = 'review'");
+        foreach ($this->statuses as $row) {
+            [$command, $status] = is_array($row) ? $row : ['review', $row];
+            if ((!$review_only || $command === 'review') && !in_array($status, ['', 'processing', 'error'], true)) {
+                return '1';
+            }
+        }
+        return null;
     }
     public function query($sql) { return true; }
     public function prepare($sql, ...$args) { return $sql; }
@@ -180,7 +189,7 @@ check('connected + a scored result stored, no progress option, no version ever r
     $s['complete'] === true && $s['steps']['review'] === true && $s['first_result'] === true && postquality_setup_complete() === true);
 check('... and nothing is written (no migration)', $GLOBALS['tw']['writes'] === [] && !isset($GLOBALS['tw']['options'][POSTQUALITY_SETUP_OPTION]));
 check('has_result() SQL excludes the placeholder and both failed-run shapes',
-    str_contains($wpdb->last_sql, "FROM wp_postquality_reviews WHERE status NOT IN ('', 'processing', 'error') LIMIT 1"));
+    str_contains($wpdb->last_sql, "FROM wp_postquality_reviews WHERE command = 'review' AND status NOT IN ('', 'processing', 'error') LIMIT 1"));
 site($connected);
 check('connected, no result yet: not complete', setup_state()['complete'] === false && postquality_setup_complete() === false);
 site($connected, ['error', '', 'processing']);
@@ -188,8 +197,19 @@ check('connected, only a failed run (error, empty fallback) and a placeholder: n
     setup_state()['complete'] === false && setup_state()['first_result'] === false);
 site($connected + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]], ['error']);
 check('version handshake seen (a ping, or a failed row\'s callback) but no real result: not complete', setup_state()['complete'] === false);
-site($connected, ['rewritten']);
-check('any non-failed result counts (a Rewrite confirmation)', setup_state()['complete'] === true);
+// Bug 144: only a Review result completes the first review; the SQL above names the command.
+site($connected, [['rewrite', 'rewritten']]);
+check('bug 144: a Rewrite confirmation alone does not complete the setup', setup_state()['complete'] === false && postquality_setup_complete() === false);
+site($connected, [['score', 'needs_revision'], ['score', 'ship']]);
+$s = setup_state();
+check('bug 144: score-only (no Review result): has_result() false, not complete, the first-review step open',
+    PostQuality_DB::has_result() === false && $s['complete'] === false && $s['first_result'] === false && $s['steps']['review'] === false
+    && postquality_setup_complete() === false);
+site($connected, [['score', 'ship'], ['review', 'error'], ['review', 'processing']]);
+check('bug 144: a score beside a failed and a running Review: still not complete (failed and processing rows do not count)',
+    setup_state()['complete'] === false && setup_state()['first_result'] === false);
+site($connected, [['score', 'ship'], ['review', 'ship']]);
+check('bug 144: a Review result beside a score: complete', setup_state()['complete'] === true && setup_state()['first_result'] === true);
 site($fresh, ['ship']);
 check('a result once, URL emptied since: not complete', setup_state()['complete'] === false);
 site($fresh + [POSTQUALITY_SETUP_OPTION => ['steps' => [], 'complete' => true]]);
@@ -559,6 +579,33 @@ $s = setup_state();
 check('complete site: the configuration steps read as open (completion never depended on them)',
     $s['complete'] === true && $s['steps']['profile'] === false && $s['steps']['standards'] === false && $s['steps']['schedule'] === false
     && $GLOBALS['tw']['writes'] === []);
+
+/* Row (bug 144): settings saved elsewhere (Settings, a migration) count — no tick needed, nothing written */
+echo "GET /setup — configuration steps done from the settings (bug 144)\n";
+$config_steps = static fn(array $s): array => array_slice($s['steps'], 4, 3, true);
+$elsewhere = [
+    'a Blog Profile preset'                  => [['blog_profile' => 'food'], ['profile' => true, 'standards' => false, 'schedule' => false]],
+    'a Custom Blog Profile text'             => [['blog_profile' => 'custom', 'website_context' => 'Home automation.'], ['profile' => true, 'standards' => false, 'schedule' => false]],
+    'an Editorial Standards preset'          => [['brand_voice_preset' => 'direct'], ['profile' => false, 'standards' => true, 'schedule' => false]],
+    'a Custom Editorial Standards text'      => [['brand_voice_preset' => 'custom', 'brand_voice' => 'Short sentences.'], ['profile' => false, 'standards' => true, 'schedule' => false]],
+    'scheduled reviews on (Pro build)'       => [['cron_enabled' => true], ['profile' => false, 'standards' => false, 'schedule' => true]],
+    'a migrated 3.9.0 site: all three'       => [['blog_profile' => 'technical', 'brand_voice_preset' => 'casual', 'cron_enabled' => true], ['profile' => true, 'standards' => true, 'schedule' => true]],
+    'Custom with empty texts (the defaults)' => [['blog_profile' => 'custom', 'website_context' => '', 'brand_voice_preset' => 'custom', 'brand_voice' => ''], ['profile' => false, 'standards' => false, 'schedule' => false]],
+    'Custom with blank texts'                => [['website_context' => "  \n ", 'brand_voice' => ' '], ['profile' => false, 'standards' => false, 'schedule' => false]],
+    'scheduled reviews off'                  => [['cron_enabled' => false], ['profile' => false, 'standards' => false, 'schedule' => false]],
+];
+foreach ($elsewhere as $label => [$saved, $expect]) {
+    site(['postquality_settings' => $saved + $connected['postquality_settings']]);
+    $s = setup_state();
+    check("bug 144, $label, no tick: " . json_encode($expect) . ', nothing written',
+        $config_steps($s) === $expect && postquality_setup_steps_done() === $expect && $GLOBALS['tw']['writes'] === []);
+}
+site(['postquality_settings' => $connected['postquality_settings'], POSTQUALITY_SETUP_OPTION => ['steps' => ['profile' => true, 'standards' => true, 'schedule' => true], 'complete' => false]]);
+check('bug 144, Skip: the ticks still count with every setting at its default',
+    $config_steps(setup_state()) === ['profile' => true, 'standards' => true, 'schedule' => true]);
+site(['postquality_settings' => ['blog_profile' => 'food'] + $connected['postquality_settings'], POSTQUALITY_SETUP_OPTION => ['steps' => ['profile' => false], 'complete' => false]]);
+check('bug 144, an unticked step with its setting saved: done (the setting counts)', setup_state()['steps']['profile'] === true);
+check('bug 144, the configuration steps never complete the setup', setup_state()['complete'] === false);
 
 /* Row: skip — the step is ticked, no setting written */
 echo "POST /setup — configuration steps tick (Skip)\n";

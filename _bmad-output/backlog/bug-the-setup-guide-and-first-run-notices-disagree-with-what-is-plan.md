@@ -3,12 +3,13 @@ title: 'The setup guide and first-run notices follow what is set up'
 type: 'bugfix'
 ticket: '144'
 created: '2026-12-10'
-status: 'ready-for-dev'
+status: 'built'
+baseline_revision: 'e08ce74038433af447f17b2b007ffdc42d29e8b8'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/AGENTS.md', '{project-root}/docs/brand.md']
 ---
@@ -59,12 +60,12 @@ context: ['{project-root}/AGENTS.md', '{project-root}/docs/brand.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `class-pqm-db.php`, `pqm-functions.php`, `class-pqm-n8n.php` -- Review-only `has_result()`, the done helper, Start over deletes the progress option -- AC1–3.
-- [ ] `class-pqm-rest-api.php`, `class-pqm-admin.php`, `class-pqm-activator.php` -- helper in `setup_state()` and `open_setup_steps()`; notice rules + `setup_attention`; per-user nudge dismissal and its uninstall line -- AC2, 4, 6.
-- [ ] `src/dashboard.js`, `src/setup/index.js`, `src/setup/first-review.js` -- one message, "Next steps" out of the list, re-read on open, copy -- AC1, 4, 5.
-- [ ] Harnesses and JS tests above -- one row per matrix line, each failing on main first; update rows that pin the old behaviour -- AC7.
-- [ ] `docs/release-notes/unreleased.md` -- one line: the setup counts only a Review; the nudge Dismiss is per person (a dismissed nudge shows once more).
-- [ ] `memory/admin-ui-rebuild.md` (3, 15), `memory/n8n-provisioning.md` (8, 49), `memory/freemium-and-roles.md` (12, 31) -- rewrite the changed facts.
+- [x] `class-pqm-db.php`, `pqm-functions.php`, `class-pqm-n8n.php` -- Review-only `has_result()`, the done helper, Start over deletes the progress option -- AC1–3.
+- [x] `class-pqm-rest-api.php`, `class-pqm-admin.php`, `class-pqm-activator.php` -- helper in `setup_state()` and `open_setup_steps()`; notice rules + `setup_attention`; per-user nudge dismissal and its uninstall line -- AC2, 4, 6.
+- [x] `src/dashboard.js`, `src/setup/index.js`, `src/setup/first-review.js` -- one message, "Next steps" out of the list, re-read on open, copy -- AC1, 4, 5.
+- [x] Harnesses and JS tests above -- one row per matrix line, each failing on main first; update rows that pin the old behaviour -- AC7.
+- [x] `docs/release-notes/unreleased.md` -- one line: the setup counts only a Review; the nudge Dismiss is per person (a dismissed nudge shows once more).
+- [x] `memory/admin-ui-rebuild.md` (3, 15), `memory/n8n-provisioning.md` (8, 49), `memory/freemium-and-roles.md` (12, 31) -- rewrite the changed facts.
 
 **Acceptance Criteria:** the ticket's AC1–7; the matrix above makes them concrete.
 
@@ -72,10 +73,26 @@ context: ['{project-root}/AGENTS.md', '{project-root}/docs/brand.md']
 
 - Deviation (2026-12-10): the session runs from the workspace root, so bmad-build was rendered with `render_skill.py` and followed by hand; the implementer is an Opus subagent (`memory/model-split`).
 - Refine finding: the ticket's note "no harness covers the yellow welcome notice" is wrong; `render-matrix-harness.php` 1275-1337 does.
+- Build (2026-12-10, Opus implementer): every Code Map item done at the named function. `has_result()` filters `command = 'review'`; `postquality_setup_steps_done()` (tick OR setting: a preset or a non-blank Custom text; `schedule` = tick OR `cron_enabled`, inside the Pro marker) feeds `setup_state()` and `open_setup_steps()`; `start_over()` deletes `POSTQUALITY_SETUP_OPTION`; `admin_notices()` goes through a private `welcome_state()` ('' when the viewer lacks `postquality_manage_settings` or the setup is complete; `free` → `set-up`) and the public `setup_attention()` (= `welcome_state() === 'needs-attention'`), which GET /dashboard sends as `setup_attention`.
+- Decision (build): the per-user nudge meta reuses the old option's name, `postquality_cron_nudge_dismissed` (`PostQuality_REST_API::CRON_NUDGE_META`, beside `FEEDBACK_META`); options and user meta are separate stores, so the old option stays ignored and stays in `LEGACY_NAMES` for uninstall, which also deletes the meta for every user (literal there, as the harnesses load the activator without the REST class). `prefix-harness.php` already lists the name.
+- Decision (build): "name the step" — `FirstReview` takes a `urlStep` prop, the title of the path's URL step (`provision` or `manual` entry of the dialog's list): "Save the production URL in the “Set up the workflow” step first — …"; without it, a line that names no step.
+- Beyond the Code Map: `src/setup/style.css` gains `.pqm-setup-next` (the block below the list, a top rule, the nav buttons' sizing) and `tests/harness/prefix-harness.php` a comment.
+- Decision (build): the open re-read runs in the `.pqm-open-setup` click handler before `setPending()`; a failed read opens on the state the dialog already has (no new error path). The mount read is kept (the `postquality_setup=1` auto-open and the page's first click both need a state).
+- Side effect, wanted: `workflow_page_state()['has_result']` reads the same Review-only `has_result()`, so the n8n Workflow page's state 4 offers "Open Post Reviews" (and "Finish setting up") only after a Review, not after a Score.
+- Tests (each new row and test fails with the production files reverted to e08ce74, checked by stashing them): `setup-harness.php` (stub rows carry a command; Rewrite-only, score-only, score beside failed/processing Review rows; nine settings-elsewhere rows + Skip; the old "any non-failed result counts" row inverted), `render-matrix-harness.php` (notices per screen for no URL, the Free variant, `setup_attention` per problem and role; three "Finish setting up" rows from settings), `n8n-managed-harness.php` + `started_over()` (progress deleted on remove and keep, guide and page on the key's state, 409 leaves it), `rest-posts-harness.php` (`setup_attention` field, per-user dismissal Admin vs Editor, old option ignored, the Dismiss handler's nonce/cap/user-meta write), `free-build-harness.php`, `caps-harness.php`, `stored-names-harness.php`; JS `dashboard-onboarding` (2), `setup-provision` (Next steps outside the list and m = entries; open re-read after Start over; the first-review line names the step; three read counts +1 for the open re-read), `setup-config` (6 entries, settings-done steps), `setup-first-review` (2). `n8n-connection.test.js` needed no change (its Start over tests mock the island only).
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (2026-12-10, lens: quick).** Verdicts: high 0, medium 2, low 2, false 0, maybe-false 0. Routes: 2 patch, 2 rejected.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | `src/setup/index.js` open handler: the button waits for GET /setup with no busy state; every extra click starts another read and another open | medium | patch | Read in the diff: each click calls `apiFetch` then `setPending`, no guard, no busy mark. Patch: ignore clicks while a read is in flight, `aria-busy` on the button, one Jest row. |
+| 2 | `src/n8n-connection/index.js` L659: the Start over confirm text does not name the setup guide's progress, which `start_over()` now deletes | medium | patch | Read at L659 and L29: lists workflow, credentials, Webhook URL, last test only. Patch: add the guide's progress to the sentence and the docblock. |
+| 3 | `tests/js/dashboard-onboarding.test.js` Free-variant test passes on e08ce74 (same state as the existing "nothing run" test) | low | rejected | True, but harmless: the Free-variant rule lives in PHP and the `render-matrix-harness.php` / `rest-posts-harness.php` rows fail on e08ce74; the only fix is correcting this plan's claim (rule: no fix that edits the plan). |
+| 4 | `tests/js/setup-config.test.js` "set in Settings" test passes on e08ce74 (`stepDone()` unchanged) | low | rejected | True, same reason: AC2's failing-first check is `setup-harness.php`'s settings-elsewhere rows; the JS test pins the UI contract only. |
 
 ## Design Notes
 

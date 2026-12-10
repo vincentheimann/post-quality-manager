@@ -75,6 +75,7 @@ function gaveUpText( webhookUrl, restUrl ) {
  * @param {boolean}               props.connected  Whether a webhook URL is stored.
  * @param {string}                props.webhookUrl The stored n8n Webhook URL.
  * @param {string}                props.restUrl    The site's REST root (GET /setup).
+ * @param {string=}               props.urlStep    Title of the step that saves the URL on this path (bug 144).
  * @param {(row: Object) => void} props.onComplete Called once with the scored row.
  * @return {Element} The first-review step body.
  */
@@ -82,6 +83,7 @@ export default function FirstReview( {
 	connected,
 	webhookUrl,
 	restUrl,
+	urlStep,
 	onComplete,
 } ) {
 	const [ posts, setPosts ] = useState( null );
@@ -147,10 +149,19 @@ export default function FirstReview( {
 	if ( ! connected ) {
 		return (
 			<Notice status="warning" isDismissible={ false }>
-				{ __(
-					'Save the production URL in step 6 first — the review is sent to it.',
-					'postquality'
-				) }
+				{ urlStep
+					? sprintf(
+							/* translators: %s: title of the setup step that saves the webhook URL, e.g. "Set up the workflow" */
+							__(
+								'Save the production URL in the “%s” step first — the review is sent to it.',
+								'postquality'
+							),
+							urlStep
+						)
+					: __(
+							'Save the production URL first — the review is sent to it.',
+							'postquality'
+						) }
 			</Notice>
 		);
 	}

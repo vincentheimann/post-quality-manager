@@ -25,7 +25,9 @@
  * Blog Profile, the Editorial Standards and scheduled reviews through
  * POST /setup/settings; Skip ticks the step and writes no setting. They
  * never count toward completion, so a completed setup still shows them
- * open until they are saved or skipped.
+ * open until they are saved or skipped, or set in Settings (bug 144: GET
+ * /setup reads the settings too). "Next steps" sits below the step list,
+ * never one of the steps "Step n of m" counts.
  */
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -72,7 +74,8 @@ function sameConnection( n8n, known ) {
 
 /**
  * Whether a step is done. A completed setup shows every n8n step done; a
- * configuration step is done only once saved or skipped. A step ticks only
+ * configuration step is done once saved or skipped, or set in Settings
+ * (GET /setup's `steps`, bug 144). A step ticks only
  * what the plugin did: Connect your n8n only while the stored key passes
  * (a saved URL never ticks it); the other steps read GET /setup's `steps`
  * (Set up the workflow needs the plugin's own setup), which the dialog
@@ -169,18 +172,32 @@ export default function SetupIsland() {
 	// button says so (`data-step="review"`). `data-step="guided"` (state 3's
 	// "Use the guided setup instead", story 106) opens it at the state's
 	// step too, then removes the stored choice there (onGuided), so a failed
-	// write shows in the dialog.
+	// write shows in the dialog. Every open re-reads GET /setup first (bug
+	// 144): what changed since the mount (Start over, a key, a setting saved
+	// elsewhere) is what the dialog opens on; a failed read opens on the
+	// state it has. While that read runs the button is busy (aria-busy) and
+	// further clicks are ignored: one read, one open.
 	useEffect( () => {
+		let reading = false;
 		const onClick = ( event ) => {
 			const button =
 				event.target.closest &&
 				event.target.closest( '.pqm-open-setup' );
-			if ( button ) {
-				setPending(
-					[ 'review', 'guided' ].includes( button.dataset.step )
-						? button.dataset.step
-						: 'resume'
-				);
+			if ( button && ! reading ) {
+				const kind = [ 'review', 'guided' ].includes(
+					button.dataset.step
+				)
+					? button.dataset.step
+					: 'resume';
+				reading = true;
+				button.setAttribute( 'aria-busy', 'true' );
+				apiFetch( { path: SETUP_PATH } )
+					.then( setState, () => {} )
+					.then( () => {
+						reading = false;
+						button.removeAttribute( 'aria-busy' );
+						setPending( kind );
+					} );
 			}
 		};
 		document.addEventListener( 'click', onClick );
@@ -435,26 +452,24 @@ export default function SetupIsland() {
 										</Button>
 									</li>
 								) ) }
-								{ complete && (
-									<li>
-										<Button
-											variant="tertiary"
-											isPressed={ current === FINISH }
-											aria-current={
-												current === FINISH
-													? 'step'
-													: undefined
-											}
-											onClick={ () => goTo( FINISH ) }
-										>
-											{ __(
-												'Next steps',
-												'postquality'
-											) }
-										</Button>
-									</li>
-								) }
 							</ol>
+							{ /* Bug 144: not a step — a block below the list, never counted in "Step n of m". */ }
+							{ complete && (
+								<div className="pqm-setup-next">
+									<Button
+										variant="tertiary"
+										isPressed={ current === FINISH }
+										aria-current={
+											current === FINISH
+												? 'step'
+												: undefined
+										}
+										onClick={ () => goTo( FINISH ) }
+									>
+										{ __( 'Next steps', 'postquality' ) }
+									</Button>
+								</div>
+							) }
 						</nav>
 
 						<div className="pqm-setup-step">
@@ -477,6 +492,16 @@ export default function SetupIsland() {
 											connected={ !! state.connected }
 											webhookUrl={ state.webhook_url }
 											restUrl={ state.rest_url }
+											urlStep={
+												(
+													steps.find( ( item ) =>
+														[
+															'provision',
+															'manual',
+														].includes( item.key )
+													) || {}
+												).title
+											}
 											onComplete={ () =>
 												save( { complete: true } )
 											}

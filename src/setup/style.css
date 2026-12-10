@@ -28,7 +28,15 @@
 	margin: 0 0 2px;
 }
 
-.pqm-setup-nav .components-button {
+/* Bug 144: "Next steps" sits below the step list, set apart from it. */
+.pqm-setup-next {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+}
+
+.pqm-setup-nav .components-button,
+.pqm-setup-next .components-button {
 	width: 100%;
 	height: auto;
 	min-height: 36px;

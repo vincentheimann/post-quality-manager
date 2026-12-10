@@ -26,7 +26,8 @@
  * confirmed adoption asks the page to re-read its body, as the reply
  * carries none.
  * Story 71: under the managed line, Start over opens a Modal that says what
- * is cleared here (the map, the webhook URL, the last test; the key stays)
+ * is cleared here (the map, the webhook URL, the last test and, since bug
+ * 144, the setup guide's progress; the key stays)
  * and, when the map is the connected instance's and the key passes, offers
  * to remove the workflow and its credentials in n8n too — ticked for a
  * wizard-created setup, unticked with a warning for an adopted one. A map
@@ -656,7 +657,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					>
 						<p>
 							{ __(
-								'Start over removes the setup from this site: the plugin forgets the workflow and credentials it manages, the n8n Webhook URL and the last test. Your n8n API key stays. You can set n8n up again right after.',
+								"Start over removes the setup from this site: the plugin forgets the workflow and credentials it manages, the n8n Webhook URL, the last test and the setup guide's progress. Your n8n API key stays. You can set n8n up again right after.",
 								'postquality'
 							) }
 						</p>

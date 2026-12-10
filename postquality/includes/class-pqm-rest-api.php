@@ -32,6 +32,13 @@ class PostQuality_REST_API {
     /** User meta: the Dashboard's feedback card hidden by this user (story 79). The uninstall deletes it for every user. */
     const FEEDBACK_META = 'postquality_feedback_dismissed';
 
+    /**
+     * User meta: the scheduled-reviews nudge dismissed by this user (bug 144;
+     * until then one site-wide option of the same name, now ignored). The
+     * uninstall deletes it for every user.
+     */
+    const CRON_NUDGE_META = 'postquality_cron_nudge_dismissed';
+
     /* ─── Route Registration ─────────────────────────────────────────── */
 
     public static function register_routes(): void {
@@ -1131,16 +1138,20 @@ class PostQuality_REST_API {
             ),
             'connected'           => ! empty( $settings['n8n_webhook_url'] ),
             'can_manage_settings' => $can_admin,
+            // Bug 144: the yellow welcome notice prints above the app for
+            // this viewer, so the app's own first-run notice stays away.
+            'setup_attention'     => PostQuality_Admin::setup_attention(),
         ];
 
         // Habit-loop nudge: first result is in, cron still off. Pro build
         // only (ADR 0014), and only on a licensed site — on an unlicensed one
         // the Automated Reviews section is locked. Shown to whoever can see
-        // that section (postquality_manage_agents, ticket 16).
+        // that section (postquality_manage_agents, ticket 16); each one's
+        // Dismiss hides it for that person only (bug 144).
         if ( postquality_fs()->is__premium_only() ) {
             $data['cron_nudge'] = null !== $average
                 && empty( $settings['cron_enabled'] )
-                && ! get_option( 'postquality_cron_nudge_dismissed' )
+                && ! get_user_meta( get_current_user_id(), self::CRON_NUDGE_META, true )
                 && current_user_can( 'postquality_manage_agents' )
                 && PostQuality_Features::is_pro();
 
@@ -1238,7 +1249,8 @@ class PostQuality_REST_API {
      * manual path, even with a passing key: adoption, entry 6.8, takes it
      * over); without one, postquality_manual_reason() (a stored choice or a failed
      * check, outranked by a passing key). The three configuration steps
-     * after it (story 55) are ticked when saved or skipped; they never count
+     * after it (story 55) are done when saved or skipped, or once set in
+     * Settings (postquality_setup_steps_done(), bug 144); they never count
      * toward completion. A stored key of a step not listed here (the manual
      * steps before entry 6) is ignored; `connect` is read only through
      * `provision` and `manual`.
@@ -1301,12 +1313,13 @@ class PostQuality_REST_API {
 
         // Only what the plugin did ticks a step: a saved URL ticks neither
         // Connect your n8n nor, without the setup map, Set up the workflow.
+        // Bug 144: the configuration steps also count from the settings, wherever saved.
         $derived = [
             'n8n'       => $key_ok,
             'provision' => $provisioned && $url_done,
             'manual'    => $url_done,
             'review'    => $complete,
-        ];
+        ] + postquality_setup_steps_done();
         $steps = [];
         foreach ( self::SETUP_STEPS as $step ) {
             $steps[ $step ] = $derived[ $step ] ?? ! empty( $progress['steps'][ $step ] );

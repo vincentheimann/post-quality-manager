@@ -595,8 +595,9 @@ define('POSTQUALITY_SETUP_OPTION', 'postquality_setup_progress');
 /**
  * Whether the site is set up: the dialog's first review marked it, or —
  * for sites connected before the dialog existed — n8n is connected and a
- * real result is stored (PostQuality_DB::has_result(): failed runs do not count,
- * and imports older than the version handshake do).
+ * Review result is stored (PostQuality_DB::has_result(): failed runs and
+ * other commands' results do not count, imports older than the version
+ * handshake do).
  */
 function postquality_setup_complete(): bool
 {
@@ -606,6 +607,36 @@ function postquality_setup_complete(): bool
     }
 
     return !empty(postquality_get_settings()['n8n_webhook_url']) && PostQuality_DB::has_result();
+}
+
+/**
+ * The setup guide's configuration steps that are done (bug 144), by step key:
+ * ticked in the setup progress (saved or skipped in the guide), or set in
+ * the settings wherever they were saved (Settings, a migration). The Blog
+ * Profile is set once a preset is chosen or the Custom text holds
+ * something, the Editorial Standards likewise; Custom with an empty text
+ * is not set. `schedule` only in the Pro build (the Free guide has no such
+ * step): set while scheduled reviews are on. The one reader behind the
+ * guide (GET /setup) and the n8n Workflow page's "Finish setting up".
+ *
+ * @return array<string, bool> `profile`, `standards` and, on Pro, `schedule`.
+ */
+function postquality_setup_steps_done(): array
+{
+    $settings = postquality_get_settings();
+    $ticks    = get_option(POSTQUALITY_SETUP_OPTION, []);
+    $ticks    = is_array($ticks) && is_array($ticks['steps'] ?? null) ? $ticks['steps'] : [];
+    $set      = static fn(string $preset, string $text): bool => 'custom' !== $preset || '' !== trim($text);
+
+    $done = [
+        'profile'   => !empty($ticks['profile']) || $set((string) $settings['blog_profile'], (string) $settings['website_context']),
+        'standards' => !empty($ticks['standards']) || $set((string) $settings['brand_voice_preset'], (string) $settings['brand_voice']),
+    ];
+    if ( postquality_fs()->is__premium_only() ) {
+        $done['schedule'] = !empty($ticks['schedule']) || !empty($settings['cron_enabled']);
+    }
+
+    return $done;
 }
 
 /**

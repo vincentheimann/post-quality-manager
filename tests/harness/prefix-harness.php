@@ -48,7 +48,7 @@ const STORED_LITERALS = [
     'postquality_settings', 'postquality_db_version', 'postquality_workflow_version_seen', 'postquality_cron_nudge_dismissed', 'postquality_caps_version',
     'postquality_setup_progress', 'postquality_n8n_api', 'postquality_n8n_setup', 'postquality_n8n_leftovers', 'postquality_n8n_provisioning', 'postquality_ping',
     'postquality_names_version', 'postquality_license_lapsed',
-    // user meta
+    // user meta (and postquality_cron_nudge_dismissed, listed with the options above: the per-user dismissal took the old option's name, bug 144)
     'postquality_monthly_usage', 'postquality_feedback_dismissed',
     // capabilities
     'postquality_view_reviews', 'postquality_run_free_agents', 'postquality_run_paid_agents', 'postquality_manage_agents', 'postquality_manage_settings',
