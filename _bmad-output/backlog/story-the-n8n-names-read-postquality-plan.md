@@ -3,7 +3,7 @@ title: 'The n8n names read PostQuality'
 type: 'feature'
 ticket: 163
 created: '2026-12-10'
-status: 'built'
+status: done
 route: 'full'
 route_source: 'auto'
 review: 'quick'
@@ -72,6 +72,8 @@ context:
 ## Implementation Notes
 
 - 2026-12-10 (implementer): built as the Code Map says. Kept "Post Quality" in the fixtures that play what n8n holds or answers: `n8n-world.php` `WEBHOOK_CRED`, `stored_workflow()`, `PATCHED`, `UPDATED` (the last two were not in the Code Map and are n8n answers), and `n8n-managed-harness.php` `$name_only` (an arbitrary body for the world's publish check, no assertion on its name). Added `OLD_WF_NAME` / `OLD_NAME_READ` to `n8n-world.php`. Matrix row 3: a new check after the D2 name row in `n8n-managed-harness.php`. Matrix row 5: a new row after the bug 112 "found" row in `n8n-provisioning-harness.php`. Row 11 checked by planting "Post Quality" back into `credential_names()`: the guard failed and named `class-pqm-n8n.php:1073`; restored after.
+
+- 2026-12-10, Local walk (showcase, owner's clicks through Claude in Chrome, the build swapped by the coordinator with WP-CLI): the released 4.0.9 Free set n8n up as `Post Quality — post-quality-showcase.local` and `Post Quality webhook - post-quality-showcase.local`; main's Free build installed in place over it kept both names, the stored map and the template version 11, and Test again ran in n8n's executions. After Start over (removed in n8n), a fresh setup on main created `PostQuality — post-quality-showcase.local`, `PostQuality webhook - post-quality-showcase.local` and `Anthropic - Claude`, its ping in n8n's executions. A review landing could not be shown: n8n cannot call a .local site back (the test reports it); the round trip is the post-release check on the owner's production site. `debug.log` clean. Owner's done word the same day.
 
 ## Plan Change Log
 
