@@ -3,7 +3,7 @@ title: 'The deploy to the listing refuses any zip but the checked Free build'
 type: 'chore'
 ticket: '161'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'aad61494d9dce94bd2e073ddd28fa1297715babf'
 route: 'full'
 route_source: 'auto'
@@ -87,6 +87,7 @@ context: []
     7. The 4.0.9 bytes dispatched as `v4.0.10`: the pinned sha256 does not apply, the attestation check refuses, exit 1, no SVN-side command.
   - **Left for after the merge.** Criterion 7 (the owner's dry-run dispatch of 4.0.9) and the first real `actions/attest` and `gh attestation verify` on a runner, at the next release: unverified until then are the attest step's run with the job's token and `gh attestation verify` reaching GitHub's attestations API and Sigstore's trust root with the wporg job's `attestations: read` token.
 - 2026-12-10, steps 04–05 (session model): the Quick lens (pinned) ran on Opus; two patches (Review Triage Log rows 1–2) went back to the same implementer, commit `e5fec40edab8d5625674e512ced39c630682f0de`; the release harness 114/114 and every harness green after it. Nothing deferred. Criterion 7 (the owner's dry-run dispatch of 4.0.9) stays for after the merge.
+- 2026-12-10, criterion 7 (after #91 merged, main 68d65b811c117ba6635456b2057bb5766355fda7): the owner dispatched Release with `wporg_version` 4.0.9, dry-run ticked, and approved it; run 48515213587 green. The wporg job logged the sha256 `c757b8f9…4ab76`, "postquality-4.0.9.zip holds no premium code: …", "postquality-4.0.9.zip has the sha256 pinned for 4.0.9, the one release from before attestations: no attestation needed", then "v4.0.9, slug 'postquality', mode dry-run, build postquality/, …" and the deploy action's "Dry run: Files not committed." The attestation path first runs for real at the next release. Story 161 done on the owner's word the same day.
 
 ## Plan Change Log
 
