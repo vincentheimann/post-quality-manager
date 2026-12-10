@@ -3,7 +3,7 @@ title: 'The plugin is accepted in the WordPress.org plugin directory'
 type: 'chore'
 ticket: '38'
 created: '2026-11-11'
-status: 'in-progress'
+status: done
 baseline_revision: 'b2294d3781c434143a00f54ff0a30122d9fe722f'
 route: 'full'
 route_source: 'pinned'
