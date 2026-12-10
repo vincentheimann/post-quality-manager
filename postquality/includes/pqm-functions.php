@@ -406,7 +406,9 @@ function postquality_workflow_json(?string $path = null): ?string
  * workflow mis-wired (n8n provisioning, entry 7; raw text, escape it), and
  * 'failed' => ['message' => why, 'at' => timestamp] when the last test of
  * the saved URL did not get through (story 67: the page tells "the last
- * test failed" from "set up"); a passing test clears it. A failure alone
+ * test failed" from "set up"), plus 'gone' => true when n8n confirmed the
+ * workflow the plugin set up is no longer there (bug 143: no version line,
+ * no Update or Rotate); a passing test clears it. A failure alone
  * (no version reported yet) reads as version 0 at time 0: readers check
  * `failed` before the version.
  * Version 0 = an older workflow that does not report its number (a v1–v4
@@ -434,7 +436,7 @@ function postquality_workflow_report(): ?array
     ] + (($report['variant'] ?? '') === 'free' ? ['variant' => 'free'] : [])
       + (is_string($report['miswired'] ?? null) && $report['miswired'] !== '' ? ['miswired' => $report['miswired']] : [])
       + (is_array($failed) && is_string($failed['message'] ?? null) && $failed['message'] !== ''
-          ? ['failed' => ['message' => $failed['message'], 'at' => absint($failed['at'] ?? 0)]] : []);
+          ? ['failed' => ['message' => $failed['message'], 'at' => absint($failed['at'] ?? 0)] + (empty($failed['gone']) ? [] : ['gone' => true])] : []);
 }
 
 /**
@@ -462,18 +464,20 @@ function postquality_record_workflow_version(int $version, string $via, string $
 /**
  * Record that a test of the saved webhook URL did not get through (story
  * 67): `failed` = {message, at} on the report option, every other key as
- * stored, so the last passing report stays readable. A passing test
+ * stored, so the last passing report stays readable. `$gone`: n8n confirmed
+ * the workflow is no longer there (PostQuality_N8n::workflow_gone(), bug
+ * 143), stored as `failed.gone`. A passing test
  * (postquality_record_workflow_version()) clears it; a URL change, a template
  * serve or a passed Update workflow (bug 99) deletes the option as before.
  */
-function postquality_record_workflow_failure(string $message): void
+function postquality_record_workflow_failure(string $message, bool $gone = false): void
 {
     $stored = get_option('postquality_workflow_version_seen', null);
     if (is_numeric($stored) && (int) $stored > 0) {
         $stored = ['version' => (int) $stored, 'via' => 'command', 'at' => 0];
     }
     $stored           = is_array($stored) ? $stored : [];
-    $stored['failed'] = ['message' => $message, 'at' => time()];
+    $stored['failed'] = ['message' => $message, 'at' => time()] + ($gone ? ['gone' => true] : []);
     update_option('postquality_workflow_version_seen', $stored, false);
 }
 

@@ -470,10 +470,11 @@ $before = ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'command', 'at' =
 site($fresh + ['postquality_workflow_version_seen' => $before, POSTQUALITY_SETUP_OPTION => ['steps' => ['profile' => true], 'complete' => false]]);
 $GLOBALS['tw']['ping_response'] = ['response' => ['code' => 404]];
 $r = connect($prod);
-check('ping fails: the failure recorded on the report (story 67), the version kept; the body needs attention, the message its outcome line',
+check('ping fails: the failure recorded on the report (story 67), the version kept; the body needs attention, the reply its outcome line without the cause, which shows once, in the sentence (bug 143)',
     postquality_workflow_report() === $before + ['failed' => ['message' => 'n8n responded with 404. Check the URL and make sure the workflow is activated in n8n.', 'at' => postquality_workflow_report()['failed']['at'] ?? 0]]
     && abs(postquality_workflow_report()['failed']['at'] - time()) <= 5 && $state_of($r['status_html']) === 'failing'
-    && $outcome_of($r['status_html']) === 'is-error: ' . $r['message'] && str_contains($r['status_html'], 'The last test just now did not pass: n8n responded with 404.'));
+    && $outcome_of($r['status_html']) === 'is-error: URL saved, but the test did not pass.' && str_contains($r['status_html'], 'The last test just now did not pass: n8n responded with 404.')
+    && substr_count($r['status_html'], 'n8n responded with 404. Check the URL and make sure the workflow is activated in n8n.') === 1);
 check('production URL, n8n 404: stored, message names the cause and the next step',
     $r['saved'] === true && $r['ping_ok'] === false
     && $r['message'] === 'URL saved, but the test did not pass. n8n responded with 404. Check the URL and make sure the workflow is activated in n8n.'

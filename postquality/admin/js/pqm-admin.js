@@ -352,9 +352,11 @@
      * failed read leaves the body as it is. `ifChanged` (the window-focus
      * refresh): skip the swap when the fresh status block is the current
      * one, so a typed value or an open proposal in the island survives a
-     * tab switch that changed nothing.
+     * tab switch that changed nothing. `outcome` ({message, tone}): the
+     * reply of the action that asked (Start over, Forget key, bug 143),
+     * written as the fresh body's outcome line, as text.
      */
-    function refreshWorkflowStatus(focusId, ifChanged) {
+    function refreshWorkflowStatus(focusId, ifChanged, outcome) {
         var form = new FormData();
         form.append('action', 'postquality_workflow_status');
         form.append('_wpnonce', postqualityAdmin.pageNonce);
@@ -365,6 +367,9 @@
                 if (!resp || !resp.success || !resp.data || typeof resp.data.status_html !== 'string') return;
                 if (ifChanged && statusBlockOf(resp.data.status_html) === statusBlockOf(document.getElementById('pqm-workflow-body').innerHTML)) return;
                 swapWorkflowStatus(resp.data.status_html, focusId);
+                if (outcome && typeof outcome.message === 'string' && outcome.message !== '') {
+                    showOutcome(outcome.message, ['success', 'warning', 'error'].indexOf(outcome.tone) === -1 ? 'success' : outcome.tone);
+                }
             })
             .catch(function () { /* silent: keep the body */ });
     }
@@ -537,7 +542,8 @@
      *  regains focus — unless the owner is typing in it. The setup
      *  dialog (src/setup/) asks for the same refresh when it closes
      *  (postquality:setup-closed, with the element to focus in `detail`), and
-     *  the n8n connection island after an adoption (postquality:workflow-refresh).
+     *  the n8n connection island after an adoption, Start over or Forget key
+     *  (postquality:workflow-refresh, with its reply in `detail.outcome`).
      * ================================================================ */
     function initWorkflowStatusRefresh() {
         var body = document.getElementById('pqm-workflow-body');
@@ -550,27 +556,31 @@
         });
         ['postquality:setup-closed', 'postquality:workflow-refresh'].forEach(function (type) {
             document.addEventListener(type, function (e) {
-                refreshWorkflowStatus(e.detail && e.detail.focus);
+                refreshWorkflowStatus(e.detail && e.detail.focus, false, e.detail && e.detail.outcome);
             });
         });
     }
 
     /* ================================================================
-     *  RE-IMPORT THE WORKFLOW (workflow page): the status block's fix on
-     *  a hand-made setup opens the Set up by hand disclosure and moves
-     *  focus to its heading. Delegated, so it keeps working after a
-     *  swap. Without script, the link's own #pqm-by-hand jump still works.
+     *  RE-IMPORT THE WORKFLOW / ENTER YOUR N8N API KEY (workflow page):
+     *  the status block's fix on a hand-made setup opens the Set up by
+     *  hand disclosure and moves focus to its heading; on a provisioned
+     *  or adopted setup with no working key (bug 143) it opens the n8n
+     *  connection disclosure and focuses its key field (the island's
+     *  password input), else its heading. Delegated, so it keeps working
+     *  after a swap. Without script, the link's own jump still works.
      * ================================================================ */
     function initReimportLink() {
         document.addEventListener('click', function (e) {
-            var link = e.target.closest && e.target.closest('.pqm-reimport');
-            var details = link && document.getElementById('pqm-by-hand');
+            var link = e.target.closest && e.target.closest('.pqm-reimport, .pqm-open-connection');
+            var details = link && document.getElementById(link.classList.contains('pqm-open-connection') ? 'pqm-n8n-connection' : 'pqm-by-hand');
             if (!details) return;
             e.preventDefault();
             details.open = true;
             var summary = details.querySelector('summary') || details;
+            var key = link.classList.contains('pqm-open-connection') && details.querySelector('input[type="password"]');
             summary.scrollIntoView();
-            summary.focus();
+            (key || summary).focus();
         });
     }
 

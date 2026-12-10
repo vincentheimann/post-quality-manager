@@ -8,9 +8,10 @@
  * setup wizard's steps (a ping or a provisioning).
  *
  * requestWorkflowRefresh() is for a change whose reply carries no body (an
- * adoption, the wizard's close): pqm-admin.js re-reads the body from
- * WordPress, never pinging n8n, and focuses `focus` (an element id) after
- * the swap.
+ * adoption, Start over, Forget key, the wizard's close): pqm-admin.js
+ * re-reads the body from WordPress, never pinging n8n, focuses `focus` (an
+ * element id) after the swap and writes `outcome`, the action's reply, as
+ * the status block's outcome line, as text (bug 143).
  */
 
 export const WORKFLOW_STATUS_EVENT = 'postquality:workflow-status';
@@ -33,11 +34,12 @@ export default function swapStatusBlock( html ) {
 }
 
 /**
- * @param {string}  event The event to dispatch: SETUP_CLOSED_EVENT or WORKFLOW_REFRESH_EVENT.
- * @param {string=} focus An element id of the fresh body to open and focus.
+ * @param {string}                           event   The event to dispatch: SETUP_CLOSED_EVENT or WORKFLOW_REFRESH_EVENT.
+ * @param {string=}                          focus   An element id of the fresh body to open and focus.
+ * @param {{message: string, tone: string}=} outcome The action's reply, written as the outcome line; tone 'success' | 'warning' | 'error'.
  */
-export function requestWorkflowRefresh( event, focus ) {
+export function requestWorkflowRefresh( event, focus, outcome ) {
 	document.dispatchEvent(
-		new window.CustomEvent( event, { detail: { focus } } )
+		new window.CustomEvent( event, { detail: { focus, outcome } } )
 	);
 }

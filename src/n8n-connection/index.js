@@ -33,8 +33,12 @@
  * wizard-created setup, unticked with a warning for an adopted one. A map
  * made on another instance (`setup.same_instance` false) names both hosts
  * instead and offers no removal. The confirm is DELETE /n8n/setup; its
- * reply carries the island's state and the page's body (`status_html`),
- * which the island swaps itself, so the page lands in state 2 at once.
+ * reply carries the island's state and its `message` and `tone`: the page
+ * re-reads its body (state 2) and writes the message as its outcome line
+ * (bug 143). Forget key does the same with its own reply line, so the
+ * page says why it changed, state 1 included. The managed line follows
+ * `rotatable` (Update workflow and Rotate token offered) and `connected`
+ * (without a working key they wait for one).
  * Story 76: on the page, Update workflow on an adopted map asks here first
  * (pqm-admin.js dispatches CONFIRM_ACTION_EVENT, the island prevents it and
  * opens a Modal; the confirm posts POST /n8n/workflow and swaps the body).
@@ -271,16 +275,31 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 	 * refusal shows in its own Notice above the form. A passing one shows
 	 * the summary; Forget shows the fields again. On the page, a flip of
 	 * `connected` re-reads the page's body: Update, Rotate and the adoption
-	 * offer follow it.
+	 * offer follow it; Forget always re-reads it, with its reply as the
+	 * outcome line (bug 143: after Start over the page drops to state 1,
+	 * where this section is not shown).
 	 *
 	 * @param {Object} options apiFetch options beyond the path.
 	 */
 	const send = ( options ) =>
 		call( 'connection', { path: PATH, ...options }, ( data ) => {
-			if ( ! onChange && isConnected( data ) !== isConnected( state ) ) {
+			const forgot = options.method === 'DELETE';
+			if (
+				! onChange &&
+				( forgot || isConnected( data ) !== isConnected( state ) )
+			) {
 				requestWorkflowRefresh(
 					WORKFLOW_REFRESH_EVENT,
-					'pqm-n8n-connection'
+					'pqm-n8n-connection',
+					forgot
+						? {
+								message: __(
+									'The n8n API key is removed from this site.',
+									'postquality'
+								),
+								tone: 'success',
+							}
+						: undefined
 				);
 			}
 			if ( data.probe && ! data.probe.ok ) {
@@ -412,9 +431,10 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 		setStartingOver( true );
 	};
 	const cancelStartOver = () => setStartingOver( false );
-	// DELETE /n8n/setup: the reply is the island's state; the page re-reads
-	// its body (state 2) and opens and focuses this disclosure — a swap from
-	// inside the island would unmount it under a destructive confirmation.
+	// DELETE /n8n/setup: the reply is the island's state and its message; the
+	// page re-reads its body (state 2), writes the message as its outcome line
+	// and opens and focuses this disclosure — a swap from inside the island
+	// would unmount it under a destructive confirmation.
 	const startOver = () =>
 		call(
 			'adoption',
@@ -428,7 +448,10 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 				stored( data );
 				requestWorkflowRefresh(
 					WORKFLOW_REFRESH_EVENT,
-					'pqm-n8n-connection'
+					'pqm-n8n-connection',
+					data.message
+						? { message: data.message, tone: data.tone }
+						: undefined
 				);
 			},
 			// Refused: the Modal closes, the cause shows in the adoption block's Notice.
@@ -494,7 +517,7 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 			mapHost,
 			state.base_url.replace( /^https?:\/\//, '' )
 		);
-	} else if ( state.setup ) {
+	} else if ( state.setup && state.rotatable ) {
 		managed = state.setup.wizard_created
 			? sprintf(
 					/* translators: %s: date */
@@ -512,6 +535,33 @@ export default function N8nConnection( { onChange, variant = 'primary' } ) {
 					),
 					dateOf( state.setup.at )
 				);
+	} else if ( state.setup ) {
+		// Bug 143: the page offers no Update or Rotate now (managed_blocked()); say only what holds.
+		managed = state.setup.wizard_created
+			? sprintf(
+					/* translators: %s: date */
+					__(
+						'The plugin set this workflow up on %s.',
+						'postquality'
+					),
+					dateOf( state.setup.at )
+				)
+			: sprintf(
+					/* translators: %s: date */
+					__(
+						'The plugin has managed this workflow since %s.',
+						'postquality'
+					),
+					dateOf( state.setup.at )
+				);
+		if ( ! connected ) {
+			managed +=
+				' ' +
+				__(
+					'Updating the workflow and rotating the webhook token wait for a working n8n API key.',
+					'postquality'
+				);
+		}
 	}
 
 	/**

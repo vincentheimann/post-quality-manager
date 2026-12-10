@@ -814,7 +814,7 @@ check('... the sentence is escaped once, where it renders (stored raw)', substr_
 $page = $render_workflow([], ['postquality_workflow_version_seen' => 5]); // 5: the last version before the per-site webhook path
 check('5 outdated (a legacy int, hand-made): "Your workflow is version 5; this plugin needs N.", warning accent, the new-production-URL note (pre-v6), primary Re-import the workflow (to #pqm-by-hand), Test again secondary',
     $state_of($page) === 'outdated' && $sentence_of($page) === 'Your workflow is version 5; this plugin needs ' . POSTQUALITY_WORKFLOW_VERSION . '.'
-    && str_contains($block_of($page), '<p>A re-import gives it a new production URL.</p>') && str_contains($block_of($page), '<p class="description pqm-workflow-version">Version 5 · reported by a command.</p>')
+    && str_contains($block_of($page), '<p>A re-import gives it a new production URL.</p>') && str_contains($block_of($page), '<p class="description pqm-workflow-version">Version 5 · reported with a result.</p>')
     && str_contains($block_of($page), '<p class="pqm-workflow-actions"><a class="button button-primary pqm-reimport" href="#pqm-by-hand">Re-import the workflow</a> <button type="button" class="button pqm-test-connection">Test again</button></p>')
     && $primaries($page) === 1 && ($disclosures_of($page)['pqm-by-hand'] ?? null) === false);
 $page = $render_workflow([], ['postquality_workflow_version_seen' => 6]);
@@ -884,11 +884,40 @@ check('story 76, adopted and older: the primary Update workflow carries data-pqm
 $page = $render_workflow($managed_url, $adopted_site + ['postquality_workflow_version_seen' => $older + ['miswired' => $sentence]]);
 check('... adopted, mis-wired and older: the secondary Update workflow asks too, Test again the one primary', $primaries($page) === 1
     && str_contains($block_of($page), '<button type="button" class="button pqm-update-workflow" data-pqm-post="n8n/workflow" data-pqm-confirm="update" data-pqm-busy="'));
+// Bug 143: a provisioned or adopted site with no working key is asked for the key, never sent to the re-import steps.
+$enter_key = '<a class="button button-primary pqm-open-connection" href="#pqm-n8n-connection">Enter your n8n API key</a>';
+$key_line  = 'Updating it needs a working n8n API key: enter one in the n8n connection section.';
 foreach ([
-    'no key'                       => static function () { unset($GLOBALS['tw_options'][PostQuality_N8n::OPTION]); },
+    'no key (Forget key)'          => static function () { unset($GLOBALS['tw_options'][PostQuality_N8n::OPTION]); },
     'a key without a passing probe' => static function () { $GLOBALS['tw_options'][PostQuality_N8n::OPTION]['probe'] = null; },
     'a stored refusal of the key (story 74)' => static function () { $GLOBALS['tw_options'][PostQuality_N8n::OPTION]['probe'] = ['ok' => false, 'cause' => 'key', 'message' => 'n8n refused this API key.', 'at' => 1]; },
+    'adopted, a stored refusal'    => static function () { $GLOBALS['tw_options'][PostQuality_N8n::SETUP_OPTION]['wizard_created'] = false; $GLOBALS['tw_options'][PostQuality_N8n::OPTION]['probe'] = ['ok' => false, 'cause' => 'key', 'message' => 'n8n refused this API key.', 'at' => 1]; },
+] as $label => $change) {
+    $GLOBALS['tw_settings'] = $managed_url;
+    $GLOBALS['tw_options']  = $managed_site + ['postquality_workflow_version_seen' => $older];
+    $change();
+    $page = $render_workflow($GLOBALS['tw_settings']);
+    check("bug 143, outdated, a map and no working key ($label): the primary Enter your n8n API key (to #pqm-n8n-connection), the key sentence; no Update workflow, no Rotate token, no Re-import, no Set up by hand",
+        str_contains($block_of($page), '<p class="pqm-workflow-actions">' . $enter_key . ' <button type="button" class="button pqm-test-connection">Test again</button></p>')
+        && str_contains($block_of($page), '<p>' . $key_line . '</p>') && $primaries($page) === 1
+        && !str_contains($page, 'pqm-update-workflow') && !str_contains($page, 'pqm-rotate-token') && !str_contains($page, 'pqm-reimport') && !str_contains($page, $in_place)
+        && !str_contains($page, 'new production URL') && $disclosures_of($page) === ['pqm-n8n-connection' => false, 'pqm-webhook' => false]);
+}
+$GLOBALS['tw_options'] = $managed_site + ['postquality_workflow_version_seen' => $older + ['miswired' => $sentence]];
+unset($GLOBALS['tw_options'][PostQuality_N8n::OPTION]);
+$page = $render_workflow($managed_url);
+check('bug 143, mis-wired and older, a map and no key: Test again the one primary, Enter your n8n API key secondary after it, no Re-import',
+    str_contains($block_of($page), '<button type="button" class="button button-primary pqm-test-connection">Test again</button> <a class="button pqm-open-connection" href="#pqm-n8n-connection">Enter your n8n API key</a>')
+    && $primaries($page) === 1 && !str_contains($page, 'pqm-reimport') && !str_contains($page, 'id="pqm-by-hand"'));
+$GLOBALS['tw_options'] = $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]];
+unset($GLOBALS['tw_options'][PostQuality_N8n::OPTION]);
+$page = $render_workflow($managed_url);
+check('bug 143, current, a map and no key (Forget key): set up as before, no Update workflow, no Rotate token, no key link (the island says they wait for a key)',
+    $state_of($page) === 'set-up' && !str_contains($page, 'pqm-update-workflow') && !str_contains($page, 'pqm-rotate-token') && !str_contains($page, 'pqm-open-connection')
+    && !str_contains($page, 'id="pqm-by-hand"') && $primaries($page) === ($built ? 1 : 0));
+foreach ([
     'no map'                       => static function () { unset($GLOBALS['tw_options'][PostQuality_N8n::SETUP_OPTION]); },
+    'no map, no key'               => static function () { unset($GLOBALS['tw_options'][PostQuality_N8n::SETUP_OPTION], $GLOBALS['tw_options'][PostQuality_N8n::OPTION]); },
     'the URL on another path'      => static function () { $GLOBALS['tw_settings'] = ['n8n_webhook_url' => 'https://n8n.example/webhook/elsewhere']; },
     'the map made on another instance (story 71)' => static function () { $GLOBALS['tw_options'][PostQuality_N8n::SETUP_OPTION]['base_url'] = 'https://other.example'; },
 ] as $label => $change) {
@@ -904,6 +933,31 @@ $GLOBALS['tw_settings'] = $managed_url;
 $page = $render_workflow($managed_url, $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]]);
 check('up to date, managed: set up, no update button, no Set up by hand, Rotate token still there', $state_of($page) === 'set-up' && !str_contains($page, 'pqm-update-workflow')
     && !str_contains($page, 'id="pqm-by-hand"') && str_contains($page, $rotate));
+// Bug 143: a test found the workflow gone (n8n's own JSON 404 by id): no version, no workflow actions; any other failure keeps both.
+$gone_failure = ['message' => PostQuality_N8n::gone_sentence(), 'at' => time(), 'gone' => true];
+foreach (['current' => POSTQUALITY_WORKFLOW_VERSION, 'older' => POSTQUALITY_WORKFLOW_VERSION - 1] as $label => $version) {
+    $page = $render_workflow($managed_url, $managed_site + ['postquality_workflow_version_seen' => ['version' => $version, 'via' => 'test', 'at' => time() - 7200, 'failed' => $gone_failure]]);
+    check("bug 143, gone ($label, managed): failing, the gone sentence once, Test again the one primary; no version line, no Update workflow, no Rotate token",
+        $state_of($page) === 'failing' && $sentence_of($page) === 'The last test just now did not pass: ' . PostQuality_N8n::gone_sentence() && substr_count($page, PostQuality_N8n::gone_sentence()) === 1
+        && str_contains($block_of($page), 'button button-primary pqm-test-connection">Test again</button>') && $primaries($page) === 1
+        && !str_contains($page, 'pqm-workflow-version') && !str_contains($page, 'pqm-update-workflow') && !str_contains($page, 'pqm-rotate-token'));
+}
+$page = $render_workflow($managed_url, $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time() - 7200, 'failed' => ['message' => 'n8n responded with 404.', 'at' => time()]]]);
+check('... any other failed test (managed): the last passing version under it, Rotate token stays', $state_of($page) === 'failing'
+    && str_contains($page, '<p class="description pqm-workflow-version">Version ' . POSTQUALITY_WORKFLOW_VERSION . ' · checked 2 hours ago by a test.</p>') && str_contains($page, $rotate));
+// Bug 143: an action's reply shows once — dropped when the sentence already says it, kept otherwise.
+$GLOBALS['tw_options'] = $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time(), 'miswired' => $sentence]];
+$body = PostQuality_Admin::render_workflow_body($sentence, 'warning');
+check('bug 143, a mis-wired test\'s reply equals the sentence: no outcome line (no amber line in a red block), the sentence once', $outcome_of($body) === '' && substr_count($body, $sentence) === 1 && $state_of($body) === 'failing');
+$GLOBALS['tw_options'] = $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time()]];
+$body = PostQuality_Admin::render_workflow_body('Ping OK — the route works.', 'success');
+check('... a passing test keeps its outcome line', $outcome_of($body) === 'is-success: Ping OK — the route works.' && $state_of($body) === 'set-up');
+$cause = 'n8n refused the webhook credential (HTTP 401).';
+$GLOBALS['tw_options'] = $managed_site + ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'test', 'at' => time(), 'failed' => ['message' => $cause, 'at' => time()]]];
+$body = PostQuality_Admin::render_workflow_body('Your workflow is set up and active in n8n, but the test did not pass. ' . $cause . ' If your n8n serves webhooks on another address than its editor, copy the production URL.', 'error');
+check('... a failed test\'s reply wrapping the cause (provisioning, Save and test): the prefix and the hint stay, the cause shows once, in the sentence',
+    $outcome_of($body) === 'is-error: Your workflow is set up and active in n8n, but the test did not pass. If your n8n serves webhooks on another address than its editor, copy the production URL.'
+    && substr_count($body, $cause) === 1 && $sentence_of($body) === 'The last test just now did not pass: ' . $cause);
 
 /* Bug 113 (decision 3): Update workflow creates the WordPress credential a map lacks, with the viewer's Application Password — said beside it. */
 echo "Status block — the Application Password sentence beside Update workflow (bug 113, Pro)\n";
@@ -1026,8 +1080,8 @@ check('the page renders the body through the one renderer', str_contains($page, 
 /* Row: legacy int option from a pre-v5 plugin — needs attention for N < current, no time */
 $GLOBALS['tw_options'] = ['postquality_workflow_version_seen' => POSTQUALITY_WORKFLOW_VERSION - 1];
 $block = $block_of(PostQuality_Admin::render_workflow_body());
-check('legacy int ' . (POSTQUALITY_WORKFLOW_VERSION - 1) . ': outdated, "Version N · reported by a command.", no time',
-    str_contains($block, 'this plugin needs ' . POSTQUALITY_WORKFLOW_VERSION . '.') && str_contains($block, 'Version ' . (POSTQUALITY_WORKFLOW_VERSION - 1) . ' · reported by a command.')
+check('legacy int ' . (POSTQUALITY_WORKFLOW_VERSION - 1) . ': outdated, "Version N · reported with a result." (bug 143), no time',
+    str_contains($block, 'this plugin needs ' . POSTQUALITY_WORKFLOW_VERSION . '.') && str_contains($block, 'Version ' . (POSTQUALITY_WORKFLOW_VERSION - 1) . ' · reported with a result.')
     && !str_contains($block, 'ago') && !str_contains($block, 'just now'));
 $GLOBALS['tw_options'] = ['postquality_workflow_version_seen' => (string) POSTQUALITY_WORKFLOW_VERSION];
 check('legacy int = current (stored as a string by WP): set up', $state_of(PostQuality_Admin::render_workflow_body()) === 'set-up');
@@ -1035,8 +1089,8 @@ check('legacy int = current (stored as a string by WP): set up', $state_of(PostQ
 /* Row: a command's report, hours old */
 $GLOBALS['tw_options'] = ['postquality_workflow_version_seen' => ['version' => POSTQUALITY_WORKFLOW_VERSION, 'via' => 'command', 'at' => time() - 7200]];
 $block = $block_of(PostQuality_Admin::render_workflow_body());
-check('command report, 2 h old: set up, "Version N · checked 2 hours ago by a command."', str_contains($block, 'data-state="set-up"')
-    && str_contains($block, 'Version ' . POSTQUALITY_WORKFLOW_VERSION . ' · checked 2 hours ago by a command.'));
+check('command report, 2 h old: set up, "Version N · reported 2 hours ago with a result." (bug 143)', str_contains($block, 'data-state="set-up"')
+    && str_contains($block, 'Version ' . POSTQUALITY_WORKFLOW_VERSION . ' · reported 2 hours ago with a result.') && !str_contains($block, 'by a command'));
 
 /* Row: ping, v5 reply, saved URL — starting from the "needs attention" state */
 $GLOBALS['tw_options'] = ['postquality_workflow_version_seen' => POSTQUALITY_WORKFLOW_VERSION - 1];
@@ -1091,9 +1145,9 @@ $GLOBALS['tw_ping_callback'] = 'refused';
 $r = ping('');
 check('current reply, the callback refused (wrong token): error, the message names the token and the POST Result to WordPress node', $r->ok === false
     && $r->data['message'] === 'n8n reached this site, but the callback was refused: it carried a token that is not this site\'s webhook token. In n8n, open the POST Result to WordPress node and set its X-PQM-Token header to {{ $json.auth_token }}, then test again.');
-check('... recorded as the failure, the version kept; the body needs attention with "did not pass", Test again the one primary; no pending ping left',
+check('... recorded as the failure, the version kept; the body needs attention with "did not pass" (the cause once: no outcome line repeating it, bug 143), Test again the one primary; no pending ping left',
     (postquality_workflow_report()['failed']['message'] ?? '') === $r->data['message'] && postquality_workflow_report()['version'] === POSTQUALITY_WORKFLOW_VERSION
-    && $state_of($r->data['status_html']) === 'failing' && $outcome_of($r->data['status_html']) === 'is-error: ' . $r->data['message']
+    && $state_of($r->data['status_html']) === 'failing' && $outcome_of($r->data['status_html']) === '' && substr_count($r->data['status_html'], $r->data['message']) === 1
     && $sentence_of($r->data['status_html']) === 'The last test just now did not pass: ' . $r->data['message'] && $primaries($r->data['status_html']) === 1 && !isset($GLOBALS['tw_options']['postquality_ping']));
 $GLOBALS['tw_ping_callback'] = 'none';
 $r = ping('');
@@ -1143,8 +1197,8 @@ foreach ([401, 403, 404, 500] as $code) {
     check("ping fails (HTTP $code): error {message, status_html}, the failure recorded with its message, the version kept", $r->ok === false && is_array($r->data)
         && array_keys($r->data) === ['message', 'status_html'] && postquality_workflow_report() === $before + ['failed' => ['message' => $r->data['message'], 'at' => postquality_workflow_report()['failed']['at'] ?? 0]]
         && abs((postquality_workflow_report()['failed']['at'] ?? 0) - time()) <= 5);
-    check("ping fails (HTTP $code): the body needs attention (failing), the message its outcome line and its sentence, Test again the one primary",
-        $state_of($r->data['status_html']) === 'failing' && $outcome_of($r->data['status_html']) === 'is-error: ' . $r->data['message']
+    check("ping fails (HTTP $code): the body needs attention (failing), the message in its sentence once, no outcome line repeating it (bug 143), Test again the one primary",
+        $state_of($r->data['status_html']) === 'failing' && $outcome_of($r->data['status_html']) === '' && substr_count($r->data['status_html'], $r->data['message']) === 1
         && $sentence_of($r->data['status_html']) === 'The last test just now did not pass: ' . $r->data['message'] && $primaries($r->data['status_html']) === 1
         && str_contains($r->data['status_html'], 'button button-primary pqm-test-connection">Test again</button>'));
 }
@@ -1176,7 +1230,7 @@ $GLOBALS['tw_options'] = ['postquality_workflow_version_seen' => $stored];
 $r = $status_read();
 check('status read: checks the page nonce (postquality_admin_action)', $GLOBALS['tw_referer'] === ['postquality_admin_action']);
 check('status read: answers {status_html} = the renderer\'s body, no outcome line, nothing else', $r->ok === true
-    && $r->data === ['status_html' => PostQuality_Admin::render_workflow_body()] && str_contains($r->data['status_html'], 'checked 2 hours ago by a command')
+    && $r->data === ['status_html' => PostQuality_Admin::render_workflow_body()] && str_contains($r->data['status_html'], 'reported 2 hours ago with a result')
     && !str_contains($r->data['status_html'], 'pqm-workflow-outcome'));
 check('status read: never pings n8n, writes nothing', $GLOBALS['tw_pings'] === [] && $GLOBALS['tw_options'] === ['postquality_workflow_version_seen' => $stored]);
 unset($GLOBALS['tw_options']['postquality_workflow_version_seen']);

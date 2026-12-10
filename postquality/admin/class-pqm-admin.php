@@ -1501,7 +1501,9 @@ class PostQuality_Admin
      * from the top, first match wins:
      *   needs-attention — a URL is saved and the last test failed, found
      *                     the workflow mis-wired, older than the template,
-     *                     or the Free variant on Pro (`problem`, `fix`);
+     *                     or the Free variant on Pro (`problem`, `fix`:
+     *                     test, update, key — a map with no working key,
+     *                     bug 143 — or reimport);
      *   set-up          — a URL is saved and the last test passed
      *                     (`checked` false: a URL but no report yet);
      *   manual          — no URL, and the owner chose the manual path or
@@ -1562,14 +1564,17 @@ class PostQuality_Admin
                 // check; Update in place on a managed site, else the re-import steps.
                 // A mis-wired workflow that is also outdated (or the Free variant on
                 // Pro) keeps that fix as a secondary beside Test again (`also`).
-                $fix  = in_array($problem, ['failed', 'miswired'], true) ? 'test' : ($managed ? 'update' : 'reimport');
+                // Bug 143: a provisioned or adopted setup with no working key is asked for
+                // the key (the n8n connection section), never sent to the re-import steps.
+                $redo = $managed ? 'update' : ($has_map && !PostQuality_N8n::connected() ? 'key' : 'reimport');
+                $fix  = in_array($problem, ['failed', 'miswired'], true) ? 'test' : $redo;
                 $also = '';
                 if ($problem === 'miswired' && $report['version'] < POSTQUALITY_WORKFLOW_VERSION) {
-                    $also = $managed ? 'update' : 'reimport';
+                    $also = $redo;
                 }
                 if ( postquality_fs()->is__premium_only() ) {
                     if ($problem === 'miswired' && ($report['variant'] ?? '') === 'free') {
-                        $also = $managed ? 'update' : 'reimport';
+                        $also = $redo;
                     }
                 }
 
@@ -1701,13 +1706,17 @@ class PostQuality_Admin
                                 $details[] = __('Update workflow also creates an Application Password on your profile, so n8n can save rewrites; the plugin revokes it when the setup is removed.', 'postquality');
                             }
                         }
+                    } elseif ($state['fix'] === 'key') {
+                        // Bug 143: provisioned or adopted, no working key — no update, no re-import.
+                        $details[] = __('Updating it needs a working n8n API key: enter one in the n8n connection section.', 'postquality');
                     } elseif ($state['problem'] === 'outdated' && $report['version'] < 6) {
                         $details[] = __('A re-import gives it a new production URL.', 'postquality');
                     }
                 }
         }
         $version_line = '';
-        if ($report !== null && ($report['version'] > 0 || $report['at'] > 0)) {
+        // Bug 143: no version for a workflow n8n confirmed gone; any other failed test keeps the last passing one.
+        if ($report !== null && ($report['version'] > 0 || $report['at'] > 0) && empty($report['failed']['gone'])) {
             if ($report['version'] > 0) {
                 /* translators: %d: workflow version number */
                 $version = sprintf(__('Version %d', 'postquality'), $report['version']);
@@ -1715,15 +1724,16 @@ class PostQuality_Admin
                 $version = __('An older version that does not report its number', 'postquality');
             }
             if ($report['at'] === 0) {
-                // Stored by a pre-v5 plugin: a command reported it, time unknown.
-                $how = __('reported by a command', 'postquality');
+                // Stored by a pre-v5 plugin: a command's result reported it, time unknown.
+                $how = __('reported with a result', 'postquality');
             } else {
                 if ($report['via'] === 'test') {
                     /* translators: %s: when, e.g. "just now" or "3 hours ago" */
                     $format = __('checked %s by a test', 'postquality');
                 } else {
+                    // Bug 143: any command's result (by hand or scheduled) reports the version.
                     /* translators: %s: when, e.g. "just now" or "3 hours ago" */
-                    $format = __('checked %s by a command', 'postquality');
+                    $format = __('reported %s with a result', 'postquality');
                 }
                 $how = sprintf($format, self::when($report['at']));
             }
@@ -1737,11 +1747,14 @@ class PostQuality_Admin
             . ($step !== '' ? ' data-step="' . esc_attr($step) . '"' : '') . '>' . esc_html($label) . '</button>';
         $test_button  = static fn(bool $primary): string => '<button type="button" class="button' . ($primary ? ' button-primary' : '') . ' pqm-test-connection">'
             . esc_html($primary && $kind === 'set-up' ? __('Test the connection', 'postquality') : __('Test again', 'postquality')) . '</button>';
-        $fix_button   = static fn(string $fix, bool $primary): string => $fix === 'update'
-            ? '<button type="button" class="button' . ($primary ? ' button-primary' : '') . ' pqm-update-workflow" data-pqm-post="n8n/workflow"'
+        $fix_button   = static fn(string $fix, bool $primary): string => match ($fix) {
+            'update' => '<button type="button" class="button' . ($primary ? ' button-primary' : '') . ' pqm-update-workflow" data-pqm-post="n8n/workflow"'
                 . ($state['adopted'] ? ' data-pqm-confirm="update"' : '') . ' data-pqm-busy="' // story 76: the island asks first
-                . esc_attr__('Updating the workflow…', 'postquality') . '">' . esc_html__('Update workflow', 'postquality') . '</button>'
-            : '<a class="button' . ($primary ? ' button-primary' : '') . ' pqm-reimport" href="#pqm-by-hand">' . esc_html__('Re-import the workflow', 'postquality') . '</a>';
+                . esc_attr__('Updating the workflow…', 'postquality') . '">' . esc_html__('Update workflow', 'postquality') . '</button>',
+            // Bug 143: pqm-admin.js opens the n8n connection section at its key field.
+            'key'    => '<a class="button' . ($primary ? ' button-primary' : '') . ' pqm-open-connection" href="#pqm-n8n-connection">' . esc_html__('Enter your n8n API key', 'postquality') . '</a>',
+            default  => '<a class="button' . ($primary ? ' button-primary' : '') . ' pqm-reimport" href="#pqm-by-hand">' . esc_html__('Re-import the workflow', 'postquality') . '</a>',
+        };
         $primary = '';
         switch ($kind) {
             case 'not-set-up':
@@ -1795,6 +1808,13 @@ class PostQuality_Admin
         $guided_link = $kind === 'manual' && ($state['reason']['kind'] ?? '') === 'choice' && self::app_built()
             ? '<p><button type="button" class="button-link pqm-open-setup" data-step="guided">' . esc_html__('Use the guided setup instead', 'postquality') . '</button></p>'
             : '';
+        // Bug 143: a reply the status sentence already says (a failed or mis-wired test) shows once, in the sentence;
+        // a failed test's reply that wraps the cause ("URL saved, but the test did not pass. {cause}") keeps its own words.
+        if ($outcome !== '' && str_contains($sentence, $outcome)) {
+            $outcome = '';
+        } elseif ($outcome !== '' && $state['problem'] === 'failed' && $report['failed']['message'] !== '' && str_contains($outcome, $report['failed']['message'])) {
+            $outcome = trim((string) preg_replace('/ {2,}/', ' ', str_replace($report['failed']['message'], '', $outcome)));
+        }
 ?>
         <div class="pqm-workflow-status" data-state="<?php echo esc_attr($accent); ?>">
             <?php if ($outcome !== ''): ?>
@@ -2308,10 +2328,12 @@ class PostQuality_Admin
         if (!$ping['ok'] && $url === postquality_get_settings()['n8n_webhook_url']) {
             // Story 71: a 404 of the URL the plugin's own workflow listened on may
             // mean that workflow was deleted in n8n — one read by its id says so.
-            if ($check_gone && $diagnose && ($ping['code'] ?? 0) === 404 && PostQuality_N8n::workflow_gone($url)) {
-                $ping['message'] = __('The workflow the plugin set up is no longer in n8n. Choose Start over in the n8n connection section, then set n8n up again.', 'postquality');
+            // Bug 143: recorded as gone, so the page drops the version and the managed actions refuse.
+            $gone = $check_gone && $diagnose && ($ping['code'] ?? 0) === 404 && PostQuality_N8n::workflow_gone($url);
+            if ($gone) {
+                $ping['message'] = PostQuality_N8n::gone_sentence();
             }
-            postquality_record_workflow_failure($ping['message']);
+            postquality_record_workflow_failure($ping['message'], $gone);
         }
 
         return $ping;

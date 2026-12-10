@@ -476,6 +476,54 @@ describe( 'n8n Instance section: the connection block', () => {
 		expect( document.activeElement ).toBe( field( 'n8n address' ) );
 	} );
 
+	// Bug 143: Forget key always re-reads the page's body with its reply line (after Start over the page drops to state 1).
+	test.each( [
+		[ 'a passing key', CONNECTED ],
+		[ 'a refused key (no connected flip)', REFUSED ],
+	] )(
+		'Forget key on the page (%s): one postquality:workflow-refresh carrying "The n8n API key is removed from this site."',
+		async ( _, state ) => {
+			await mount( state );
+			const details = [];
+			const listener = ( e ) => details.push( e.detail );
+			document.addEventListener(
+				'postquality:workflow-refresh',
+				listener
+			);
+			apiFetch.mockResolvedValueOnce( {
+				...NOT_SET,
+				base_url: BASE,
+			} );
+			await click( '.pqm-n8n-forget' );
+			document.removeEventListener(
+				'postquality:workflow-refresh',
+				listener
+			);
+			expect( details ).toEqual( [
+				{
+					focus: 'pqm-n8n-connection',
+					outcome: {
+						message: 'The n8n API key is removed from this site.',
+						tone: 'success',
+					},
+				},
+			] );
+		}
+	);
+
+	test( 'Forget key in the setup wizard (onChange): no page refresh', async () => {
+		await mount( CONNECTED, jest.fn() );
+		const listener = jest.fn();
+		document.addEventListener( 'postquality:workflow-refresh', listener );
+		apiFetch.mockResolvedValueOnce( { ...NOT_SET, base_url: BASE } );
+		await click( '.pqm-n8n-forget' );
+		document.removeEventListener(
+			'postquality:workflow-refresh',
+			listener
+		);
+		expect( listener ).not.toHaveBeenCalled();
+	} );
+
 	test( 'the setup wizard (onChange): Connecting, then Connected; onChange after the read, a failed probe (story 74: the server may have changed), a passing connect and Forget', async () => {
 		const onChange = jest.fn();
 		await mount( NOT_SET, onChange );
@@ -725,6 +773,7 @@ describe( 'Adoption of a hand-made workflow (n8n provisioning, entry 8): the ado
 	const ADOPTED = {
 		...CONNECTED,
 		setup: { wizard_created: false, at: 1760000000 },
+		rotatable: true,
 		rewrite_ready: true,
 	};
 	const offer = () => $( '.pqm-n8n-adopt' );
@@ -860,6 +909,7 @@ describe( 'Adoption of a hand-made workflow (n8n provisioning, entry 8): the ado
 	test( 'Managed: a provisioned site says "set this workflow up on", no offer', async () => {
 		await mount( {
 			...CONNECTED,
+			rotatable: true,
 			setup: { wizard_created: true, at: 1760000000 },
 		} );
 		expect( $( '.pqm-n8n-adoption .pqm-n8n-managed' ).textContent ).toBe(
@@ -870,6 +920,47 @@ describe( 'Adoption of a hand-made workflow (n8n provisioning, entry 8): the ado
 		expect( offer() ).toBeNull();
 		expect( adoptionUnderConnection() ).toBe( true );
 	} );
+
+	// Bug 143: the line follows `rotatable` (the page's Update and Rotate) and `connected`.
+	const day = new Date( 1760000000 * 1000 ).toLocaleDateString();
+	const WAITS =
+		'Updating the workflow and rotating the webhook token wait for a working n8n API key.';
+	test.each( [
+		[
+			'provisioned, the key forgotten',
+			{ ...NOT_SET, base_url: BASE, wizard_created: true },
+			`The plugin set this workflow up on ${ day }. ${ WAITS }`,
+		],
+		[
+			'provisioned, the key refused',
+			{ ...REFUSED, wizard_created: true },
+			`The plugin set this workflow up on ${ day }. ${ WAITS }`,
+		],
+		[
+			'adopted, the key refused',
+			{ ...REFUSED, wizard_created: false },
+			`The plugin has managed this workflow since ${ day }. ${ WAITS }`,
+		],
+		[
+			'provisioned, connected, the workflow gone (not rotatable)',
+			{ ...CONNECTED, wizard_created: true },
+			`The plugin set this workflow up on ${ day }.`,
+		],
+	] )(
+		'bug 143, %s: the managed line offers no update or rotation',
+		async ( _, { wizard_created: wizardCreated, ...state }, line ) => {
+			await mount( {
+				...state,
+				rotatable: false,
+				setup: { wizard_created: wizardCreated, at: 1760000000 },
+			} );
+			expect(
+				$( '.pqm-n8n-adoption .pqm-n8n-managed' ).textContent
+			).toBe( line );
+			expect( text() ).not.toContain( 'It can update the workflow' );
+			expect( text() ).not.toContain( 'it can update the workflow' );
+		}
+	);
 
 	test( 'a refused proposal: its message in the adoption block; the offer and the summary stay', async () => {
 		const onChange = jest.fn();
@@ -1070,8 +1161,7 @@ describe( 'Start over (story 71)', () => {
 		...CONNECTED,
 		message:
 			'The setup was removed here and in n8n. Set n8n up again when you are ready.',
-		status_html:
-			'<div class="pqm-workflow-status" data-state="connected"><p>Connected to n8n at n8n.example.com. The workflow is not set up yet.</p></div>',
+		tone: 'success',
 	};
 	const modal = () => $( '.mock-modal' );
 	const checkbox = () =>
@@ -1178,7 +1268,7 @@ describe( 'Start over (story 71)', () => {
 		);
 	} );
 
-	test( 'confirm: DELETE /n8n/setup with the checkbox value; one postquality:workflow-refresh focusing the n8n connection disclosure, no swap from the island; the managed line is gone', async () => {
+	test( 'confirm: DELETE /n8n/setup with the checkbox value; one postquality:workflow-refresh focusing the n8n connection disclosure and carrying the reply (bug 143), no swap from the island; the managed line is gone', async () => {
 		const swapped = jest.fn();
 		const refreshed = jest.fn();
 		document.addEventListener( 'postquality:workflow-status', swapped );
@@ -1209,6 +1299,10 @@ describe( 'Start over (story 71)', () => {
 		expect( refreshed.mock.calls[ 0 ][ 0 ].detail.focus ).toBe(
 			'pqm-n8n-connection'
 		);
+		expect( refreshed.mock.calls[ 0 ][ 0 ].detail.outcome ).toEqual( {
+			message: STARTED_OVER.message,
+			tone: 'success',
+		} );
 		expect( swapped ).not.toHaveBeenCalled();
 		expect( document.querySelector( '.old-body' ) ).not.toBeNull();
 		expect( modal() ).toBeNull();

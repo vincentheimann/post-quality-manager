@@ -32,9 +32,9 @@ check('... the reply: the sentence names the six Claude nodes, the credential an
 check('... the sentence stored with the report; the reply keeps its shape', $stored() === SHARED_SENTENCE
     && array_keys($r) === ['saved', 'ping_ok', 'outdated', 'message', 'status_html']);
 $block = $r['status_html'];
-check('... the body: needs attention (failing), the sentence is the status sentence, Test again the one primary; the message its outcome line', state_of($block) === 'failing'
+check('... the body: needs attention (failing), the sentence is the status sentence, Test again the one primary; the cause once (bug 143: no amber outcome line repeating it in a red block)', state_of($block) === 'failing'
     && str_contains($block, '<p class="pqm-workflow-sentence">' . SHARED_SENTENCE . '</p>') && str_contains($block, '<button type="button" class="button button-primary pqm-test-connection">Test again</button>')
-    && one_primary($block) && str_contains($block, '<p class="pqm-workflow-outcome is-warning">' . SHARED_SENTENCE . '</p>'));
+    && one_primary($block) && !str_contains($block, 'pqm-workflow-outcome') && substr_count($block, SHARED_SENTENCE) === 1);
 check('... the mis-wiring comes first among the fixes; the v5 workflow is also older and hand-made: Re-import the workflow secondary after Test again, its Set up by hand disclosure present, no update',
     str_contains($block, 'Test again</button> <a class="button pqm-reimport" href="#pqm-by-hand">') && str_contains($block, 'id="pqm-by-hand"') && !str_contains($block, 'pqm-update-workflow'));
 
