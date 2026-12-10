@@ -62,7 +62,7 @@ check('the models request: x-api-key = the provider key, anthropic-version 2023-
 check('bug 112, cold creation: the POST /workflows request carries timeout 30, every other call 10 (the models request included)',
     $GLOBALS['tw']['calls'][4][1]['timeout'] === 30 && timeouts_ok($GLOBALS['tw']['calls']));
 check('webhook credential: httpHeaderAuth {X-PQM-Token, the site token}, under its deterministic name',
-    body(1) === ['name' => 'Post Quality webhook - example.com', 'type' => 'httpHeaderAuth', 'data' => ['name' => 'X-PQM-Token', 'value' => TOKEN]]);
+    body(1) === ['name' => 'PostQuality webhook - example.com', 'type' => 'httpHeaderAuth', 'data' => ['name' => 'X-PQM-Token', 'value' => TOKEN]]);
 check('Anthropic credential: httpHeaderAuth {x-api-key, the provider key}',
     body(2) === ['name' => 'Anthropic - Claude', 'type' => 'httpHeaderAuth', 'data' => ['name' => 'x-api-key', 'value' => PROVIDER_KEY]]);
 check('WordPress credential: httpBasicAuth {the current user, a new Application Password}',
@@ -71,12 +71,12 @@ check('... one Application Password, for the current user', count($GLOBALS['tw']
     && str_starts_with($GLOBALS['tw']['app_created'][0][1]['name'], 'PostQuality (n8n) '));
 $sent = body(4);
 check('workflow: {name, nodes, connections, settings}, no `active`, the build template otherwise unchanged',
-    array_keys($sent) === ['name', 'nodes', 'connections', 'settings'] && $sent['name'] === 'Post Quality — example.com'
+    array_keys($sent) === ['name', 'nodes', 'connections', 'settings'] && $sent['name'] === 'PostQuality — example.com'
     && $strip($sent['nodes']) === $strip($template['nodes']) && $sent['connections'] === $template['connections'] && $sent['settings'] === $template['settings']);
 $links = linked($sent);
 $claude = ['httpHeaderAuth' => ['id' => 'c-anthropic', 'name' => 'Anthropic - Claude']];
 check('acceptance: all 8 credentialed nodes carry the created id, none left name-only', count($links) === 8
-    && $links['Webhook Trigger'] === ['httpHeaderAuth' => ['id' => 'c-webhook', 'name' => 'Post Quality webhook - example.com']]
+    && $links['Webhook Trigger'] === ['httpHeaderAuth' => ['id' => 'c-webhook', 'name' => 'PostQuality webhook - example.com']]
     && $links['Update WP Post (Rewrite)'] === ['httpBasicAuth' => ['id' => 'c-wp', 'name' => 'WordPress - example.com']]
     && count(array_filter($links, static fn($c) => $c === $claude)) === 6);
 check('the trigger path is postquality_webhook_path()', array_column($sent['nodes'], null, 'name')['Webhook Trigger']['parameters']['path'] === postquality_webhook_path());
@@ -404,7 +404,7 @@ check('still refused (409 on all 4 DELETE calls, bug 114): 502 step cleanup, zer
 check('... the record updated to what remains (all of it), a fresh `at`', array_diff_key($record, ['at' => 0]) === array_diff_key($old[PostQuality_N8n::LEFTOVERS_OPTION], ['at' => 0])
     && $record['at'] !== 1700000000 && on_instance(OLD_OBJECTS) === OLD_OBJECTS);
 check('... the message says nothing was created, to try again, and the way out when it keeps happening', plain($r, 'nothing was created. Try again in a moment.')
-    && str_ends_with($r->message, 'If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the Post Quality workflow and credentials in n8n by hand.'));
+    && str_ends_with($r->message, 'If this keeps happening, check that your n8n API key is still valid by connecting again on the n8n Workflow page, or remove the PostQuality workflow and credentials in n8n by hand.'));
 connected([MODELS_OK, DELETED, timed_out()], [PostQuality_N8n::LEFTOVERS_OPTION => ['base_url' => BASE, 'credentials' => ['c-old1', 'c-old2'], 'at' => 1700000000]]);
 $r = provision();
 check('credentials only, the last one unreachable: no deactivate, the record keeps the one that remains', $r instanceof WP_Error && $r->data['step'] === 'cleanup'
@@ -498,6 +498,15 @@ check('... the record deleted; one workflow of that name for the run on the inst
     !isset($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION]) && in_array('-' . PostQuality_N8n::LEFTOVERS_OPTION, $GLOBALS['tw']['writes'], true)
     && on_instance(['credentials/c-anthropic', 'credentials/c-webhook', 'credentials/c-wp', 'workflows/wf-hand', 'workflows/wf1'])
         === ['credentials/c-anthropic', 'credentials/c-webhook', 'credentials/c-wp', 'workflows/wf-hand', 'workflows/wf2']);
+// Story 163: a record written before the rename stores the old name; the lookup sends that name, never the template's.
+$pre_rename = ['orphan' => ['name' => OLD_WF_NAME] + $quiet['orphan']] + $quiet;
+connected(array_merge([MODELS_OK, name_list(listed('wf1', OLD_WF_NAME)), INACTIVE, DELETED, DELETED, DELETED, DELETED], array_slice(PRO_OK, 1, 3),
+    [created('wf2'), ACTIVE, resp(200, stored_workflow('wf2', wired()))]), [PostQuality_N8n::LEFTOVERS_OPTION => $pre_rename]);
+$r = provision();
+check('a pre-rename record (story 163): the lookup by its stored name "Post Quality — example.com", that workflow removed with the record\'s ids; then the normal run under "PostQuality — example.com"',
+    calls() === array_merge([MODELS, OLD_NAME_READ], UNDO_ALL, array_slice(CREATE_ALL, 1, 4), [N8N . 'workflows/wf2/activate', 'GET ' . BASE . '/api/v1/workflows/wf2'])
+    && rollback_ordered() && $r['provisioned'] === true && $r['workflow_id'] === 'wf2' && body(10)['name'] === WF_NAME
+    && !isset($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION]) && $GLOBALS['tw']['queue'] === []);
 $printed = [PostQuality_N8n::LEFTOVERS_OPTION => ['base_url' => BASE, 'credentials' => ['c-old1'], 'orphan' => ['name' => WF_NAME, 'credentials' => ['c-old1', 'c-old2', 'c-old3']], 'at' => 1700000000]];
 connected(array_merge([MODELS_OK, name_list($same_name, $a_copy), DELETED], array_slice(PRO_OK, 1)), $printed);
 $r = provision();
@@ -505,7 +514,7 @@ check('not found (the same name on other credentials only, a copy): the fingerpr
     calls() === array_merge([MODELS, NAME_READ, DEL . 'credentials/c-old1'], array_slice(CREATE_ALL, 1), [READ_WF]) && $r['provisioned'] === true
     && !isset($GLOBALS['tw']['options'][PostQuality_N8n::LEFTOVERS_OPTION]) && $GLOBALS['tw']['queue'] === []);
 $late = listed('wf-old', WF_NAME, [
-    'Post Quality webhook - example.com' => ['id' => 'c-old1', 'name' => 'Post Quality webhook - example.com'],
+    'PostQuality webhook - example.com'  => ['id' => 'c-old1', 'name' => 'PostQuality webhook - example.com'],
     'Anthropic - Claude'                 => ['id' => 'c-old2', 'name' => 'Anthropic - Claude'],
     'WordPress - example.com'            => ['id' => 'c-old3', 'name' => 'WordPress - example.com'],
 ]);

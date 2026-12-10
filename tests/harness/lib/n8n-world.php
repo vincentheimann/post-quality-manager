@@ -309,11 +309,12 @@ define('MODELS_OK', resp(200, ['data' => [['id' => 'claude-model', 'type' => 'mo
 define('ACTIVE', resp(200, ['id' => 'wf1', 'active' => true]));
 function created(string $id): array { return resp(200, ['id' => $id, 'name' => 'stored name']); }
 
-/* Entry 7: the workflow as n8n stores it, read back by the passing ping's diagnosis. */
+/* Entry 7: the workflow as n8n stores it, read back by the passing ping's diagnosis.
+   The stored names are a pre-rename setup's ("Post Quality …", before story 163): the plugin links by id, never by name. */
 const WEBHOOK_CRED   = ['id' => 'c-webhook', 'name' => 'Post Quality webhook - example.com'];
 const ANTHROPIC_CRED = ['id' => 'c-anthropic', 'name' => 'Anthropic - Claude'];
 const WP_CRED        = ['id' => 'c-wp', 'name' => 'WordPress - example.com'];
-const WIRED          = ['Post Quality webhook - example.com' => WEBHOOK_CRED, 'Anthropic - Claude' => ANTHROPIC_CRED, 'WordPress - example.com' => WP_CRED];
+const WIRED          = ['PostQuality webhook - example.com' => WEBHOOK_CRED, 'Anthropic - Claude' => ANTHROPIC_CRED, 'WordPress - example.com' => WP_CRED];
 
 /**
  * The build's template nodes (postquality_workflow_json()) with the ids rewired:
@@ -462,8 +463,10 @@ function rollback_ordered(): bool {
 }
 
 /* ─── Bug 112: the lookup of a workflow whose creation timed out ─────── */
-const WF_NAME   = 'Post Quality — example.com'; // the name the template's workflow is sent under
-const NAME_READ = 'GET ' . BASE . '/api/v1/workflows?name=Post%20Quality%20%E2%80%94%20example.com&limit=250&excludePinnedData=true'; // WF_NAME, URL-encoded
+const WF_NAME   = 'PostQuality — example.com'; // the name the template's workflow is sent under (story 163)
+const NAME_READ = 'GET ' . BASE . '/api/v1/workflows?name=PostQuality%20%E2%80%94%20example.com&limit=250&excludePinnedData=true'; // WF_NAME, URL-encoded
+const OLD_WF_NAME   = 'Post Quality — example.com'; // the name a pre-rename setup (before story 163) sent and stored
+const OLD_NAME_READ = 'GET ' . BASE . '/api/v1/workflows?name=Post%20Quality%20%E2%80%94%20example.com&limit=250&excludePinnedData=true'; // OLD_WF_NAME, URL-encoded
 const ORPHANED  = 'n8n did not answer in time and may still create the workflow: the next try removes it first. Try again in a moment.';
 const CRED_MAY_APPEAR = 'n8n did not answer in time and may still create that credential: delete it in n8n if it appears. Try again in a moment.';
 /** A workflow as GET /workflows?name= lists it (never published: no activeVersion), its nodes linked as wired($credentials) links them. */
@@ -577,14 +580,14 @@ function without_body(string $json): string {
     return is_array($reply) ? json_encode(array_diff_key($reply, ['status_html' => 1])) : $json;
 }
 // The 2026-10-13 shape (the first diagnosis row; Update reads it again): the v5 path, the trigger's Header Auth credential spread to every Claude node.
-$oct13 = with_path(wired(['Post Quality webhook - example.com' => SHARED, 'Anthropic - Claude' => SHARED] + WIRED), 'pqm-execute');
+$oct13 = with_path(wired(['PostQuality webhook - example.com' => SHARED, 'Anthropic - Claude' => SHARED] + WIRED), 'pqm-execute');
 
 /* ─── Adoption (entry 8): the hand-made setup and its helpers ────────── */
 // A hand-made setup: credential names chosen freely in n8n, never matched.
 const HAND_HOOK   = ['id' => 'c-h1', 'name' => 'Header Auth account'];
 const HAND_CLAUDE = ['id' => 'c-k1', 'name' => 'my claude key'];
 const HAND_WP     = ['id' => 'c-b1', 'name' => 'wp basic'];
-const HAND_NAMES  = ['Post Quality webhook - example.com' => HAND_HOOK, 'Anthropic - Claude' => HAND_CLAUDE, 'WordPress - example.com' => HAND_WP];
+const HAND_NAMES  = ['PostQuality webhook - example.com' => HAND_HOOK, 'Anthropic - Claude' => HAND_CLAUDE, 'WordPress - example.com' => HAND_WP];
 const READ_HAND   = 'GET ' . BASE . '/api/v1/workflows/wf-hand';
 const HAND_MAP_AT = 1700000500;
 $adoption_calls = []; // every call the adoption rows made, for the GET-only check
