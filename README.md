@@ -56,7 +56,7 @@ The free version runs Review and Key Takeaways when you ask; Rewrite, Sources, S
 
 - Documentation: [postquality.com/docs](https://postquality.com/docs/)
 - Bugs and feature requests: [GitHub issues](https://github.com/vincentheimann/postquality-plugin/issues/new/choose)
-- Questions: hello@postquality.com (free version: best effort; Pro: within 5 business days)
+- Questions: free version: the [support forum on WordPress.org](https://wordpress.org/support/plugin/postquality/), best effort; Pro: hello@postquality.com, within 5 business days
 - Security problems: [SECURITY.md](SECURITY.md), never a public issue
 
 ## Build from source
