@@ -6,7 +6,7 @@ parent: none
 covers: [UV7]
 after: []
 assignee: ""
-refined: false
+refined: true
 hitl: true
 risk: medium
 estimate: ""
@@ -88,3 +88,4 @@ Story 154 renamed the plugin PostQuality but kept "Post Quality", with a space, 
   3. Owner: approves the walk of criterion 6 on the Local showcase against his n8n (the existing setup's review, then a fresh setup), then merges.
   4. Owner, after the release: renames the workflow and the webhook credential of his two setups (production site, Local showcase) in n8n by hand.
 - Checked 2026-12-10 (`validate.md`, single-ticket checks, a fresh agent): every reference opens and every fact in Notes matches the code. Two fixes applied (the harness count, the kept `pqm` names' source); four suggestions applied (criterion 4's exception under Open question 1 (b) or (c), the update notice's sentence under (b), (c)'s guard on a renamed credential, no file names in Boundaries); one recorded as an Assumption (criteria 3, 5 and 6 rewritten at the plan checkpoint).
+- Decision (owner, 2026-12-10): ticket approved as written (criteria 1–6), refined.
