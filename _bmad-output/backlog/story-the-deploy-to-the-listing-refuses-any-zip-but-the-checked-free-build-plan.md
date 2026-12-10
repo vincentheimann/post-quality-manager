@@ -3,7 +3,8 @@ title: 'The deploy to the listing refuses any zip but the checked Free build'
 type: 'chore'
 ticket: '161'
 created: '2026-12-10'
-status: 'ready-for-dev'
+status: 'in-progress'
+baseline_revision: 'aad61494d9dce94bd2e073ddd28fa1297715babf'
 route: 'full'
 route_source: 'auto'
 review: ''
@@ -60,10 +61,10 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.github/workflows/release.yml` -- package job: the attest step (an `actions/attest` release pinned by commit, subject the checked Free zip) right after the L407 digest check, and its two write scopes; wporg job: `attestations: read`, and in the plan step before L483 the premium-code tests, then `gh attestation verify` (signer workflow, source ref `refs/heads/main`, `--deny-self-hosted-runners`) unless the sha256 equals 4.0.9's pinned one -- criteria 1–4
-- [ ] `tests/harness/release-header-harness.php` -- pin the new guard lines in Row 12 `$guards`, an order check that they come before `svn ls`, and any `needs`/permissions/Row 13 change; the header comment follows -- criterion 5
-- [ ] scratchpad stub run (not committed) -- extract the plan step from the committed file; stub `gh` (release view/download from local zips, `attestation verify` passing only for the zip marked attested), `sudo`/`apt-get`/`svn` (log, fail if called); feed the 4.0.9 Free asset, its full artifact, and the Free zip with one file changed; check exits, log lines and that `svn` never ran; record the results in Implementation Notes -- criterion 6
-- [ ] records -- workflow header + job comment, `/release` steps 5 and 9, `memory/delivery-pipeline.md`, `docs/distribution.md` § Release order, `deferred-work.md` `resolved:` lines -- ticket, Records at done
+- [x] `.github/workflows/release.yml` -- package job: the attest step (an `actions/attest` release pinned by commit, subject the checked Free zip) right after the L407 digest check, and its two write scopes; wporg job: `attestations: read`, and in the plan step before L483 the premium-code tests, then `gh attestation verify` (signer workflow, source ref `refs/heads/main`, `--deny-self-hosted-runners`) unless the sha256 equals 4.0.9's pinned one -- criteria 1–4
+- [x] `tests/harness/release-header-harness.php` -- pin the new guard lines in Row 12 `$guards`, an order check that they come before `svn ls`, and any `needs`/permissions/Row 13 change; the header comment follows -- criterion 5
+- [x] scratchpad stub run (not committed) -- extract the plan step from the committed file; stub `gh` (release view/download from local zips, `attestation verify` passing only for the zip marked attested), `sudo`/`apt-get`/`svn` (log, fail if called); feed the 4.0.9 Free asset, its full artifact, and the Free zip with one file changed; check exits, log lines and that `svn` never ran; record the results in Implementation Notes -- criterion 6
+- [x] records -- workflow header + job comment, `/release` steps 5 and 9, `memory/delivery-pipeline.md`, `docs/distribution.md` § Release order, `deferred-work.md` `resolved:` lines -- ticket, Records at done
 
 **Acceptance Criteria:**
 - Given the merged change, when the owner approves a dispatch for 4.0.9 with the dry-run box ticked, then the job is green, commits nothing, and its log shows each new check passing (criterion 7).
@@ -72,6 +73,19 @@ context: []
 ## Implementation Notes
 
 - 2026-12-10, planning: `bmad-build` rendered and followed by hand from the workspace root (workspace CLAUDE.md, 2026-10-16). Step 02's investigation ran in two Opus subagents (the workflow, harness and stub recipe; GitHub's immutable releases, attestations and asset digests, read 2026-12-10). The owner answered Q1 A, Q2 A, Q3 A, kept the plan whole, and chose to stop at `ready-for-dev` and `/clear` before implementation (Approve and stop). Implementation resumes in a fresh session at step 03, with the implementer on Opus.
+- 2026-12-10, step 03 (implementer subagent on Opus, from the plan alone; `context:` is empty). Built as planned, commit `8e830a9` (`ci(release)`) for the workflow and the harness, a `docs:` commit for the records.
+  - **Facts read before building.** The repository is public, so artifact attestations need no Enterprise plan. v4.0.9's asset `digest` is `sha256:c757b8f93a73cb595fe9ceec7d6f7f2c0b45af595be1b4c27b1ed60232d4ab76` (GitHub API); the asset downloaded with `gh release download` and release run 47839067309's `postquality-4.0.9-free.zip` artifact both hash to it, and the run's full artifact `postquality-4.0.9.zip` to `ee844364…3ff6`. `actions/attest` latest is v4.2.2, tag commit `1e69f48acb82d1966a394da916b4c1698aa569d6`: with `subject-path` and no predicate input it makes SLSA build provenance, which is `gh attestation verify`'s default `--predicate-type`; it needs `id-token: write` and `attestations: write` (its README; `artifact-metadata` only for storage records, which need `push-to-registry`). `gh attestation verify --help` (2.95.0) lists `--repo`, `--signer-workflow`, `--source-ref` and `--deny-self-hosted-runners`.
+  - **Choices inside the plan.** The 4.0.9 bypass requires `V` = `4.0.9` as well as the sha256, so those bytes cannot stand for another version. The premium grep runs over the whole unzipped tree (a second root is searched too) and treats grep's own error (exit 2) as a failure, not a pass (`|| [ $? = 1 ]`, checked under `set -euo pipefail`). A missing `templates/` reads as "nothing" and is refused. The existing L481 `sha256sum` log line is kept as it was. The harness pins story 161's block whole (15 lines, its two comment lines included), directly after the unzip line and ending before `apt-get`, itself before `svn ls`; Row 13's package head gets the two write scopes, five steps, and the attest step pinned whole between the digest check and the publish step.
+  - **Harness mutations** (scratch copies of `release.yml`, restored after): dropping the premium refusal line, removing `--source-ref refs/heads/main`, dropping `[ "$V" = 4.0.9 ] &&`, moving the block after `svn ls`, dropping the attest step, and `attestations: write` on the wporg job each turn the harness red (1 to 3 failures each); the restored file is 114/114.
+  - **Stub run (criterion 6, scratchpad, not committed).** The plan step's `run:` was extracted from the committed `release.yml` (`git show HEAD:`, parsed as YAML) and run in Git Bash with stubs on `PATH`: `gh` (`release view` answers `false`, `release download` copies the case's zip, `attestation verify` passes only when the file's sha256 is the one marked attested and logs its arguments), and `sudo`, `apt-get`, `svn` that log and exit 97. Event dispatch, dry-run ticked, no password. Results:
+    1. 4.0.9 release asset, `SLUG=postquality`: both checks logged as passing ("holds no premium code", "has the sha256 pinned for 4.0.9 … no attestation needed", no `gh attestation` call), then the first SVN-side command, `sudo apt-get`, ran and the stub stopped it (exit 97): the checks ran before it.
+    2. The same asset with `SLUG` empty: exit 0, mode plan, eight files staged, no SVN-side command.
+    3. The run's full build as `postquality-4.0.9.zip`, with the slug and in plan mode: exit 1, "::error::premium code in postquality-4.0.9.zip, so it is not a Free build: …/postquality/admin/class-pqm-admin.php …", no SVN-side command.
+    4. The Free asset plus `templates/n8n-workflow.json`: exit 1, "::error::premium template in postquality-4.0.9.zip: its templates/ holds n8n-workflow-free.json n8n-workflow.json, …", no SVN-side command.
+    5. The Free asset with `postquality.php` changed (no premium code), unattested: premium tests pass, `gh attestation verify … --repo vincentheimann/postquality-plugin --signer-workflow vincentheimann/postquality-plugin/.github/workflows/release.yml --source-ref refs/heads/main --deny-self-hosted-runners` refuses, exit 1, "::error::postquality-4.0.9.zip is not the Free build the release run checked: no attestation … for sha256 3c3afb4c…898f", no SVN-side command.
+    6. That changed zip marked attested, plan mode: "is the Free build its release run checked: attested by release.yml on refs/heads/main", exit 0 (the release-run path).
+    7. The 4.0.9 bytes dispatched as `v4.0.10`: the pinned sha256 does not apply, the attestation check refuses, exit 1, no SVN-side command.
+  - **Left for after the merge.** Criterion 7 (the owner's dry-run dispatch of 4.0.9) and the first real `actions/attest` and `gh attestation verify` on a runner, at the next release: unverified until then are the attest step's run with the job's token and `gh attestation verify` reaching GitHub's attestations API and Sigstore's trust root with the wporg job's `attestations: read` token.
 
 ## Plan Change Log
 
