@@ -6,7 +6,7 @@ parent: none
 covers: [B5]
 after: []
 assignee: ""
-refined: false
+refined: true
 hitl: true
 risk: medium
 estimate: ""
@@ -140,3 +140,4 @@ The AI Model section's "Current models" group offers Claude Opus 5.5, Sonnet 5.5
   4. Owner: merges.
 - Checked 2026-12-10 (`validate.md`, single-ticket checks, a fresh agent): every reference opens, and every fact in Notes matches the code. Three fixes were applied: story 163's state, the missing `unreleased.md`, and criterion 3 following Open question 8. Four suggestions were applied: criterion 2 is scoped to Fable 5.2 and the added models, criterion 4 is split before and after a save, criterion 6 points at the Notes list, and the ID rule has its own line. One was recorded as a Fact: criterion 5 may already hold under Open question 4 (a). One owner question was added (Open question 9).
 - Rewritten 2026-12-10 with the owner's answers: the nine open questions became Decisions 1–9, criteria 1–7 state the chosen outcome, and Facts that only served closed options (the dropped-model fact) were removed.
+- Decision (owner, 2026-12-10): ticket approved as written (criteria 1–7), refined.
