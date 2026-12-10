@@ -3,7 +3,7 @@ title: 'A failed run counts, ranks first and says why in plain words'
 type: 'bugfix'
 ticket: 141
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '63278be973dd3d71a41f2ff5eb5b3e2b71884c82'
 route: 'full'
 route_source: 'auto'
@@ -82,6 +82,7 @@ context: ['{project-root}/docs/brand.md']
 - Gap filled: the Setup notice with no stored reason (old empty-status row) reads "The review could not complete. Run it again." instead of a bare "Fix the cause above…" with nothing above it.
 - Edge left as decided: with `?status=error` in the address and `counts.error` 0, the chip is hidden (owner decision: shown only above 0), so no chip reads pressed over the empty list.
 - Tests that fail on main: 12 checks in `rest-posts-harness.php` (counts key and sum, `status=error`, severity and priority strings, null score), `rest-reviews-harness.php` (parser matrix + callback; fatal on main), 9 JS tests (toast, `FailedNote` in the meta box, Setup notice, chip, `status=error`, History). The Fix next badge test (`fix-next-queue.test.js`) passes on main by design: the "—" comes from the server's null, which the harness proves.
+- Done (owner, 2026-12-10): merged in #101 (ticket) and #102 (build); the plan's Local manual check moves to the agentic Local pass at project end.
 
 ## Plan Change Log
 
