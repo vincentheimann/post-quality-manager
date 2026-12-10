@@ -60,7 +60,8 @@
 # directory files of that ref, not of the version's tag. Release Confirmations
 # hold each new tag until the owner confirms it. The password is passed only to
 # the deploy step, and only in live. A red job leaves the release published:
-# fix the cause and re-run the job.
+# fix the cause and re-run the job. SLUG is postquality since the listing's
+# approval on 2026-12-10.
 
 name: Release
 
@@ -460,7 +461,7 @@ jobs:
     permissions: { contents: read }
     concurrency: { group: wordpress-org, cancel-in-progress: false }
     env:
-      SLUG: ''                          # the listing's slug, set when the review team approves it
+      SLUG: postquality                 # the listing's slug, approved by the review team on 2026-12-10
       SVN_USERNAME: postquality
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
