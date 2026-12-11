@@ -3,7 +3,7 @@ title: 'Build 2: the Features page sells Pro and the reference moves to the docu
 type: 'feature'
 build_of: '166'
 created: '2026-12-11'
-status: 'in-review'
+status: 'done'
 baseline_revision: '4a99127'
 route: 'full'
 route_source: 'pinned'
@@ -75,3 +75,4 @@ Site repo `postquality.com/` (after build 1):
 - Result (2026-12-11): `docs.md` "Commands and settings" carries the 33 reference sentences word for word, ids prefixed `ref-`, with the Connection, AI and Usage & Limits captures. "Using it" names Could not complete. All 14 old anchors resolve.
 - Wording (2026-12-11): the Free section's line reads "The Dashboard shows the posts to fix next." (the documentation sentence carries it) instead of the brief's "ranks what to fix next". The "Make it yours" sentence reads "Give each agent its own Model and Additional Instructions, and choose the Pattern to use for inserted Takeaways and Sources. Roles sets what each WordPress role can do in the plugin." For Rewrite and Automated Reviews the disclosure holds the remaining reference sentences, not more captures.
 - Open: the `feature-ai` capture still lacks the Fable 5.2 hint line (story Notes, open question; default: the next capture walk).
+- 2026-12-11: merged by the owner (#23, #24, #25 in order) and live on postquality.com after the Pages deploy.

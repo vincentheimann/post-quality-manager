@@ -3,7 +3,7 @@ title: 'Build 3: pricing gets a default pack and its reassurance, then the recor
 type: 'feature'
 build_of: '166'
 created: '2026-12-11'
-status: 'in-review'
+status: 'done'
 baseline_revision: '2d45b70'
 route: 'full'
 route_source: 'pinned'
@@ -78,6 +78,7 @@ Plugin repo `postquality-plugin/`:
 - Orchestrator checks (Opus 5.5, independent rebuild): the nine checkout links byte-identical; home and docs builds byte-identical to build 2's; one `pack-featured`; no "popular", "best value", "recommended" or "save"; `check_cost_copy.py` NO PROBLEMS; dark-card contrast 8.9:1 or higher, white focus ring from `.on-dark`.
 - Decision (orchestrator, 2026-12-11): the CHF note (card only, PayPal in USD and EUR) stays right under the packs, before the ticks, in CHF only: it is a payment fact tied to the shown price, so the matrix's "nothing between the packs and the ticks" is read as allowing it.
 - Not run: Lighthouse; 320 px shots; a keyboard pass by hand (reasoned from the CSS). The icons `i-shield-check`, `i-archive`, `i-info` stay in `icons.html`, unused.
+- 2026-12-11: merged by the owner (#23, #24, #25 in order) and live on postquality.com after the Pages deploy.
 
 ## Plan Change Log
 

@@ -85,4 +85,4 @@ The analysis, the decisions (S1 to S9), the nudges, each page's structure and it
 - Fact (2026-12-11): 4.1.0 made no sentence of the site wrong. Four `_config.yml` values are behind, and the `feature-ai` capture lacks the hint line "Claude Fable 5.2 costs more than the other models and can take longer to answer." under Default Model.
 - Open question: recapture `feature-ai` now (a showcase walk, the owner starts the site) or with the next capture walk? Default: the next walk; until then the picture differs from the screen by that one line.
 - Fact (2026-12-11): the plugin's `readme.txt` at 4.1.0 still links the repository's old name in "Where is the source code?" and under Changelog. GitHub redirects it. Not part of this story.
-- Built 2026-12-11, in review: site draft PRs #23 (build 1), #24 (build 2, stacked on #23) and #25 (build 3, stacked on #24); the owner merges them in that order. Done once merged and live.
+- Done 2026-12-11: site PRs #23 (build 1), #24 (build 2) and #25 (build 3) merged by the owner in that order and live on postquality.com; records in plugin PR #113.

@@ -3,7 +3,7 @@ title: 'Build 1: the site reads 4.1.0, the launched state is the only one, and t
 type: 'feature'
 ticket: '166'
 created: '2026-12-11'
-status: 'in-review'
+status: 'done'
 baseline_revision: 'd4e5f1f59619c48502d25673b1b9abd5bb3012d9'
 route: 'full'
 route_source: 'pinned'
@@ -78,6 +78,7 @@ Site repo `postquality.com/` (baseline `d4e5f1f`):
 - Decision (2026-12-11): the brief's home copy measured 399 words with captions, the version line and the author line, 49 over the 350 budget. The session kept the budget and trimmed 11 sentences; the final strings replace the brief's § 4 copy for `/` (see the brief).
 - Deviation (2026-12-11): stacked branches, see the Plan Change Log.
 - Local build on Windows: Ruby gems install only from PowerShell (`bundle install`; MSYS2 is found there, not from Git Bash), and PowerShell 5.1 drops an empty `""` argument, so the build uses `--baseurl=` instead of `--baseurl ""`.
+- 2026-12-11: merged by the owner (#23, #24, #25 in order) and live on postquality.com after the Pages deploy.
 
 ## Plan Change Log
 
