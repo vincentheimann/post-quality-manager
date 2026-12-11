@@ -3,7 +3,8 @@ title: 'Build 3: pricing gets a default pack and its reassurance, then the recor
 type: 'feature'
 build_of: '166'
 created: '2026-12-11'
-status: 'draft'
+status: 'in-review'
+baseline_revision: '2d45b70'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -72,4 +73,13 @@ Plugin repo `postquality-plugin/`:
 
 ## Implementation Notes
 
+- Site part built by a Sonnet subagent; results recorded after the orchestrator's check.
+- Built 2026-12-11 (site commit on `feat/166-pricing-default-pack`, draft PR vincentheimann/postquality.com#25, stacked on #24 and #23): the 1-site pack is the one dark card (`featured: true` in `_data/pricing.yml`, the only change there); three ticks and one line (`#buy-note`, linking the FAQ answer `#faq-cost`) replace the buy notes, the cost line and the two assurance cards; the table has the brief's 9 rows; "Not ready for Pro?" under it; "Choose your pack" after the FAQ. 343 words outside the FAQ (was 366).
+- Orchestrator checks (Opus 5.5, independent rebuild): the nine checkout links byte-identical; home and docs builds byte-identical to build 2's; one `pack-featured`; no "popular", "best value", "recommended" or "save"; `check_cost_copy.py` NO PROBLEMS; dark-card contrast 8.9:1 or higher, white focus ring from `.on-dark`.
+- Decision (orchestrator, 2026-12-11): the CHF note (card only, PayPal in USD and EUR) stays right under the packs, before the ticks, in CHF only: it is a payment fact tied to the shown price, so the matrix's "nothing between the packs and the ticks" is read as allowing it.
+- Not run: Lighthouse; 320 px shots; a keyboard pass by hand (reasoned from the CSS). The icons `i-shield-check`, `i-archive`, `i-info` stay in `icons.html`, unused.
+
 ## Plan Change Log
+
+- 2026-12-11: delegation changed from "Opus subagents" to Sonnet subagents (owner instruction, in the story's Notes); the Opus 5.5 session sets the framework, decides and runs the final checks.
+- 2026-12-11: stacked branches: this build is on `feat/166-pricing-default-pack`, which contains builds 1 (#23) and 2 (#24); the owner merges in order #23, #24, build 3.

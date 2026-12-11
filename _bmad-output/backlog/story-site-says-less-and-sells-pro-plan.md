@@ -3,7 +3,8 @@ title: 'Build 1: the site reads 4.1.0, the launched state is the only one, and t
 type: 'feature'
 ticket: '166'
 created: '2026-12-11'
-status: 'draft'
+status: 'in-review'
+baseline_revision: 'd4e5f1f59619c48502d25673b1b9abd5bb3012d9'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -72,5 +73,13 @@ Site repo `postquality.com/` (baseline `d4e5f1f`):
 ## Implementation Notes
 
 - Planning (2026-12-11): the plan was written by the session model from the workspace root, in the house format, without `bmad-build`'s step files rendered; the building session runs `bmad-build` from its plan checkpoint.
+- Built (2026-12-11): site commit 4a99127, draft PR vincentheimann/postquality.com#23, by a Sonnet subagent; the Opus 5.5 session set the framework, decided and ran the final checks.
+- Result (2026-12-11): the home page has 346 words in `main` (was 687), 4 h2 (was 5) and 6 buttons (was 7). Every "Get the free plugin" opens https://wordpress.org/plugins/postquality/. `launched`, `github_release_url` and `_includes/interest-href.html` are removed; the header reads Features, Pricing, Docs. Version 4.1.0, 2026-12-10, tested up to 7.2 (the release page answers 200 and WordPress.org shows 4.1.0). `check_cost_copy.py`: NO PROBLEMS. Checkout links unchanged.
+- Decision (2026-12-11): the brief's home copy measured 399 words with captions, the version line and the author line, 49 over the 350 budget. The session kept the budget and trimmed 11 sentences; the final strings replace the brief's § 4 copy for `/` (see the brief).
+- Deviation (2026-12-11): stacked branches, see the Plan Change Log.
+- Local build on Windows: Ruby gems install only from PowerShell (`bundle install`; MSYS2 is found there, not from Git Bash), and PowerShell 5.1 drops an empty `""` argument, so the build uses `--baseurl=` instead of `--baseurl ""`.
 
 ## Plan Change Log
+
+- 2026-12-11: delegation changed from "Opus subagents" to Sonnet subagents (owner instruction, in the story's Notes); the Opus 5.5 session sets the framework, decides and runs the final checks.
+- 2026-12-11: build branches are stacked, not "build 2 starts after build 1 is merged": #23 `feat/166-home-five-blocks` (build 1), #24 `feat/166-features-sells-pro` (contains build 1), build 3 on `feat/166-pricing-default-pack` (contains 1 and 2). The owner merges in order #23, #24, build 3; a review change to an earlier build needs a rebase of the later ones.

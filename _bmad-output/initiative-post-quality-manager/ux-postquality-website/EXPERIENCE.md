@@ -17,6 +17,8 @@ How the public website of PostQuality Content Review Manager works: its pages, a
 
 **Build overrides (2026-10-23):** [build-brief.md](build-brief.md) § 2–4 wins over this spine where they differ: since build 2 also D17–D22 (pricing leads with the packs; one hero button with a "What you need first ↓" link instead of **Check what you need**; plain buy notes and site answer; Pro support within 5 business days; the signature opens a new tab); the copy deck replaces § Copy strings and the page copy, the home order is hero → pillars → What you need → How it works → Free and Pro → closing action, and the interest email's body names its page. Story 86 builds it.
 
+**Simplification overrides (2026-12-11, story 166):** [simplify-brief.md](simplify-brief.md) wins over this spine and build-brief.md where they differ: the site has no launch states any more, the home page has five blocks, and every "Get the free plugin" opens the WordPress.org listing. The Features page sells Pro with the reference moved to /docs/, and pricing highlights the 1-site pack as the default.
+
 **Validation:** [validation-report.html](validation-report.html), [review-rubric.md](review-rubric.md), [review-accessibility.md](review-accessibility.md), [review-honesty-conversion.md](review-honesty-conversion.md); fixes applied per [triage.md](triage.md).
 
 ## Foundation

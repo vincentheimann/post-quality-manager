@@ -3,7 +3,8 @@ title: 'Build 2: the Features page sells Pro and the reference moves to the docu
 type: 'feature'
 build_of: '166'
 created: '2026-12-11'
-status: 'draft'
+status: 'in-review'
+baseline_revision: '4a99127'
 route: 'full'
 route_source: 'pinned'
 review: ''
@@ -69,4 +70,8 @@ Site repo `postquality.com/` (after build 1):
 
 ## Implementation Notes
 
-## Plan Change Log
+- Built (2026-12-11): site commit 2d45b70, draft PR vincentheimann/postquality.com#24, by a Sonnet subagent; the Opus 5.5 session ran the final checks. Branch `feat/166-features-sells-pro` is stacked on build 1.
+- Result (2026-12-11): the Features page has 269 words outside its 4 disclosures (was 820), one primary button (See Pro pricing) and 4 Pro chips linking `/pricing/`. The four Pro sections alternate tint and light; the dark block was not used, because the navy Pro chip would vanish on navy.
+- Result (2026-12-11): `docs.md` "Commands and settings" carries the 33 reference sentences word for word, ids prefixed `ref-`, with the Connection, AI and Usage & Limits captures. "Using it" names Could not complete. All 14 old anchors resolve.
+- Wording (2026-12-11): the Free section's line reads "The Dashboard shows the posts to fix next." (the documentation sentence carries it) instead of the brief's "ranks what to fix next". The "Make it yours" sentence reads "Give each agent its own Model and Additional Instructions, and choose the Pattern to use for inserted Takeaways and Sources. Roles sets what each WordPress role can do in the plugin." For Rewrite and Automated Reviews the disclosure holds the remaining reference sentences, not more captures.
+- Open: the `feature-ai` capture still lacks the Fable 5.2 hint line (story Notes, open question; default: the next capture walk).

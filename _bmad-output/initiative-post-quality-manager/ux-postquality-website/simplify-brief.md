@@ -87,6 +87,8 @@ Not used, as before: countdowns, scarcity, ratings or counts the listing does no
 
 ## 4. Page structures and copy
 
+Final wording after the builds of 2026-12-11; the PRs are the record of the changes.
+
 Copy is final unless a fact check against the plugin at the built version fails; then the fact wins and the implementer reports the sentence. Words in **bold** are button or link labels. Budgets count the visible words inside `main`.
 
 ### `/` — at most 350 words, 4 h2, 6 buttons
@@ -97,7 +99,7 @@ Copy is final unless a fact check against the plugin at the built version fails;
 - h1: Score every post. Know what to fix next. (the highlight bar under "fix next" stays)
 - Lead: Older posts quietly fall behind your best work. PostQuality reviews each one with AI, inside WP Admin, and ranks what to fix first.
 - Buttons: **Get the free plugin** (primary, to the WordPress.org listing; accessible name ends " on WordPress.org") · **See what Pro adds** (secondary, to `#pro`)
-- Note, one line: Free on WordPress.org. Runs on your own n8n and Anthropic API key. **What you need** (to `#need`)
+- Note, one line: Free on WordPress.org. Runs on your own n8n and Anthropic key. **What you need** (to `#need`)
 - The Dashboard capture, its alt and caption unchanged.
 
 Gone from the hero: the requirement box, the version line, the action note, the three ticks.
@@ -107,28 +109,28 @@ Gone from the hero: the requirement box, the version line, the action note, the 
 - Kicker: Free · h2: A score, and the edits that matter most
 - Three ticked lines:
   - Every post scored on four pillars: Structure, Readability, Engagement, Credibility.
-  - The top edits to make, in plain words.
+  - The top edits to make.
   - A Fix next list across your whole blog.
-- Note: Any niche. You describe your blog and your standards once, in Settings.
+- Note: Any niche: describe your blog once, in Settings.
 
 **Block 3, Pro** (`id="pro"`, dark, two columns: text, then the `feature-sources` capture with its alt and caption from the Features page)
 
 - Kicker: Pro · h2: Pro does the fixing with you
 - Three items, each a title and one sentence:
-  - **Rewrite the post.** Better structure and readability, same meaning. The result waits as Pending Review and your original stays in the revisions.
-  - **Check sources and SEO.** Sources finds claims that need a source and suggests them. SEO proposes a focus keyphrase and a meta description. Audit runs every check in one go.
-  - **Review on a schedule.** Automated Reviews scores posts daily or weekly, so aging posts surface on their own.
-- Price line: From 49 a year for one site, in USD, EUR or CHF. 14-day money-back guarantee.
+  - **Rewrite the post.** Same meaning, clearer structure. Your original stays in the revisions.
+  - **Check sources and SEO.** Claims that need a source, with suggestions. A focus keyphrase and a meta description. Or every check at once with Audit.
+  - **Review on a schedule.** Reviewed daily or weekly, so aging posts surface on their own.
+- Price line: From 49 a year for one site. 14-day money-back guarantee.
 - **See Pro pricing** (secondary on dark, to `/pricing/`) · text link **See every Pro feature →** (to `/docs/features/`)
 
 **Block 4, what you need** (`id="need"`, light, three columns)
 
-- h2: What you need · Lead: PostQuality runs on your own accounts. Your posts go only to your own n8n and, through it, to Anthropic.
+- h2: What you need · Lead: Your posts go only to your own n8n and, through it, to Anthropic.
 - Three items:
   - h3 Your own n8n — Self-hosted, and reachable from your site. **How to get n8n** (to `/docs/#getting-n8n`)
-  - h3 An Anthropic API key — The setup guide checks it once and stores it in n8n, never in the plugin.
+  - h3 An Anthropic API key — Checked once by the setup guide, stored in n8n, never in the plugin.
   - h3 Your own AI bill — You pay Anthropic per review, at most $0.03 for a short post and $0.04 for a long one on the default model, and your n8n hosting. **What it costs** (to `/docs/#cost`)
-- One line: WordPress 6.6+, PHP 8.1+, single site. Not a fit if you want a hosted service with nothing to set up.
+- One line: WordPress 6.6+, PHP 8.1+, single site. Not a hosted service: you set it up once.
 - **Get the free plugin** (primary on light, to the listing), then the version line, once.
 
 The h3 "Your own AI bill" and its figures stay as written: `_tools/check_cost_copy.py` reads them.
@@ -136,7 +138,7 @@ The h3 "Your own AI bill" and its figures stay as written: `_tools/check_cost_co
 **Block 5, closing** (tint)
 
 - h2: Start with the free plugin.
-- Text: Review and Key Takeaways on every post, with no time limit. Add Pro when you want the fixes done with you.
+- Text: Review and Key Takeaways on every post, with no time limit.
 - **Get the free plugin** · **See Pro pricing**
 
 The author line stays under it.
@@ -147,12 +149,12 @@ The page uses the default layout and the home page's sections, not the text colu
 
 - h1: What PostQuality Content Review Manager does, and what Pro adds
 - Lead: The free plugin scores your posts and tells you what to fix. Pro helps you fix them, and keeps checking.
-- **Free section** (kicker Free; h2: Know what to fix). Capture `feature-review`. Two items: **Review**, a score on four pillars and the top edits to make. **Takeaways**, the post's main points as a list, put into the post with **Insert into Post**. One line: The Dashboard ranks what to fix next. Then **Get the free plugin**.
+- **Free section** (kicker Free; h2: Know what to fix). Capture `feature-review`. Two items: **Review**, a score on four pillars and the top edits to make. **Takeaways**, the post's main points as a list, put into the post with **Insert into Post**. One line: The Dashboard shows the posts to fix next. (The documentation sentence carries it.) Then **Get the free plugin**.
 - **Pro sections**, each: kicker Pro (the chip link to `/pricing/`), an h2 that is the outcome, one or two sentences, one capture, and a disclosure "How it works" that holds the other captures of the group and a link to the reference in the documentation.
   1. h2: Fix a post in one run — Rewrite. Capture `feature-rewrite`.
   2. h2: Check what a review does not — Sources, SEO, Audit. Capture `feature-sources`; `feature-seo` and `feature-audit` in the disclosure.
   3. h2: Keep the whole blog in shape — Automated Reviews. Capture `feature-automation`.
-  4. h2: Make it yours — a model and instructions per agent, your own pattern for inserted Takeaways and Sources, rights per WordPress role. Capture `feature-overrides`; `feature-roles` and `feature-insert` in the disclosure.
+  4. h2: Make it yours — built sentence: "Give each agent its own Model and Additional Instructions, and choose the Pattern to use for inserted Takeaways and Sources. Roles sets what each WordPress role can do in the plugin." Capture `feature-overrides`; `feature-roles` and `feature-insert` in the disclosure.
 - **Closing** (tint): h2: Pro from 49 a year · the three ticks of the pricing page · **See Pro pricing** (primary) · text link **Start with the free plugin**.
 
 The sentences under each h2 are shortened from today's `features.md`; today's full sentences move to the documentation unchanged (S9).
